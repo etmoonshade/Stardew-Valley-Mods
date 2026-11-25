@@ -27,6 +27,11 @@ namespace BulkProcessing
         public override void Entry(IModHelper helper)
         {
             this.Config = helper.ReadConfig<Config>();
+
+            // The game calls the output method by name out of Data/Machines, so it has
+            // no way to reach this instance. Hand the settings over once.
+            CaskOutput.Config = this.Config;
+
             helper.Events.Content.AssetRequested += this.OnAssetRequested;
         }
 

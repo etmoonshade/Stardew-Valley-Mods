@@ -29,6 +29,16 @@ namespace BulkProcessing
     /// </remarks>
     internal static class CaskOutput
     {
+        /// <summary>
+        /// The settings, handed over by ModEntry at startup.
+        /// </summary>
+        /// <remarks>
+        /// Static because the game calls this method by name out of Data/Machines and
+        /// gives it no way to reach the mod instance. One field set once at startup is
+        /// the usual shape for that.
+        /// </remarks>
+        public static Config Config { get; set; } = new();
+
         /// <summary>Quality 3 does not exist in Stardew; silver 1 goes to gold 2 to iridium 4.</summary>
         private static int NextQuality(int quality) => quality switch
         {
@@ -50,6 +60,15 @@ namespace BulkProcessing
 
             if (inputItem == null)
                 return null;
+
+            // Vanilla's cellar restriction, as an option. Off by default, because the
+            // Content Patcher version works anywhere and turning that off silently would
+            // be a regression for everyone who already has casks outdoors.
+            if (!CaskLocations.Allows(machine, Config.CaskLocations))
+            {
+                CaskLocations.Explain(probe);
+                return null;
+            }
 
             // Iridium is the top of the ladder, so an iridium input has nowhere to go.
             // In the data version this fell out of the rules' quality conditions; here it

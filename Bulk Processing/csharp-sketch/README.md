@@ -72,7 +72,31 @@ Those numbers are not like for like, and the comparison flatters C# in one way a
 data version in another: the JSON carries its own extensive commentary, and the sketch
 does not yet do `Data/BigCraftables`, recipes, shops, sprites or the config menu.
 
-### 3. The stack limit stops being a question for the player
+### 3. The cellar restriction becomes a feature instead of an obstacle
+
+The follow-up question was whether the location rule could be patched off with a toggle.
+It can - but it is the wrong tool, and `tools/ilpeek` says why in two findings:
+
+- `Cask.OutputCask` returns null unless the machine is a `Cask`, and a `Cask` is only
+  ever constructed by a hardcoded `newobj StardewValley.Objects.Cask::.ctor` inside
+  `Object.placementAction`, a 3,600-instruction method. Making our machines Casks needs
+  a Harmony patch of its own, before the location one.
+- Even with both patches, `OutputCask` produces vanilla's output at vanilla's rate for a
+  single item. A bulk machine wants capacity items at a scaled time, so we would be
+  fighting the behaviour we patched our way into inheriting.
+
+Since our own output method has no restriction to remove, the restriction becomes
+something we **add** when asked. `CaskLocations.cs` is five lines of logic and no
+patching: `Anywhere` by default, matching what the pack does today, or `VanillaRules`,
+which is vanilla's own test read off the IL - a `Cellar`, or any map with the
+`CanCaskHere` property.
+
+Using the map property rather than a list of location names means a mod that adds a cask
+room is picked up without this pack knowing it exists. **Unverified**: SVE is not
+installed here, so whether its winery sets `CanCaskHere` is an assumption. If it does
+not, the fix is one more clause.
+
+### 4. The stack limit stops being a question for the player
 
 `RespectStackLimit` exists in the CP pack because a content pack cannot find out how big
 a stack is - the limit comes from `Item.maximumStackSize()` in code, and Content Patcher

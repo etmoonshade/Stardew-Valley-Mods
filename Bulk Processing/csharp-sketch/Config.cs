@@ -27,6 +27,22 @@ namespace BulkProcessing
         /// </remarks>
         public StackLimitMode RespectStackLimit { get; set; } = StackLimitMode.Auto;
 
+        /// <summary>
+        /// Whether bulk casks are restricted the way vanilla restricts its own.
+        /// </summary>
+        /// <remarks>
+        /// Anywhere by default, matching what the Content Patcher version does today, so
+        /// nobody's outdoor casks stop working. VanillaRules is for players who want the
+        /// cellar to mean something - and it is vanilla's actual test, a Cellar or any
+        /// map setting CanCaskHere, so a mod that adds its own cask room is covered
+        /// without this pack naming it.
+        ///
+        /// Only possible as a toggle because we do not use vanilla's output method; see
+        /// CaskLocations for why patching our way into it would cost two Harmony patches
+        /// and still give the wrong behaviour.
+        /// </remarks>
+        public CaskLocationRule CaskLocations { get; set; } = CaskLocationRule.Anywhere;
+
         /// <summary>Per-product cask toggles, keyed by item id.</summary>
         public Dictionary<string, bool> AgeProducts { get; set; } = new();
 
