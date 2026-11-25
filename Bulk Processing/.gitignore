@@ -1,0 +1,32 @@
+# Content Patcher writes this next to the mod at runtime, from ConfigSchema.
+# It is the player's settings, not the pack's.
+config.json
+
+# Vanilla game data, dumped by tools/xnbdata so the audit has something to compare
+# against. Regenerate it rather than committing it - it is the game's content, and it
+# changes with the game version.
+gamedata/
+
+# Build output from tools/xnbdata
+tools/xnbdata/bin/
+tools/xnbdata/obj/
+
+# Scratch output from the generator and the mutation tests
+tools/bar_tokens.json
+tools/regen*/
+tools/*.bak
+tools/*.good
+tools/__pycache__/
+
+# Windows and editor leavings
+Thumbs.db
+desktop.ini
+*.swp
+.vs/
+.vscode/
+
+# Build output from csharp-sketch
+csharp-sketch/bin/
+csharp-sketch/obj/
+tools/ilpeek/bin/
+tools/ilpeek/obj/
