@@ -4,13 +4,6 @@
     "Version": "0.1.0",
     "Description": "Casks, kegs and preserves jars which take multiple inputs at once. Four tiers each, with configurable artwork, recipe cost and speed.",
     "UniqueID": "Epsilon.BulkProcessing",
-    "MinimumApiVersion": "4.4.0",
-
-    // TODO: add the Nexus page before release, e.g. "UpdateKeys": [ "Nexus:12345" ],
-    //       This is a new page rather than an update to Expanded Casks (Nexus:8416).
-
-    "ContentPackFor": {
-        "UniqueID": "Pathoschild.ContentPatcher",
-        "MinimumVersion": "2.9.0"
-    }
+    "EntryDll": "BulkProcessing.dll",
+    "MinimumApiVersion": "4.4.0"
 }

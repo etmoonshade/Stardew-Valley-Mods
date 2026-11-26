@@ -13,7 +13,13 @@ What changes:
 56 per-tier name keys become 14 parameterised ones, which is the same collapse the
 descriptions already went through in the data version.
 
-usage: python port_i18n.py <repo root>
+
+HISTORICAL. This ran once, during the port, and the file it writes is now maintained by
+hand in this repository. It is kept so the port can be audited rather than taken on
+trust, and it needs the retired Content Patcher pack sitting beside this repo to run at
+all.
+
+usage: python port_i18n.py [<content patcher pack>] [<this repo>]
 """
 import collections
 import io
@@ -21,9 +27,14 @@ import json
 import os
 import sys
 
-ROOT = sys.argv[1] if len(sys.argv) > 1 else '../..'
-SOURCE = os.path.join(ROOT, 'i18n', 'default.json')
-TARGET = os.path.join(ROOT, 'csharp', 'i18n', 'default.json')
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+
+LEGACY = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO, '..', '[CP] Bulk Processing')
+ROOT = sys.argv[2] if len(sys.argv) > 2 else REPO
+
+SOURCE = os.path.join(LEGACY, 'i18n', 'default.json')
+TARGET = os.path.join(ROOT, 'i18n', 'default.json')
 
 TIERS = ['Copper', 'Iron', 'Gold', 'Iridium']
 

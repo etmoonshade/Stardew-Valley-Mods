@@ -224,7 +224,7 @@ For each: the tooltip's number is what it actually accepts, and the output is th
 
 ## K. Content pack extension
 
-- [ ] **83.** Drop `csharp/examples/[BP] Example Extension` into Mods. It should add the
+- [ ] **83.** Drop `examples/[BP] Example Extension` into Mods. It should add the
       Slime Egg-Press and extend the Cask with two products, with no change to this mod.
 - [ ] **84.** The log reports it by name: `Bulk Processing - Example Extension 1.0.0 added
       1 machine: SlimeEggPress; extended Cask.`

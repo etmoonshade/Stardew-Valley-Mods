@@ -8,7 +8,13 @@ below, with the figures taken from their include files and noted against each.
 Once the C# version is the live one this script has no further job: the definitions are
 small enough to edit by hand, which is the whole point of them.
 
-usage: python port_definitions.py <repo root>
+
+HISTORICAL. This ran once, during the port, and the file it writes is now maintained by
+hand in this repository. It is kept so the port can be audited rather than taken on
+trust, and it needs the retired Content Patcher pack sitting beside this repo to run at
+all.
+
+usage: python port_definitions.py [<content patcher pack>] [<this repo>]
 """
 import io
 import json
@@ -16,9 +22,16 @@ import os
 import re
 import sys
 
-ROOT = sys.argv[1] if len(sys.argv) > 1 else '..'
-OUT = os.path.join(ROOT, 'csharp', 'machines')
-GEN = os.path.join(ROOT, 'tools', 'gen_machines.py')
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+
+# The retired Content Patcher pack, which is where the machine table is read FROM. It is
+# a sibling folder rather than a parent now, since this project moved out from under it.
+LEGACY = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO, '..', '[CP] Bulk Processing')
+ROOT = sys.argv[2] if len(sys.argv) > 2 else REPO
+
+OUT = os.path.join(ROOT, 'machines')
+GEN = os.path.join(LEGACY, 'tools', 'gen_machines.py')
 
 FORMAT = '1.0'
 

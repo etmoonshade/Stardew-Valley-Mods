@@ -1,11 +1,10 @@
 # Normalize to LF in the repository, and let each platform have its own endings in the
 # working tree.
 #
-# Deliberately NOT eol=lf. The build checks that regenerating the eleven generated
-# includes produces byte-identical files, and Python's text mode writes the platform's
-# endings - CRLF here. Forcing LF into the working tree would make every regeneration on
-# Windows look like a whole-file rewrite and that check would be useless. Letting the
-# checkout match what Python writes keeps the two in step on either platform.
+# Deliberately NOT eol=lf. Several files here are written by Python scripts
+# (tools/testbench/build_bench.py and the porting scripts), and Python's text mode writes
+# the platform's endings - CRLF on Windows. Forcing LF into the working tree would make
+# every regeneration look like a whole-file rewrite.
 * text=auto
 
 *.png binary

@@ -21,10 +21,12 @@ param(
 $ErrorActionPreference = "Stop"
 $project = Split-Path -Parent $PSScriptRoot
 
-# -LiteralPath on EVERY path cmdlet below, without exception. This project lives under a
-# folder called "[CP] Bulk Processing", and to PowerShell "[CP]" is a wildcard character
-# class matching one C or one P - so a plain Set-Location on it fails with "because it
-# does not exist", which reads like a missing folder rather than a quoting problem.
+# -LiteralPath on EVERY path cmdlet below, without exception. PowerShell treats square
+# brackets in a path as a wildcard character class: this project used to live under
+# "[CP] Bulk Processing", where "[CP]" matched one C or one P, and a plain Set-Location
+# failed with "because it does not exist" - which reads like a missing folder rather than
+# a quoting problem. The folder no longer has brackets, but -Destination is a parameter
+# and the next person's path is not ours to assume.
 Set-Location -LiteralPath $project
 
 Write-Output "Clean build..."

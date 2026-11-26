@@ -1,4 +1,9 @@
-# Bulk Processing, as a C# mod
+# Bulk Processing
+
+A SMAPI C# mod. It replaces the Content Patcher pack of the same name, which is retired
+and lives in the `[CP] Bulk Processing` folder beside this one - item ids are identical
+between the two, so a save made with either loads with the other (untested; see
+`TESTING.md` item 95).
 
 This is a working build, not a sketch. It targets net6.0 through
 `Pathoschild.Stardew.ModBuildConfig`, so `bin/Debug/net6.0` is a mod folder SMAPI can
@@ -6,7 +11,6 @@ load as it is. **It has still never been run** - compiling is not evidence that 
 and the testing list applies to it exactly as it applies to the Content Patcher version.
 
 ```
-cd csharp
 dotnet build                 # compile only
 .	ools\deploy.ps1           # clean build, copy to the test folder, verify
 ```
@@ -86,6 +90,20 @@ the pair together:
 dotnet tools/validate/bin/Debug/net10.0/validate.dll . "examples/[BP] Example Extension"
 ```
 
+### Layout
+
+```
+Framework/      the mod
+Api/            what other C# mods can call
+machines/       the 14 machine definitions - the data
+assets/         sprite styles, one folder each
+i18n/           translations, maintained by hand
+examples/       a worked content pack
+tools/          deploy.ps1, validate, testbench, ilpeek, and the one-time porting scripts
+TESTING.md      the in-game checklist; tools/testbench renders it as a tickable page
+NOTES.md        the Content Patcher era notebook, kept for its derivations
+```
+
 That run reports **four failures on purpose**: the example ships no artwork, and a machine
 without Stock art at all four tiers wears the face of the machine it scales, which is the
 one case where a player cannot tell a bulk machine from an ordinary one. The mod logs an
@@ -152,8 +170,8 @@ explanatory text that had nowhere to live in the data version is now just text.
   version byte for byte - `Epsilon.BulkProcessing_CopperFurnace`. That spelling is
   load-bearing forever: change it and every placed machine in an existing save becomes an
   Error Item.
-- **The assets are duplicated.** `csharp/assets` is a copy of the pack's `assets`. If this
-  version wins, the other copy goes.
+- **The assets are duplicated.** `assets/` here is a copy of the Content Patcher pack's.
+  That pack is now retired, so the copy beside it can go whenever you are sure.
 
 ## Untested assumptions
 
@@ -179,7 +197,8 @@ much rides on them:
 
 `tools/port_definitions.py` and `tools/port_i18n.py` are one-time conversions, kept so the
 port can be audited rather than taken on trust. The eleven generated machines come from the
-`SPECS` table in `../tools/gen_machines.py`, read out of the file rather than retyped; the
+`SPECS` table in the Content Patcher pack's `tools/gen_machines.py`, read out of the file
+rather than retyped; the
 three hand-written ones carry their figures with a note on each. The i18n port collapsed 56
 per-tier name keys into 14 parameterised ones and checked, rather than assumed, that all
 four tiers of each machine agreed.

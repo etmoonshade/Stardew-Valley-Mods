@@ -1,19 +1,19 @@
-# Content Patcher writes this next to the mod at runtime, from ConfigSchema.
-# It is the player's settings, not the pack's.
+# SMAPI writes this next to the mod at runtime. It is the player's settings, not ours.
 config.json
 
-# Vanilla game data, dumped by tools/xnbdata so the audit has something to compare
-# against. Regenerate it rather than committing it - it is the game's content, and it
-# changes with the game version.
-gamedata/
+# Build output
+bin/
+obj/
+tools/ilpeek/bin/
+tools/ilpeek/obj/
+tools/validate/bin/
+tools/validate/obj/
 
-# Build output from tools/xnbdata
-tools/xnbdata/bin/
-tools/xnbdata/obj/
+# Generated test-bench page. The checklist itself is TESTING.md, which IS committed;
+# this is the rendering of it, rebuilt by tools/testbench/build_bench.py.
+tools/testbench/bench.html
 
-# Scratch output from the generator and the mutation tests
-tools/bar_tokens.json
-tools/regen*/
+# Scratch
 tools/*.bak
 tools/*.good
 tools/__pycache__/
@@ -24,18 +24,3 @@ desktop.ini
 *.swp
 .vs/
 .vscode/
-
-# Build output from csharp-sketch
-csharp-sketch/bin/
-csharp-sketch/obj/
-tools/ilpeek/bin/
-tools/ilpeek/obj/
-
-# C# version build output
-csharp/bin/
-csharp/obj/
-csharp/tools/validate/bin/
-csharp/tools/validate/obj/
-
-# Generated test-bench page (regenerate with tools/testbench/build_bench.py)
-tools/testbench/bench.html
