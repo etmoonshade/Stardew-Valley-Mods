@@ -81,10 +81,17 @@ MENU = [
      'Turning a machine off removes it from shops and recipes. Any already placed stays '
      'where it is, so switch one off only if you have none out.'),
     ('config.appearance.intro',
-     'Stock uses the game\'s own sprite. Other entries are folders under assets, here or '
+     'Stock is this pack\'s own artwork. Other entries are folders under assets, here or '
      'in any art pack you have installed, so a style only appears for the machines it has '
      'art for.'),
     ('config.appearance.stockOnly', 'No alternative art is installed for this machine.'),
+    # {{machines}} is filled in from the folders on disk. Keep the token: without it this
+    # line becomes a fixed sentence that goes stale the moment artwork is added.
+    ('config.appearance.someInstalled',
+     'Alternative artwork currently exists only for: {{machines}}.'),
+    ('config.appearance.allInstalled', 'Alternative artwork is installed for every machine.'),
+    ('config.appearance.noneInstalled',
+     'No alternative artwork is installed, so every machine below offers only Stock.'),
     ('config.products.intro',
      'Each product climbs one quality step at a time. The six the game\'s own cask handles '
      'are read from its data rather than listed here, so a new one in a game update appears '
@@ -104,10 +111,14 @@ MENU = [
     ('config.RespectStackLimit.values.auto', 'Auto'),
     ('config.RespectStackLimit.values.on', 'Always'),
     ('config.RespectStackLimit.values.off', 'Never'),
-    ('config.ProcessingSpeed.name', 'Processing speed'),
+    ('config.ProcessingSpeed.name', 'All machines'),
     ('config.ProcessingSpeed.description',
      '2 means twice as fast. The dehydrator is unaffected, because it finishes next '
      'morning however much is in it.'),
+    ('config.speed.perMachine', 'Per machine'),
+    ('config.speed.perMachine.intro',
+     'These multiply the figure above, so 1 means no change. An overall speed of 2 with a '
+     'furnace at 0.5 leaves the furnace at vanilla speed while everything else is doubled.'),
     ('config.PreserveQuality.name', 'Keep input quality'),
     ('config.PreserveQuality.description',
      'Outputs come out at the quality that went in. With this off, machines behave exactly '

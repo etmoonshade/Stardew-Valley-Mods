@@ -64,8 +64,22 @@ namespace BulkProcessing.Framework
         /*********
         ** Behaviour
         *********/
-        /// <summary>A player-facing speed multiplier; 2 means twice as fast.</summary>
+        /// <summary>A speed multiplier applied to every machine; 2 means twice as fast.</summary>
         public float ProcessingSpeed { get; set; } = 1f;
+
+        /// <summary>
+        /// Per-machine speed, as a multiplier ON TOP OF <see cref="ProcessingSpeed"/>.
+        /// </summary>
+        /// <remarks>
+        /// A multiplier rather than an absolute figure, because a slider cannot express
+        /// "not set". With absolutes, moving the overall speed would leave behind any
+        /// machine whose own value happened to equal the old overall one, and there would
+        /// be no way to tell a deliberate 1x from an untouched one. As a multiplier the
+        /// default is unambiguously 1, the overall slider keeps working, and the two
+        /// compose - overall 2 with a furnace at 0.5 is a furnace at vanilla speed while
+        /// everything else is doubled.
+        /// </remarks>
+        public Dictionary<string, float> MachineSpeeds { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>Whether outputs inherit the quality of what went in.</summary>
         public bool PreserveQuality { get; set; } = true;
@@ -95,6 +109,24 @@ namespace BulkProcessing.Framework
             return this.ArtStyles.TryGetValue(id, out string style) && !string.IsNullOrWhiteSpace(style)
                 ? style
                 : "Stock";
+        }
+
+        /// <summary>The speed one machine kind runs at, overall setting included.</summary>
+        public float SpeedFor(string id)
+        {
+            float own = id != null && this.MachineSpeeds.TryGetValue(id, out float scale) && scale > 0f
+                ? scale
+                : 1f;
+
+            return this.ProcessingSpeed * own;
+        }
+
+        /// <summary>The per-machine multiplier alone, for the config menu to show.</summary>
+        public float MachineSpeedFor(string id)
+        {
+            return id != null && this.MachineSpeeds.TryGetValue(id, out float scale) && scale > 0f
+                ? scale
+                : 1f;
         }
 
         /// <summary>Whether a cask product is aged, falling back to the product's own

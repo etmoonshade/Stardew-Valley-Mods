@@ -88,11 +88,14 @@ namespace BulkProcessing
 
         /// <summary>Apply a config change without a restart.</summary>
         /// <remarks>
-        /// Generic Mod Config Menu calls this every time its menu closes, whether anything
-        /// was changed or not - and once per page, so walking through the five pages used
-        /// to mean five full rebuilds and about three hundred cache invalidations for no
-        /// change at all. Comparing the serialised settings is the cheapest way to tell,
-        /// and it needs no bookkeeping per option.
+        /// Generic Mod Config Menu calls this whenever the player saves, whether anything
+        /// was changed or not, and a rebuild is about sixty cache invalidations. So a Save
+        /// and Close with nothing touched used to redo all of it for nothing.
+        ///
+        /// The first log showed two full passes a second apart, which I read as GMCM
+        /// saving once per page. That was wrong - the player had clicked Save and Close
+        /// twice. The narrower claim is the one that holds: saving without changing
+        /// anything should not rebuild, and now it does not.
         /// </remarks>
         private void Save()
         {

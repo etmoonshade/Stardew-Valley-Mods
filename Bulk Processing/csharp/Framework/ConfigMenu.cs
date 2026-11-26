@@ -47,6 +47,13 @@ namespace BulkProcessing.Framework
         private const string PageSpeed = "speed";
         private const string PageProducts = "products";
 
+        /// <summary>The speed slider's range. The top end is deliberately generous: these
+        /// are bulk machines and somebody running a stack-size mod is already past what
+        /// the base game expects.</summary>
+        private const float MinSpeed = 0.25f;
+        private const float MaxSpeed = 16f;
+        private const float SpeedStep = 0.25f;
+
         /*********
         ** Public methods
         *********/
@@ -148,7 +155,12 @@ namespace BulkProcessing.Framework
 
             api.AddParagraph(this.Manifest, () => this.Line(
                 "config.appearance.intro",
-                "Stock uses the game's own sprite. Other entries are folders under assets, here or in any art pack you have installed, so a style only appears for the machines it has art for."));
+                "Stock is this pack's own artwork. Other entries are folders under assets, here or in any art pack you have installed, so a style only appears for the machines it has art for."));
+
+            // Computed from what is on disk, not written down. A hardcoded list of which
+            // machines have alternatives is the same mistake as the heavy furnace tooltip:
+            // right when written, silently wrong the moment somebody adds a PNG.
+            api.AddParagraph(this.Manifest, this.AlternateArtNote);
 
             foreach (MachineDefinition definition in this.Definitions())
             {
@@ -220,9 +232,9 @@ namespace BulkProcessing.Framework
                 this.Manifest,
                 () => this.GetConfig().ProcessingSpeed,
                 value => this.GetConfig().ProcessingSpeed = value,
-                () => this.Line("config.ProcessingSpeed.name", "Processing speed"),
+                () => this.Line("config.ProcessingSpeed.name", "All machines"),
                 () => this.Line("config.ProcessingSpeed.description", "2 means twice as fast. The dehydrator is unaffected, because it finishes next morning however much is in it."),
-                0.25f, 8f, 0.25f);
+                MinSpeed, MaxSpeed, SpeedStep);
 
             api.AddBoolOption(
                 this.Manifest,
@@ -239,6 +251,36 @@ namespace BulkProcessing.Framework
                 () => this.Line("config.CaskLocations.description", "Anywhere, or the cellar and any room a mod marks as a cask room - which is what vanilla allows."),
                 Enum.GetNames(typeof(CaskLocationRule)),
                 value => this.Line("config.CaskLocations.values." + value.ToLowerInvariant(), value));
+
+            // Per-machine speed, as a multiplier on the overall figure above rather than
+            // an absolute one. A slider cannot express "not set", so an absolute would
+            // leave a machine behind when the overall speed moved and there would be no
+            // telling a deliberate 1x from an untouched one.
+            api.AddSectionTitle(this.Manifest, () => this.Line("config.speed.perMachine", "Per machine"));
+
+            api.AddParagraph(this.Manifest, () => this.Line(
+                "config.speed.perMachine.intro",
+                "These multiply the figure above, so 1 means no change. An overall speed of 2 with a furnace at 0.5 leaves the furnace at vanilla speed while everything else is doubled."));
+
+            foreach (MachineDefinition definition in this.Definitions())
+            {
+                MachineDefinition captured = definition;
+                api.AddNumberOption(
+                    this.Manifest,
+                    () => this.GetConfig().MachineSpeedFor(captured.Id),
+                    value => this.GetConfig().MachineSpeeds[captured.Id] = value,
+                    () => captured.Name ?? captured.Id,
+                    () => this.EffectiveSpeedNote(captured.Id),
+                    MinSpeed, MaxSpeed, SpeedStep);
+            }
+        }
+
+        /// <summary>What a machine's two multipliers actually come to, for its tooltip.</summary>
+        private string EffectiveSpeedNote(string id)
+        {
+            float effective = this.GetConfig().SpeedFor(id);
+            string shown = effective.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture);
+            return $"Currently {shown}x overall.";
         }
 
         private void BuildProductsPage(IGenericModConfigMenuApi api)
@@ -279,6 +321,43 @@ namespace BulkProcessing.Framework
             }
         }
 
+        /// <summary>
+        /// Which machines actually have artwork beyond the default, named in one line.
+        /// </summary>
+        /// <remarks>
+        /// So that nobody clicks through fourteen dropdowns to discover that three of them
+        /// have anything in. Derived from the folders, so adding art updates this and
+        /// nothing has to be remembered.
+        /// </remarks>
+        private string AlternateArtNote()
+        {
+            List<MachineDefinition> all = this.Definitions().ToList();
+            var withArt = new List<string>();
+
+            foreach (MachineDefinition definition in all)
+            {
+                string spriteName = definition.SpriteName ?? definition.Name ?? definition.Id;
+                if (this.Art.NamesFor(spriteName).Count > 1)
+                    withArt.Add(definition.Name ?? definition.Id);
+            }
+
+            if (withArt.Count == 0)
+                return this.Line("config.appearance.noneInstalled", "No alternative artwork is installed, so every machine below offers only Stock.");
+
+            if (withArt.Count == all.Count)
+                return this.Line("config.appearance.allInstalled", "Alternative artwork is installed for every machine.");
+
+            // The list goes in as a TOKEN, not baked into the fallback string. Putting it
+            // in the fallback would mean a translator adding this key silently replaced
+            // the computed list with a fixed sentence - the exact staleness this is here
+            // to avoid, reintroduced through the translation file.
+            string joined = string.Join(", ", withArt);
+            return this.Line(
+                "config.appearance.someInstalled",
+                $"Alternative artwork currently exists only for: {joined}.",
+                new { machines = joined });
+        }
+
         /// <summary>Vanilla's entry for a definition's base machine, or null.</summary>
         private MachineData VanillaFor(MachineDefinition definition)
         {
@@ -311,6 +390,13 @@ namespace BulkProcessing.Framework
         private string Line(string key, string fallback)
         {
             Translation translation = this.Helper.Translation.Get(key);
+            return translation.HasValue() ? translation.ToString() : fallback;
+        }
+
+        /// <summary>A translated line with tokens, or the English fallback.</summary>
+        private string Line(string key, string fallback, object tokens)
+        {
+            Translation translation = this.Helper.Translation.Get(key, tokens);
             return translation.HasValue() ? translation.ToString() : fallback;
         }
 

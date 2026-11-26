@@ -104,7 +104,7 @@ namespace BulkProcessing.Framework
                         machine.Definition,
                         this.ModId,
                         machine.Capacity,
-                        config.ProcessingSpeed,
+                        config.SpeedFor(machine.Definition.Id),
                         product => config.IsProductEnabled(product),
                         this.Text.NeedsCount(machine.Capacity))
                     : MachineBuilder.Build(
@@ -112,7 +112,7 @@ namespace BulkProcessing.Framework
                         this.ModId,
                         machine.Capacity,
                         config.PreserveQuality,
-                        config.ProcessingSpeed);
+                        config.SpeedFor(machine.Definition.Id));
 
                 this.ApplyMessages(built, machine);
                 Effects.AddBubbles(built, this.ModId, machine.Definition.BubbleColor);
