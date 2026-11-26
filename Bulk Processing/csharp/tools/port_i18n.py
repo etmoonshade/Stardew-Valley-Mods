@@ -102,13 +102,19 @@ MENU = [
     ('config.RequireBars.description',
      'Each tier asks for half its capacity in its own metal. Turning this off drops the '
      'bars from the recipe and from the price.'),
-    ('config.RespectStackLimit.name', 'Keep batches inside one stack'),
-    ('config.RespectStackLimit.description',
-     'Auto asks the game how big a stack is, so a stack-size mod is picked up on its own. '
-     'A batch bigger than a stack loses the surplus.'),
-    ('config.RespectStackLimit.values.auto', 'Auto'),
-    ('config.RespectStackLimit.values.on', 'Always'),
-    ('config.RespectStackLimit.values.off', 'Never'),
+    # Named after what each one DOES. The old Auto / Always / Never read as a yes-or-no
+    # when it is not one: "Always" sounded like "always obey the real stack size" and
+    # meant the opposite, always assume 999 whatever the game reports.
+    ('config.BatchLimit.name', 'Batch size limit'),
+    ('config.BatchLimit.description',
+     'How big a load a machine may take. Anything a batch produces beyond one stack is '
+     'lost, so capacity is trimmed to fit whichever limit you pick here.'),
+    ('config.BatchLimit.values.detect', 'Detect'),
+    ('config.BatchLimit.values.vanilla', 'Clamp to 999'),
+    ('config.BatchLimit.values.unlimited', 'No limit (may lose items)'),
+    # {{size}} is read from the game at display time. Keep the token.
+    ('config.difficulty.stackNote',
+     'The game currently reports a maximum stack of {{size}}.'),
     ('config.ProcessingSpeed.name', 'All machines'),
     ('config.ProcessingSpeed.description',
      '2 means twice as fast. The dehydrator is unaffected, because it finishes next '

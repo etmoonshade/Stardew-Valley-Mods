@@ -31,7 +31,7 @@ SOURCE = os.path.join(ROOT, 'TESTING.md')
 # One per subsystem, for the smoke-test filter. Chosen rather than derived, because
 # "representative" is a judgement; checked against the parsed ids so a renumber cannot
 # leave this pointing at the wrong tests.
-SMOKE = [7, 10, 18, 31, 36, 41, 55, 67, 74, 92]
+SMOKE = [7, 10, 18, 31, 36, 41, 55, 67, 74, 93]
 
 GROUP_RE = re.compile(r'^##\s+([A-Z]\d?)\.\s+(.*)$')
 ITEM_RE = re.compile(r'^-\s+\[([ x!])\]\s+\*\*(\d+)\.\*\*\s+(.*)$')

@@ -47,7 +47,7 @@ namespace BulkProcessing.Framework
         public bool RequireBars { get; set; } = true;
 
         /// <summary>
-        /// Keep every load and output inside one inventory stack.
+        /// How big a batch a machine may take, expressed as which stack size to obey.
         /// </summary>
         /// <remarks>
         /// In the Content Patcher pack this has to be a question put to the player, because
@@ -56,10 +56,15 @@ namespace BulkProcessing.Framework
         /// reads it. So the pack asks, and a player who has installed a stack-size mod and
         /// not noticed the option quietly loses items off the top of every batch.
         ///
-        /// Here the default is Auto and the question only has to be answered by someone who
-        /// wants to override it.
+        /// Here the default detects it, and the question only has to be answered by someone
+        /// who wants to override the answer.
+        ///
+        /// This was called RespectStackLimit with values Auto / On / Off, which read as a
+        /// yes-or-no when it is not one: "Always" sounds like "always obey the real stack
+        /// size", and it meant the opposite - always assume 999 whatever the game says.
+        /// Naming the values after what they DO removes the question.
         /// </remarks>
-        public StackLimitMode RespectStackLimit { get; set; } = StackLimitMode.Auto;
+        public StackLimitMode BatchLimit { get; set; } = StackLimitMode.Detect;
 
         /*********
         ** Behaviour
@@ -142,16 +147,18 @@ namespace BulkProcessing.Framework
         }
     }
 
-    /// <summary>How the one-stack rule is decided.</summary>
+    /// <summary>Which stack size a batch has to fit inside.</summary>
     internal enum StackLimitMode
     {
-        /// <summary>Ask the game how big a stack is and trim to fit.</summary>
-        Auto,
+        /// <summary>Whatever the game reports, so a stack-size mod is picked up on its
+        /// own.</summary>
+        Detect,
 
-        /// <summary>Assume the vanilla 999 whatever the game says.</summary>
-        On,
+        /// <summary>The vanilla 999, whatever the game reports.</summary>
+        Vanilla,
 
-        /// <summary>Do not trim at all.</summary>
-        Off
+        /// <summary>None. Machines run the full ladder, and anything a batch produces past
+        /// the real stack size is lost.</summary>
+        Unlimited
     }
 }

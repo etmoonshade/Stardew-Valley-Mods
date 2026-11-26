@@ -190,71 +190,75 @@ For each: the tooltip's number is what it actually accepts, and the output is th
 
 ## I. The stack limit
 
-- [x] **72.** `Auto` detects a raised limit from a stack-size mod.
+- [x] **72.** `Detect` reads a raised limit from a stack-size mod.
       *Confirmed 2026-11-25: reported 9999. This was the single clearest thing the C#
       version was supposed to buy over the data version, and the one that depended on
       winning a load-order race against the other mod's Harmony patch.*
-- [ ] **73.** With `Auto` and a 9,999 limit, every machine runs its full ladder and no
+- [ ] **73.** With `Detect` and a 9,999 limit, every machine runs its full ladder and no
       tooltip mentions trimming.
-- [ ] **74.** With `Auto` and NO stack-size mod, capacity is trimmed so that no single
+- [ ] **74.** With `Detect` and NO stack-size mod, capacity is trimmed so that no single
       operation exceeds 999 on either side, and the trimmed tiers say so in the tooltip.
       Check the tooltip number against what the machine actually accepts - they are
       computed from the same figure, so a disagreement means the derivation is wrong.
-- [ ] **75.** `On` forces the 999 behaviour even with a stack-size mod installed.
-- [ ] **76.** `Off` runs the full ladder even without one, and **loses the surplus** -
+- [x] **75.** `Clamp to 999` forces the 999 behaviour even with a stack-size mod
+      installed. *Confirmed 2026-11-25: the Iridium Charcoal Kiln came out at capacity 99,
+      990 wood in for 99 coal, with the trimmed-number note in its tooltip.*
+- [ ] **76.** `No limit` runs the full ladder even without one, and **loses the surplus** -
       that is the documented consequence, not a bug. A 1,000-item output on a 999 stack
       gives 999.
 - [ ] **77.** Switching between the three modes mid-save re-tunes the ladders and the
       tooltips together.
+- [ ] **78.** The Difficulty page reports the detected stack size, and it matches what a
+      stack-size mod is set to.
 
 ## J. Automate
 
-- [ ] **78.** Automate drives every machine. It reads `Data/Machines`, so it should see
+- [ ] **79.** Automate drives every machine. It reads `Data/Machines`, so it should see
       the same rules the player does.
-- [ ] **79.** A chest feeding a bulk machine supplies a full batch rather than one item.
-- [ ] **80.** Output is pulled correctly, including a stack larger than 999 under `Off`
+- [ ] **80.** A chest feeding a bulk machine supplies a full batch rather than one item.
+- [ ] **81.** Output is pulled correctly, including a stack larger than 999 under `No limit`
       (expect the same loss as by hand - item **76**).
-- [ ] **81.** The cask works under Automate, including the location check. Automate must
+- [ ] **82.** The cask works under Automate, including the location check. Automate must
       not get a red "needs a cellar" message spammed at it - that path is suppressed while
       probing and while loading automatically.
 
 ## K. Content pack extension
 
-- [ ] **82.** Drop `csharp/examples/[BP] Example Extension` into Mods. It should add the
+- [ ] **83.** Drop `csharp/examples/[BP] Example Extension` into Mods. It should add the
       Slime Egg-Press and extend the Cask with two products, with no change to this mod.
-- [ ] **83.** The log reports it by name: `Bulk Processing - Example Extension 1.0.0 added
+- [ ] **84.** The log reports it by name: `Bulk Processing - Example Extension 1.0.0 added
       1 machine: SlimeEggPress; extended Cask.`
-- [ ] **84.** The Slime Egg-Press gets an enable toggle in GMCM without anything being
+- [ ] **85.** The Slime Egg-Press gets an enable toggle in GMCM without anything being
       added to this mod.
-- [ ] **85.** It ships no artwork, so it should log an ERROR per tier and wear the vanilla
+- [ ] **86.** It ships no artwork, so it should log an ERROR per tier and wear the vanilla
       Slime Egg-Press sprite. That is the intended lesson, not a defect.
-- [ ] **86.** The pack's `Mead2` product appears alongside vanilla's Mead; its `Beer`
+- [ ] **87.** The pack's `Mead2` product appears alongside vanilla's Mead; its `Beer`
       entry REPLACES vanilla's rather than duplicating it.
-- [ ] **87.** Its own i18n is used for the new machine's name, from the pack's folder
+- [ ] **88.** Its own i18n is used for the new machine's name, from the pack's folder
       rather than this mod's.
-- [ ] **88.** Removing the pack again leaves the fourteen machines working and only
+- [ ] **89.** Removing the pack again leaves the fourteen machines working and only
       orphans a config key.
 
 ## L. Error paths
 
-- [ ] **89.** Rename one `assets/Stock/*.png` and confirm an ERROR naming the expected
+- [ ] **90.** Rename one `assets/Stock/*.png` and confirm an ERROR naming the expected
       path, with the machine falling back to the vanilla sprite rather than breaking.
-- [ ] **90.** Corrupt one `machines/*.json` and confirm the mod logs it and carries on
+- [ ] **91.** Corrupt one `machines/*.json` and confirm the mod logs it and carries on
       with the other thirteen rather than failing to load.
-- [ ] **91.** A definition naming a shop that does not exist logs a WARN about unreachable
+- [ ] **92.** A definition naming a shop that does not exist logs a WARN about unreachable
       stock.
 
 ## M. Save and reload
 
-- [ ] **92.** A machine mid-operation survives a save and reload with its remaining time
+- [ ] **93.** A machine mid-operation survives a save and reload with its remaining time
       and held item intact.
-- [ ] **93.** Placed machines survive a config change that re-tunes capacity. A machine
+- [ ] **94.** Placed machines survive a config change that re-tunes capacity. A machine
       already holding a batch should not lose it.
-- [ ] **94.** **Item ids match the Content Patcher version byte for byte**
+- [ ] **95.** **Item ids match the Content Patcher version byte for byte**
       (`Epsilon.BulkProcessing_CopperFurnace` and so on), so a save made with one loads
       with the other. Test by swapping the two builds over the same save. If this fails,
       every placed machine becomes an Error Item and the mod cannot ship as an update.
-- [ ] **95.** Uninstalling leaves a recoverable save rather than a crash.
+- [ ] **96.** Uninstalling leaves a recoverable save rather than a crash.
 
 ---
 
@@ -266,5 +270,5 @@ For each: the tooltip's number is what it actually accepts, and the output is th
 - Nothing here tests another mod's custom items flowing through these machines.
 - Several items need a save further along than the test save, or a specific day or season
   (the Wood Chipper's winter gate, item **14**; the full recipe set for section B).
-- Item **94** is the one that decides whether this can ship as an update to the Content
+- Item **95** is the one that decides whether this can ship as an update to the Content
   Patcher version at all, and it has not been attempted.

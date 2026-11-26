@@ -223,16 +223,17 @@ namespace BulkProcessing.Framework
 
             api.AddTextOption(
                 this.Manifest,
-                () => this.GetConfig().RespectStackLimit.ToString(),
-                value => this.GetConfig().RespectStackLimit = Parse(value, StackLimitMode.Auto),
-                () => this.Line("config.RespectStackLimit.name", "Keep batches inside one stack"),
-                () => this.Line("config.RespectStackLimit.description", "Auto asks the game how big a stack is, so a stack-size mod is picked up on its own. A batch bigger than a stack loses the surplus."),
+                () => this.GetConfig().BatchLimit.ToString(),
+                value => this.GetConfig().BatchLimit = Parse(value, StackLimitMode.Detect),
+                () => this.Line("config.BatchLimit.name", "Batch size limit"),
+                () => this.Line("config.BatchLimit.description", "How big a load a machine may take. Anything a batch produces beyond one stack is lost, so capacity is trimmed to fit whichever limit you pick here."),
                 Enum.GetNames(typeof(StackLimitMode)),
-                value => this.Line("config.RespectStackLimit.values." + value.ToLowerInvariant(), value));
+                value => this.Line("config.BatchLimit.values." + value.ToLowerInvariant(), value));
 
-            api.AddParagraph(this.Manifest, () => this.Line(
-                "config.difficulty.stackNote",
-                "Detected stack size: " + StackLimit.Detect() + "."));
+            // The live figure, so "Detect" is not a promise the player has to take on
+            // trust. It is also the fastest way to tell whether a stack-size mod is being
+            // picked up at all.
+            api.AddParagraph(this.Manifest, this.DetectedStackNote);
         }
 
         private void BuildSpeedPage(IGenericModConfigMenuApi api)
@@ -354,6 +355,28 @@ namespace BulkProcessing.Framework
         private IEnumerable<MachineDefinition> AgingDefinitions()
         {
             return this.Definitions().Where(d => d.Aging != null);
+        }
+
+        /// <summary>
+        /// The stack size the game reports, as a line the player can read.
+        /// </summary>
+        /// <remarks>
+        /// The number goes in as a TOKEN rather than being baked into the English
+        /// fallback. Baking it in would mean a translator adding this key silently
+        /// replaced the live figure with a fixed sentence - the same trap the art
+        /// availability line had.
+        /// </remarks>
+        private string DetectedStackNote()
+        {
+            int size = StackLimit.Detect();
+
+            Translation translation = this.Helper.Translation.Get(
+                "config.difficulty.stackNote",
+                new { size });
+
+            return translation.HasValue()
+                ? translation.ToString()
+                : $"The game currently reports a maximum stack of {size}.";
         }
 
         /// <summary>A translated line, or the English fallback when the key is missing.</summary>

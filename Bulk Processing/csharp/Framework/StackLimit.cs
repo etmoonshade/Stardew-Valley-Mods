@@ -18,8 +18,8 @@ namespace BulkProcessing.Framework
     /// </remarks>
     internal static class StackLimit
     {
-        /// <summary>The vanilla limit, used as the fallback and as the On setting.</summary>
-        public const int Vanilla = 999;
+        /// <summary>The vanilla limit, used as the fallback and by the Vanilla setting.</summary>
+        public const int VanillaSize = 999;
 
         /// <summary>
         /// Ask the game how big a stack is.
@@ -41,23 +41,23 @@ namespace BulkProcessing.Framework
                 // Cheese: an ordinary stackable object, chosen because it exists in every
                 // install and has no special stacking behaviour of its own.
                 Item probe = ItemRegistry.Create("(O)424", allowNull: true);
-                int limit = probe?.maximumStackSize() ?? Vanilla;
-                return limit > 0 ? limit : Vanilla;
+                int limit = probe?.maximumStackSize() ?? VanillaSize;
+                return limit > 0 ? limit : VanillaSize;
             }
             catch
             {
-                return Vanilla;
+                return VanillaSize;
             }
         }
 
         /// <summary>The limit in force, given the player's setting.</summary>
         public static int Current(ModConfig config)
         {
-            switch (config.RespectStackLimit)
+            switch (config.BatchLimit)
             {
-                case StackLimitMode.On:
-                    return Vanilla;
-                case StackLimitMode.Off:
+                case StackLimitMode.Vanilla:
+                    return VanillaSize;
+                case StackLimitMode.Unlimited:
                     return int.MaxValue;
                 default:
                     return Detect();
