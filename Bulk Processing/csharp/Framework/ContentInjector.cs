@@ -1,0 +1,377 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using Microsoft.Xna.Framework.Graphics;
+using StardewModdingAPI;
+using StardewModdingAPI.Events;
+using StardewValley;
+using StardewValley.GameData.BigCraftables;
+using StardewValley.GameData.Machines;
+using StardewValley.GameData.Objects;
+using StardewValley.GameData.Shops;
+
+namespace BulkProcessing.Framework
+{
+    /// <summary>
+    /// Puts the machines into the game's data assets.
+    /// </summary>
+    /// <remarks>
+    /// This is the whole of what the Content Patcher version spends 110 EditData patches
+    /// and 24 sprite patches on, spread across fourteen include files and a 1,571-line
+    /// content.json that lists each of them four times over.
+    ///
+    /// Everything is an Edit rather than a Load, so our entries land in the same asset
+    /// vanilla's are in and are present the moment anything reads it. That is what keeps
+    /// Automate working, since Automate 1.6+ drives every machine through Data/Machines.
+    /// </remarks>
+    internal sealed class ContentInjector
+    {
+        /*********
+        ** Fields
+        *********/
+        private readonly string ModId;
+        private readonly Func<ModConfig> GetConfig;
+        private readonly MachineRegistry Registry;
+        private readonly ArtStyles Art;
+        private readonly Text Text;
+        private readonly IMonitor Monitor;
+
+        /// <summary>Shop prices are this multiple of the recipe's material value.</summary>
+        private const int PriceFromMaterials = 10;
+
+        /// <summary>A recipe costs this fraction of the machine's shop price.</summary>
+        private const int RecipePriceDivisor = 50;
+
+        /*********
+        ** Public methods
+        *********/
+        public ContentInjector(string modId, Func<ModConfig> getConfig, MachineRegistry registry, ArtStyles art, Text text, IMonitor monitor)
+        {
+            this.ModId = modId;
+            this.GetConfig = getConfig;
+            this.Registry = registry;
+            this.Art = art;
+            this.Text = text;
+            this.Monitor = monitor;
+        }
+
+        /// <summary>Handle one asset the game is loading.</summary>
+        public void OnAssetRequested(AssetRequestedEventArgs e)
+        {
+            if (e.NameWithoutLocale.IsEquivalentTo("Data/Machines"))
+                e.Edit(asset => this.EditMachines(asset.AsDictionary<string, MachineData>().Data));
+
+            else if (e.NameWithoutLocale.IsEquivalentTo("Data/BigCraftables"))
+                e.Edit(asset => this.EditBigCraftables(asset.AsDictionary<string, BigCraftableData>().Data));
+
+            else if (e.NameWithoutLocale.IsEquivalentTo("Data/CraftingRecipes"))
+                e.Edit(asset => this.EditRecipes(asset.AsDictionary<string, string>().Data));
+
+            else if (e.NameWithoutLocale.IsEquivalentTo("Data/Shops"))
+                e.Edit(asset => this.EditShops(asset.AsDictionary<string, ShopData>().Data));
+
+            else if (e.NameWithoutLocale.StartsWith($"Mods/{this.ModId}/"))
+                this.LoadSprite(e);
+        }
+
+        /// <summary>Every asset this mod writes to, for invalidating after a config change.</summary>
+        public IEnumerable<string> AssetNames()
+        {
+            yield return "Data/Machines";
+            yield return "Data/BigCraftables";
+            yield return "Data/CraftingRecipes";
+            yield return "Data/Shops";
+        }
+
+        /*********
+        ** Data/Machines
+        *********/
+        private void EditMachines(IDictionary<string, MachineData> machines)
+        {
+            ModConfig config = this.GetConfig();
+
+            // Built from the dictionary in hand, not by loading Data/Machines again, which
+            // from inside this edit would be a re-entrant load of the asset being edited.
+            foreach (BulkMachine machine in this.Registry.Build(machines))
+            {
+                if (!machines.TryGetValue(machine.Definition.DeriveFrom, out MachineData vanilla))
+                    continue;
+
+                MachineData built = machine.Definition.Aging != null
+                    ? AgingBuilder.Build(
+                        vanilla,
+                        machine.Definition,
+                        this.ModId,
+                        machine.Capacity,
+                        config.ProcessingSpeed,
+                        product => config.IsProductEnabled(product),
+                        this.Text.NeedsCount(machine.Capacity))
+                    : MachineBuilder.Build(
+                        vanilla,
+                        this.ModId,
+                        machine.Capacity,
+                        config.PreserveQuality,
+                        config.ProcessingSpeed);
+
+                this.ApplyMessages(built, machine);
+                Effects.AddBubbles(built, this.ModId, machine.Definition.BubbleColor);
+
+                machines[machine.MachineKey] = built;
+            }
+        }
+
+        /// <summary>Replace vanilla's "needs one" messages with the bulk counts.</summary>
+        private void ApplyMessages(MachineData machine, BulkMachine built)
+        {
+            if (machine.OutputRules != null)
+            {
+                foreach (MachineOutputRule rule in machine.OutputRules)
+                {
+                    int needed = rule.Triggers?.FirstOrDefault()?.RequiredCount ?? built.Capacity;
+                    rule.InvalidCountMessage = this.Text.NeedsCount(needed);
+                }
+            }
+
+            if (machine.AdditionalConsumedItems != null)
+            {
+                foreach (MachineItemAdditionalConsumedItems extra in machine.AdditionalConsumedItems)
+                    extra.InvalidCountMessage = this.Text.NeedsFuel(extra.RequiredCount);
+            }
+        }
+
+        /*********
+        ** Data/BigCraftables
+        *********/
+        private void EditBigCraftables(IDictionary<string, BigCraftableData> items)
+        {
+            ModConfig config = this.GetConfig();
+
+            foreach (BulkMachine machine in this.Registry.Machines())
+            {
+                string style = config.ArtStyleFor(machine.Definition.Id);
+                bool hasArt = this.Art.Has(style, machine.Tier, machine.SpriteName);
+
+                var data = new BigCraftableData
+                {
+                    Name = machine.ItemId,
+                    DisplayName = this.Text.MachineName(machine.Definition, machine.Tier),
+                    Description = this.Text.MachineDescription(machine.Definition, machine.Tier, machine.Capacity, machine.WasTrimmed),
+                    Price = 1,
+                    Fragility = 0,
+                    CanBePlacedIndoors = true,
+                    CanBePlacedOutdoors = true,
+                    IsLamp = false
+                };
+
+                if (hasArt)
+                {
+                    data.Texture = machine.TextureAssetName;
+                    data.SpriteIndex = 0;
+                }
+                else
+                {
+                    // No art for the chosen style, so wear the face of the machine being
+                    // scaled. Read from vanilla's own entry rather than declared in the
+                    // definition, which means a machine someone else adds gets a correct
+                    // fallback sprite without them having to look up a sprite index.
+                    string vanillaKey = Unqualify(machine.Definition.DeriveFrom);
+                    if (items.TryGetValue(vanillaKey, out BigCraftableData source))
+                    {
+                        data.Texture = source.Texture;
+                        data.SpriteIndex = source.SpriteIndex;
+                    }
+                }
+
+                items[machine.ItemId] = data;
+            }
+        }
+
+        /*********
+        ** Data/CraftingRecipes
+        *********/
+        private void EditRecipes(IDictionary<string, string> recipes)
+        {
+            foreach (BulkMachine machine in this.Registry.Machines())
+            {
+                if (machine.Definition.Recipe == null || machine.Definition.Recipe.Count == 0)
+                    continue;
+
+                Dictionary<string, int> ingredients = this.Ingredients(machine);
+                if (ingredients.Count == 0)
+                    continue;
+
+                string parts = string.Join(" ", ingredients.Select(pair => $"{Unqualify(pair.Key)} {pair.Value}"));
+                string displayName = this.Text.MachineName(machine.Definition, machine.Tier);
+
+                recipes[machine.ItemId] = $"{parts}/Home/{machine.ItemId}/true/none/{displayName}";
+            }
+        }
+
+        /// <summary>
+        /// The scaled ingredient list for one machine, tier bars included.
+        /// </summary>
+        /// <remarks>
+        /// A dictionary, so a tier bar that is already a vanilla ingredient is added to
+        /// rather than repeated. That matters for the keg, whose vanilla recipe already
+        /// has a copper and an iron bar: a crafting recipe cannot name the same ingredient
+        /// twice, and the data version has to fold those two tiers together by hand.
+        /// </remarks>
+        private Dictionary<string, int> Ingredients(BulkMachine machine)
+        {
+            ModConfig config = this.GetConfig();
+            var ingredients = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (KeyValuePair<string, int> pair in machine.Definition.Recipe)
+            {
+                int count = Round(pair.Value * machine.Capacity * config.IngredientScale);
+                if (count > 0)
+                    ingredients[pair.Key] = ingredients.GetValueOrDefault(pair.Key) + count;
+            }
+
+            if (config.RequireBars)
+            {
+                int bars = Round(machine.Capacity * machine.Tier.BarsPerCapacity * config.IngredientScale);
+                if (bars > 0)
+                    ingredients[machine.Tier.BarItemId] = ingredients.GetValueOrDefault(machine.Tier.BarItemId) + bars;
+            }
+
+            return ingredients;
+        }
+
+        /*********
+        ** Data/Shops
+        *********/
+        private void EditShops(IDictionary<string, ShopData> shops)
+        {
+            ModConfig config = this.GetConfig();
+            Dictionary<string, ObjectData> objects = this.LoadObjectData();
+
+            foreach (BulkMachine machine in this.Registry.Machines())
+            {
+                VendorDefinition vendor = machine.Definition.Vendor;
+                if (vendor?.Shop == null || !shops.TryGetValue(vendor.Shop, out ShopData shop))
+                    continue;
+
+                shop.Items ??= new List<ShopItemData>();
+
+                int price = this.ShopPrice(machine, objects, config);
+
+                shop.Items.Add(new ShopItemData
+                {
+                    Id = machine.ItemId + "_Item",
+                    ItemId = "(BC)" + machine.ItemId,
+                    Condition = vendor.Condition,
+                    Price = price,
+                    ApplyProfitMargins = false
+                });
+
+                if (vendor.SellsRecipe && machine.Definition.Recipe != null && machine.Definition.Recipe.Count > 0)
+                {
+                    shop.Items.Add(new ShopItemData
+                    {
+                        Id = machine.ItemId + "_Recipe",
+                        ItemId = "(BC)" + machine.ItemId,
+                        IsRecipe = true,
+                        Condition = vendor.Condition,
+                        Price = Math.Max(1, price / RecipePriceDivisor),
+                        ApplyProfitMargins = false
+                    });
+                }
+            }
+        }
+
+        /// <summary>
+        /// What a machine costs in a shop.
+        /// </summary>
+        /// <remarks>
+        /// Ten times the gold value of its own recipe, so a machine that is twice the work
+        /// to craft is twice the price without anyone deciding that separately. A machine
+        /// with no recipe has no material value to derive from and uses its declared flat
+        /// price times capacity instead - the wood chipper is the only one, and 1,000g is
+        /// vanilla's own price for it.
+        /// </remarks>
+        private int ShopPrice(BulkMachine machine, Dictionary<string, ObjectData> objects, ModConfig config)
+        {
+            if (machine.Definition.Recipe == null || machine.Definition.Recipe.Count == 0)
+            {
+                int flat = machine.Definition.FlatPrice ?? 100;
+                return Math.Max(1, Round(flat * machine.Capacity * config.PriceScale));
+            }
+
+            int materials = 0;
+            foreach (KeyValuePair<string, int> pair in this.Ingredients(machine))
+                materials += pair.Value * UnitPrice(objects, pair.Key);
+
+            return Math.Max(1, Round(materials * PriceFromMaterials * config.PriceScale));
+        }
+
+        private Dictionary<string, ObjectData> LoadObjectData()
+        {
+            try
+            {
+                return Game1.content.Load<Dictionary<string, ObjectData>>("Data/Objects");
+            }
+            catch (Exception ex)
+            {
+                this.Monitor.LogOnce($"Could not read Data/Objects for shop pricing, falling back to zero-value materials: {ex.Message}", LogLevel.Warn);
+                return new Dictionary<string, ObjectData>();
+            }
+        }
+
+        private static int UnitPrice(Dictionary<string, ObjectData> objects, string itemId)
+        {
+            return objects.TryGetValue(Unqualify(itemId), out ObjectData data)
+                ? Math.Max(0, data.Price)
+                : 0;
+        }
+
+        /*********
+        ** Sprites
+        *********/
+        private void LoadSprite(AssetRequestedEventArgs e)
+        {
+            ModConfig config = this.GetConfig();
+
+            foreach (BulkMachine machine in this.Registry.Machines())
+            {
+                if (!e.NameWithoutLocale.IsEquivalentTo(machine.TextureAssetName))
+                    continue;
+
+                string style = config.ArtStyleFor(machine.Definition.Id);
+
+                if (!this.Art.Has(style, machine.Tier, machine.SpriteName))
+                    return;
+
+                BulkMachine captured = machine;
+                e.LoadFrom(
+                    () => (object)this.Art.Load(style, captured.Tier, captured.SpriteName),
+                    AssetLoadPriority.Medium);
+                return;
+            }
+        }
+
+        /*********
+        ** Shared
+        *********/
+        /// <summary>Strip a "(O)" prefix, which crafting recipes and Data/Objects keys do
+        /// not carry.</summary>
+        private static string Unqualify(string itemId)
+        {
+            if (string.IsNullOrEmpty(itemId))
+                return itemId;
+
+            int close = itemId.IndexOf(')');
+            return itemId.StartsWith("(", StringComparison.Ordinal) && close > 0
+                ? itemId.Substring(close + 1)
+                : itemId;
+        }
+
+        /// <summary>Round half away from zero, matching Content Patcher's Round token, so
+        /// prices and counts come out the same as the data version's.</summary>
+        private static int Round(double value)
+        {
+            return (int)Math.Round(value, MidpointRounding.AwayFromZero);
+        }
+    }
+}

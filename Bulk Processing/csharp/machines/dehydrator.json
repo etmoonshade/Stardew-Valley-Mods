@@ -1,0 +1,21 @@
+{
+    "Format": "1.0",
+    "Machines": [
+        {
+            "Id": "Dehydrator",
+            "Name": "Dehydrator",
+            "DeriveFrom": "(BC)Dehydrator",
+            "Recipe": {
+                "(O)388": 30,
+                "(O)330": 2,
+                "(O)82": 1
+            },
+            "Vendor": {
+                "Shop": "SeedShop",
+                "Condition": "PLAYER_HAS_CRAFTING_RECIPE Current Dehydrator"
+            },
+            "BubbleColor": "#cd853fbf",
+            "Notes": "Vanilla uses DaysUntilReady rather than MinutesUntilReady on all three rules, so a dehydrator always finishes next morning however much is in it. That is a flat once-per-day timer rather than a duration, so the speed option below has nothing to divide and will not affect this machine. Left as vanilla has it rather than converted to minutes, since the once-a-day rhythm is the point of the thing. Already a 5-to-1 machine in vanilla, so five times capacity goes in."
+        }
+    ]
+}

@@ -1,0 +1,22 @@
+{
+    "Format": "1.0",
+    "Machines": [
+        {
+            "Id": "CheesePress",
+            "Name": "Cheese Press",
+            "DeriveFrom": "(BC)16",
+            "Recipe": {
+                "(O)388": 45,
+                "(O)390": 45,
+                "(O)709": 10,
+                "(O)334": 1
+            },
+            "Vendor": {
+                "Shop": "SeedShop",
+                "Condition": "PLAYER_HAS_CRAFTING_RECIPE Current Cheese Press"
+            },
+            "BubbleColor": "#ffd700bf",
+            "Notes": "Vanilla increments both CheeseMade and GoatCheeseMade, so this does too."
+        }
+    ]
+}

@@ -1,0 +1,21 @@
+{
+    "Format": "1.0",
+    "Machines": [
+        {
+            "Id": "PreservesJar",
+            "Name": "Preserves Jar",
+            "SpriteName": "Jar",
+            "DeriveFrom": "(BC)15",
+            "Recipe": {
+                "(O)388": 50,
+                "(O)390": 40,
+                "(O)382": 8
+            },
+            "Vendor": {
+                "Shop": "Saloon",
+                "Condition": "PLAYER_HAS_CRAFTING_RECIPE Current Preserves Jar"
+            },
+            "BubbleColor": "#81a2acbf"
+        }
+    ]
+}

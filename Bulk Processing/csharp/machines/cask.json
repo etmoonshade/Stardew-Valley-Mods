@@ -1,0 +1,95 @@
+{
+    "Format": "1.0",
+    "Machines": [
+        {
+            "Id": "Cask",
+            "Name": "Cask",
+            "DeriveFrom": "(BC)163",
+            "Recipe": {
+                "(O)388": 20,
+                "(O)709": 1
+            },
+            "Vendor": {
+                "Shop": "Carpenter",
+                "Condition": "PLAYER_HAS_CRAFTING_RECIPE Current Cask"
+            },
+            "BubbleColor": "#bfbf00bf",
+            "Aging": {
+                "InheritVanilla": true,
+                "Products": [
+                    {
+                        "Id": "Caviar",
+                        "Input": "(O)445",
+                        "DaysPerStep": 7.0,
+                        "EnabledByDefault": true,
+                        "Notes": "Caviar, 7 days a step."
+                    },
+                    {
+                        "Id": "Coffee",
+                        "Input": "(O)395",
+                        "DaysPerStep": 3.5,
+                        "EnabledByDefault": true,
+                        "Notes": "Coffee, 3.5 days a step."
+                    },
+                    {
+                        "Id": "GreenTea",
+                        "Input": "(O)614",
+                        "DaysPerStep": 3.5,
+                        "EnabledByDefault": true,
+                        "Notes": "Green Tea, 3.5 days a step."
+                    },
+                    {
+                        "Id": "GingerAle",
+                        "Input": "(O)903",
+                        "DaysPerStep": 3.5,
+                        "EnabledByDefault": true,
+                        "Notes": "Ginger Ale, 3.5 days a step."
+                    },
+                    {
+                        "Id": "Honey",
+                        "Input": "(O)340",
+                        "DaysPerStep": 3.5,
+                        "EnabledByDefault": true,
+                        "Notes": "Honey keeps its flower; the clone carries the preserve id."
+                    },
+                    {
+                        "Id": "Jelly",
+                        "Input": "(O)344",
+                        "DaysPerStep": 8.0,
+                        "EnabledByDefault": true,
+                        "Notes": "Jelly, 8 days a step."
+                    },
+                    {
+                        "Id": "Juice",
+                        "Input": "(O)350",
+                        "DaysPerStep": 8.0,
+                        "EnabledByDefault": true,
+                        "Notes": "Juice, 8 days a step."
+                    },
+                    {
+                        "Id": "Pickles",
+                        "Input": "(O)342",
+                        "DaysPerStep": 8.0,
+                        "EnabledByDefault": true,
+                        "Notes": "Pickles, 8 days a step."
+                    },
+                    {
+                        "Id": "Vinegar",
+                        "Input": "(O)419",
+                        "DaysPerStep": 5.0,
+                        "EnabledByDefault": true,
+                        "Notes": "Vinegar, 5 days a step."
+                    },
+                    {
+                        "Id": "AgedRoe",
+                        "Input": "(O)447",
+                        "DaysPerStep": 7.0,
+                        "EnabledByDefault": false,
+                        "Notes": "Off by default: the only product whose vanilla counterpart is already an aging product of another machine, so turning it on is a balance decision."
+                    }
+                ]
+            },
+            "Notes": "The one machine whose rules are not a multiplication of vanilla's. Vanilla handles six products through Cask.OutputCask in code, and those six are read out of its own machine data rather than listed here - see InheritVanilla. The ten below are this mod's additions."
+        }
+    ]
+}

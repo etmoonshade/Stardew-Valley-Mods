@@ -1,0 +1,20 @@
+{
+    "Format": "1.0",
+    "Machines": [
+        {
+            "Id": "Loom",
+            "Name": "Loom",
+            "DeriveFrom": "(BC)17",
+            "Recipe": {
+                "(O)388": 60,
+                "(O)771": 30,
+                "(O)726": 1
+            },
+            "Vendor": {
+                "Shop": "Carpenter",
+                "Condition": "PLAYER_HAS_CRAFTING_RECIPE Current Loom"
+            },
+            "BubbleColor": "#f5f5dcbf"
+        }
+    ]
+}

@@ -1,0 +1,22 @@
+{
+    "Format": "1.0",
+    "Machines": [
+        {
+            "Id": "Keg",
+            "Name": "Keg",
+            "DeriveFrom": "(BC)12",
+            "Recipe": {
+                "(O)388": 30,
+                "(O)725": 1,
+                "(O)334": 1,
+                "(O)335": 1
+            },
+            "Vendor": {
+                "Shop": "Saloon",
+                "Condition": "PLAYER_HAS_CRAFTING_RECIPE Current Keg"
+            },
+            "BubbleColor": "#bfbfbfbf",
+            "Notes": "Vanilla's keg recipe contains a copper bar and an iron bar, which collide with the tier bars at the copper and iron tiers. A crafting recipe cannot name the same ingredient twice, so the data version folds those two tiers together by hand and explains it in a comment; here the two counts are added."
+        }
+    ]
+}

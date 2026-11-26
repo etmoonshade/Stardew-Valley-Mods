@@ -1,0 +1,125 @@
+using System;
+using System.Collections.Generic;
+
+namespace BulkProcessing.Framework
+{
+    /// <summary>The settings, as a plain class SMAPI reads and writes as JSON.</summary>
+    /// <remarks>
+    /// Every per-machine and per-product setting is a dictionary rather than a field,
+    /// because the machine list is data and a third party can add to it. The Content
+    /// Patcher version has to declare each option in content.json by hand - 52 of them,
+    /// including 11 art dropdowns that each had to be added when a machine was - which is
+    /// also why a content pack could never contribute a machine to it: there would be no
+    /// way to give that machine a toggle.
+    ///
+    /// A key missing from a dictionary means "default", so adding a machine never
+    /// invalidates an existing config.json and removing one leaves a harmless orphan.
+    /// </remarks>
+    internal sealed class ModConfig
+    {
+        /*********
+        ** Per machine
+        *********/
+        /// <summary>Whether each machine kind is added at all, keyed by definition id.</summary>
+        public Dictionary<string, bool> EnabledMachines { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>The art style each machine kind uses, keyed by definition id.</summary>
+        /// <remarks>"Stock" means the game's own sprite, which is always available.</remarks>
+        public Dictionary<string, string> ArtStyles { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+        /*********
+        ** Per aging product
+        *********/
+        /// <summary>Whether each cask product is aged, keyed by product id.</summary>
+        public Dictionary<string, bool> AgedProducts { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+        /*********
+        ** Difficulty
+        *********/
+        /// <summary>Multiplies every crafting ingredient count.</summary>
+        public float IngredientScale { get; set; } = 1f;
+
+        /// <summary>Multiplies every shop price.</summary>
+        public float PriceScale { get; set; } = 1f;
+
+        /// <summary>Whether recipes ask for the tier's metal bars on top of the scaled
+        /// vanilla ingredients.</summary>
+        public bool RequireBars { get; set; } = true;
+
+        /// <summary>
+        /// Keep every load and output inside one inventory stack.
+        /// </summary>
+        /// <remarks>
+        /// In the Content Patcher pack this has to be a question put to the player, because
+        /// a content pack cannot find out how big a stack is - the limit is not in the item
+        /// data, it comes from Item.maximumStackSize() in code, and CP has no token that
+        /// reads it. So the pack asks, and a player who has installed a stack-size mod and
+        /// not noticed the option quietly loses items off the top of every batch.
+        ///
+        /// Here the default is Auto and the question only has to be answered by someone who
+        /// wants to override it.
+        /// </remarks>
+        public StackLimitMode RespectStackLimit { get; set; } = StackLimitMode.Auto;
+
+        /*********
+        ** Behaviour
+        *********/
+        /// <summary>A player-facing speed multiplier; 2 means twice as fast.</summary>
+        public float ProcessingSpeed { get; set; } = 1f;
+
+        /// <summary>Whether outputs inherit the quality of what went in.</summary>
+        public bool PreserveQuality { get; set; } = true;
+
+        /// <summary>Whether bulk casks are restricted the way vanilla restricts its own.</summary>
+        /// <remarks>
+        /// Anywhere by default, matching what the Content Patcher version does today, so
+        /// nobody's outdoor casks stop working. VanillaRules is for players who want the
+        /// cellar to mean something, and it is vanilla's actual test - a Cellar or any map
+        /// setting CanCaskHere - so a mod that adds its own cask room is covered without
+        /// this mod naming it.
+        /// </remarks>
+        public CaskLocationRule CaskLocations { get; set; } = CaskLocationRule.Anywhere;
+
+        /*********
+        ** Accessors
+        *********/
+        /// <summary>Whether a machine kind is switched on. Unknown keys default to on.</summary>
+        public bool IsMachineEnabled(string id)
+        {
+            return !this.EnabledMachines.TryGetValue(id, out bool enabled) || enabled;
+        }
+
+        /// <summary>The art style chosen for a machine kind.</summary>
+        public string ArtStyleFor(string id)
+        {
+            return this.ArtStyles.TryGetValue(id, out string style) && !string.IsNullOrWhiteSpace(style)
+                ? style
+                : "Stock";
+        }
+
+        /// <summary>Whether a cask product is aged, falling back to the product's own
+        /// default rather than to a blanket yes.</summary>
+        public bool IsProductEnabled(AgingProduct product)
+        {
+            if (product?.Id == null)
+                return false;
+
+            return this.AgedProducts.TryGetValue(product.Id, out bool enabled)
+                ? enabled
+                : product.EnabledByDefault;
+        }
+    }
+
+    /// <summary>How the one-stack rule is decided.</summary>
+    internal enum StackLimitMode
+    {
+        /// <summary>Ask the game how big a stack is and trim to fit.</summary>
+        Auto,
+
+        /// <summary>Assume the vanilla 999 whatever the game says.</summary>
+        On,
+
+        /// <summary>Do not trim at all.</summary>
+        Off
+    }
+}

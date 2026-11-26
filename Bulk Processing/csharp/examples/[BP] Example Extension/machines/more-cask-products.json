@@ -1,0 +1,28 @@
+{
+    "Format": "1.0",
+
+    // Extending a machine that already exists: name its Id and supply only what is being
+    // added. Everything not mentioned here is left exactly as Bulk Processing has it, and
+    // the products below are appended to its list rather than replacing it.
+    "Machines": [
+        {
+            "Id": "Cask",
+            "Aging": {
+                "Products": [
+                    {
+                        "Id": "Mead2",
+                        "Input": "(O)459",
+                        "DaysPerStep": 4,
+                        "Notes": "A faster mead, as an example of retuning by adding."
+                    },
+                    {
+                        "Id": "Beer",
+                        "Input": "(O)346",
+                        "DaysPerStep": 3,
+                        "Notes": "Same Id as one vanilla supplies, so this REPLACES it."
+                    }
+                ]
+            }
+        }
+    ]
+}

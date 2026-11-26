@@ -1,0 +1,48 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    A build-time check over the machine definitions, run outside the game.
+
+    It compiles the mod's OWN definition classes and its own validator - not a copy of
+    them - so it cannot drift from what the mod will actually accept. That is the thing
+    the Content Patcher version's 760-line audit does for the generated JSON, and the
+    reason it can be smaller here is that most of what that audit checks no longer exists:
+    there is no transcription of vanilla's rules to compare against vanilla.
+
+    It does not load the game. Only the definition layer is compiled in, which touches
+    SMAPI for one interface and nothing else.
+  -->
+
+  <PropertyGroup>
+    <!-- net10.0, not net6.0 like the mod: this is a tool run from the command line,
+         and only the net10 runtime is installed on this machine. -->
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>validate</AssemblyName>
+    <RootNamespace>BulkProcessing.Tools</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GamePath>C:\Steam\steamapps\common\Stardew Valley</GamePath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="..\..\Framework\MachineDefinition.cs" />
+    <Compile Include="..\..\Framework\AgingDefinition.cs" />
+    <Compile Include="..\..\Framework\DefinitionMerger.cs" />
+    <Compile Include="..\..\Framework\Tiers.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="StardewModdingAPI">
+      <HintPath>$(GamePath)\StardewModdingAPI.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>$(GamePath)\smapi-internal\Newtonsoft.Json.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

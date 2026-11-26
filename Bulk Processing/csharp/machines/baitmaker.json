@@ -1,0 +1,20 @@
+{
+    "Format": "1.0",
+    "Machines": [
+        {
+            "Id": "BaitMaker",
+            "Name": "Bait Maker",
+            "DeriveFrom": "(BC)BaitMaker",
+            "Recipe": {
+                "(O)335": 3,
+                "(O)393": 3,
+                "(O)397": 1
+            },
+            "Vendor": {
+                "Shop": "FishShop",
+                "Condition": "PLAYER_HAS_CRAFTING_RECIPE Current Bait Maker"
+            },
+            "BubbleColor": "#5f9ea0bf"
+        }
+    ]
+}

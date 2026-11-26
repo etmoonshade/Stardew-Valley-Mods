@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The real thing, not a sketch: net6.0 through Pathoschild.Stardew.ModBuildConfig, so
+    the output is a DLL SMAPI can actually load.
+
+    Deployment to the Mods folder is deliberately OFF. The game install on this machine
+    is not where this gets tested, and an automatic copy would assert that the deployed
+    folder matches this one when the copy that matters is carried to another computer by
+    hand. See the note in README.md.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>BulkProcessing</AssemblyName>
+    <RootNamespace>BulkProcessing</RootNamespace>
+    <Version>0.1.0</Version>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableModDeploy>false</EnableModDeploy>
+    <EnableModZip>false</EnableModZip>
+    <GamePath>C:\Steam\steamapps\common\Stardew Valley</GamePath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.4.0" />
+  </ItemGroup>
+
+  <!--
+    Copy the data alongside the DLL, so bin/Debug/net6.0 is a mod folder that can be
+    carried to the test machine as it is. Deployment is off, so nothing else assembles it.
+  -->
+  <ItemGroup>
+    <None Include="manifest.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="machines\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="i18n\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="assets\**\*.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The tools folder holds one-time porting scripts and a validator with its own project. -->
+  <ItemGroup>
+    <Compile Remove="tools\**" />
+    <None Remove="tools\**" />
+  </ItemGroup>
+
+  <!--
+    SMAPI ships Newtonsoft.Json and loads it for mods, but ModBuildConfig does not add the
+    reference, so it is named here. Private=false because the DLL must NOT be copied into
+    the mod folder - SMAPI provides it, and shipping a second copy is how assembly load
+    conflicts happen.
+  -->
+  <ItemGroup>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>$(GamePath)\smapi-internal\Newtonsoft.Json.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

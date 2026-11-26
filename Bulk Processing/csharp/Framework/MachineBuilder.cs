@@ -1,0 +1,243 @@
+using System;
+using System.Collections.Generic;
+using Newtonsoft.Json;
+using StardewValley.GameData;
+using StardewValley.GameData.Machines;
+
+namespace BulkProcessing.Framework
+{
+    /// <summary>
+    /// Turns one vanilla machine into one bulk machine, by reading its rules and
+    /// multiplying every count.
+    /// </summary>
+    /// <remarks>
+    /// This replaces the entire generate-then-verify loop the Content Patcher version
+    /// needs. There, a Python script transcribed vanilla's rules into JSON with the counts
+    /// multiplied out, and a second script re-read the result and compared it back to
+    /// vanilla field by field, because a transcription can go wrong. Here the rules ARE
+    /// vanilla's, cloned at runtime from whatever Data/Machines currently says, so a game
+    /// update that retunes the furnace is picked up without anyone noticing it happened -
+    /// and so is another mod's edit, as long as it ran first.
+    ///
+    /// The one thing this cannot scale is a rule that calls into C#, since the called
+    /// method decides the stack itself. No vanilla rule on any of the fourteen does that.
+    /// </remarks>
+    internal static class MachineBuilder
+    {
+        /*********
+        ** Public methods
+        *********/
+        /// <summary>Build the bulk version of a machine at one tier.</summary>
+        /// <param name="vanilla">The machine being scaled, as Data/Machines currently has it.</param>
+        /// <param name="modId">This mod's unique id, used to namespace rule ids.</param>
+        /// <param name="capacity">Items per operation, already trimmed to fit a stack.</param>
+        /// <param name="preserveQuality">Whether outputs inherit the input's quality.</param>
+        /// <param name="speed">A player-facing multiplier; 2 means twice as fast.</param>
+        public static MachineData Build(MachineData vanilla, string modId, int capacity, bool preserveQuality, float speed)
+        {
+            MachineData machine = Clone(vanilla);
+
+            // Automate's generic machine handler refuses a machine without the
+            // machine_input context tag, which the game derives from these two. Vanilla
+            // sets them on some machines and leaves them inferred on others, so they are
+            // forced rather than trusted.
+            machine.HasInput = true;
+            machine.HasOutput = true;
+
+            ScaleAdditionalConsumedItems(machine, capacity);
+            ApplySpeed(machine, modId, speed);
+
+            if (machine.OutputRules != null)
+            {
+                foreach (MachineOutputRule rule in machine.OutputRules)
+                    ScaleRule(rule, modId, capacity, preserveQuality);
+            }
+
+            return machine;
+        }
+
+        /// <summary>
+        /// The largest number of items one operation moves, on either side.
+        /// </summary>
+        /// <remarks>
+        /// Measured from vanilla's unscaled rules, which is what decides the biggest
+        /// capacity a tier can carry without a stack overflowing: floor(limit / this).
+        ///
+        /// In the data version this was four hand-trimmed capacity ladders, worked out by
+        /// running a Python script over the expanded pack and copying the answers into
+        /// content.json as literals. Deriving it means a machine someone else adds is
+        /// covered without them knowing the rule exists.
+        /// </remarks>
+        public static int LargestPerOperation(MachineData vanilla)
+        {
+            int most = 1;
+
+            if (vanilla.AdditionalConsumedItems != null)
+            {
+                foreach (MachineItemAdditionalConsumedItems extra in vanilla.AdditionalConsumedItems)
+                    most = Math.Max(most, Math.Max(1, extra.RequiredCount));
+            }
+
+            if (vanilla.OutputRules != null)
+            {
+                foreach (MachineOutputRule rule in vanilla.OutputRules)
+                {
+                    if (rule.Triggers != null)
+                    {
+                        foreach (MachineOutputTriggerRule trigger in rule.Triggers)
+                            most = Math.Max(most, Math.Max(1, trigger.RequiredCount));
+                    }
+
+                    if (rule.OutputItem != null)
+                    {
+                        foreach (MachineItemOutput output in rule.OutputItem)
+                        {
+                            most = Math.Max(most, Math.Max(1, output.MinStack));
+                            most = Math.Max(most, Math.Max(1, output.MaxStack));
+                        }
+                    }
+                }
+            }
+
+            return most;
+        }
+
+        /// <summary>A deep copy, so editing ours never reaches vanilla's entry.</summary>
+        /// <remarks>
+        /// Through JSON because MachineData is a plain data class with no Clone of its own,
+        /// and a hand-written copy would silently miss a field the next game version adds -
+        /// which is the class of bug this whole approach exists to avoid.
+        /// </remarks>
+        public static MachineData Clone(MachineData source)
+        {
+            return JsonConvert.DeserializeObject<MachineData>(JsonConvert.SerializeObject(source));
+        }
+
+        /*********
+        ** Private methods
+        *********/
+        private static void ScaleAdditionalConsumedItems(MachineData machine, int capacity)
+        {
+            if (machine.AdditionalConsumedItems == null)
+                return;
+
+            // Vanilla charges the furnace one coal per operation here rather than on the
+            // rule, so ten bars should cost ten coal.
+            foreach (MachineItemAdditionalConsumedItems extra in machine.AdditionalConsumedItems)
+                extra.RequiredCount = Math.Max(1, extra.RequiredCount) * capacity;
+        }
+
+        /// <summary>Add the player-facing speed setting as a ready-time modifier.</summary>
+        /// <remarks>
+        /// A modifier rather than a rewritten MinutesUntilReady, so the untouched figure
+        /// stays visible in the data, and a machine using DaysUntilReady - the dehydrator -
+        /// is left alone, as it should be: a dehydrator finishes next morning however much
+        /// is in it, which is the point of the thing.
+        /// </remarks>
+        private static void ApplySpeed(MachineData machine, string modId, float speed)
+        {
+            if (speed <= 0f || Math.Abs(speed - 1f) < 0.0001f)
+                return;
+
+            machine.ReadyTimeModifierMode = QuantityModifier.QuantityModifierMode.Stack;
+            machine.ReadyTimeModifiers ??= new List<QuantityModifier>();
+            machine.ReadyTimeModifiers.Add(new QuantityModifier
+            {
+                Id = modId + "_ProcessingSpeed",
+                Modification = QuantityModifier.ModificationType.Multiply,
+                Amount = 1f / speed
+            });
+        }
+
+        private static void ScaleRule(MachineOutputRule rule, string modId, int capacity, bool preserveQuality)
+        {
+            bool large = IsLargeRule(rule.Id);
+            bool size = IsSizeRule(rule.Id);
+
+            if (rule.Triggers != null)
+            {
+                foreach (MachineOutputTriggerRule trigger in rule.Triggers)
+                    trigger.RequiredCount = Math.Max(1, trigger.RequiredCount) * capacity;
+            }
+
+            if (rule.OutputItem != null)
+            {
+                foreach (MachineItemOutput output in rule.OutputItem)
+                    ScaleOutput(output, capacity, preserveQuality, large, size);
+            }
+
+            rule.Id = modId + "_" + StripDefault(rule.Id);
+        }
+
+        private static void ScaleOutput(MachineItemOutput output, int capacity, bool preserveQuality, bool large, bool size)
+        {
+            int low = output.MinStack > 0 ? output.MinStack : 1;
+            int high = output.MaxStack;
+
+            // A large-version rule stops handing back one gold item and starts handing back
+            // two at the input's own quality: "large" becomes quantity, and quality is left
+            // to mean what it means on every other rule. The golden egg needs no doubling -
+            // vanilla already gives three, which is its quantity written down.
+            if (large && preserveQuality)
+            {
+                low *= 2;
+                if (high > 0)
+                    high *= 2;
+            }
+
+            output.MinStack = low * capacity;
+            if (high > 0)
+                output.MaxStack = high * capacity;
+
+            // Flat output quality is vanilla's way of rewarding a premium input. Where the
+            // reward has become quantity instead, the flat quality goes.
+            bool flatQuality = output.Quality > 0 && !(size && preserveQuality);
+
+            // A flat quality SUPPRESSES ours. Setting both would leave the game to choose
+            // between an inherited quality and a fixed one, and nothing documents which
+            // wins. Vanilla's own CopyQuality stays as it is, so turning the setting off
+            // can never take away behaviour the base game already has.
+            if (!output.CopyQuality && !flatQuality)
+                output.CopyQuality = preserveQuality;
+
+            if (!flatQuality)
+                output.Quality = -1;
+
+            // The loom's double-stack roll, kept only when quality is not being passed
+            // through. Its chances per quality step work out to the same multipliers the
+            // quality tiers give, so passing quality through instead is value-neutral and
+            // drops the all-or-nothing roll a bulk batch would otherwise make.
+            if (preserveQuality)
+                output.StackModifiers = null;
+        }
+
+        /// <summary>Whether a rule is vanilla's large-variant pairing, named as such.</summary>
+        private static bool IsLargeRule(string ruleId)
+        {
+            return ruleId != null && ruleId.StartsWith("Default_Large", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Whether a rule's flat quality is really a reward for a bigger input.</summary>
+        /// <remarks>
+        /// Vanilla hands back a fixed gold item for a large egg, a large milk or a golden
+        /// egg. Under quality pass-through a fixed quality would fight the input's own, so
+        /// the reward is expressed as quantity and the flat quality goes. Three sizes, one
+        /// idea.
+        /// </remarks>
+        private static bool IsSizeRule(string ruleId)
+        {
+            return IsLargeRule(ruleId)
+                   || string.Equals(ruleId, "Default_GoldenEgg", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static string StripDefault(string ruleId)
+        {
+            if (string.IsNullOrEmpty(ruleId))
+                return "Default";
+
+            return ruleId.StartsWith("Default_", StringComparison.Ordinal)
+                ? ruleId.Substring("Default_".Length)
+                : ruleId;
+        }
+    }
+}

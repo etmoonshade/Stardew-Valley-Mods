@@ -1,0 +1,21 @@
+{
+    "Format": "1.0",
+    "Machines": [
+        {
+            "Id": "MayonnaiseMachine",
+            "Name": "Mayonnaise Machine",
+            "DeriveFrom": "(BC)24",
+            "Recipe": {
+                "(O)388": 15,
+                "(O)390": 15,
+                "(O)86": 1,
+                "(O)334": 1
+            },
+            "Vendor": {
+                "Shop": "SeedShop",
+                "Condition": "PLAYER_HAS_CRAFTING_RECIPE Current Mayonnaise Machine"
+            },
+            "BubbleColor": "#fffacdbf"
+        }
+    ]
+}

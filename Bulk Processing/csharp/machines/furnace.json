@@ -1,0 +1,20 @@
+{
+    "Format": "1.0",
+    "Machines": [
+        {
+            "Id": "Furnace",
+            "Name": "Furnace",
+            "DeriveFrom": "(BC)13",
+            "Recipe": {
+                "(O)378": 20,
+                "(O)390": 25
+            },
+            "Vendor": {
+                "Shop": "Blacksmith",
+                "Condition": "PLAYER_HAS_CRAFTING_RECIPE Current Furnace"
+            },
+            "BubbleColor": "#ff7f00bf",
+            "Notes": "Vanilla charges one coal per operation through machine-level AdditionalConsumedItems rather than anything on the rule, so that is scaled by capacity here too - ten bars costs ten coal."
+        }
+    ]
+}

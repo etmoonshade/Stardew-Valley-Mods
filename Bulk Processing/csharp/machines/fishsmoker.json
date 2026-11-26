@@ -1,0 +1,22 @@
+{
+    "Format": "1.0",
+    "Machines": [
+        {
+            "Id": "FishSmoker",
+            "Name": "Fish Smoker",
+            "DeriveFrom": "(BC)FishSmoker",
+            "Recipe": {
+                "(O)709": 10,
+                "(O)SeaJelly": 1,
+                "(O)RiverJelly": 1,
+                "(O)CaveJelly": 1
+            },
+            "Vendor": {
+                "Shop": "FishShop",
+                "Condition": "PLAYER_HAS_CRAFTING_RECIPE Current Fish Smoker"
+            },
+            "BubbleColor": "#696969bf",
+            "Notes": "One coal per operation, scaled by capacity. The output keeps DROP_IN_QUALITY, so a smoker preserves the quality of the fish that went in. That is vanilla behavior and worth not \"fixing\": it is also why this machine needs no CopyQuality field of its own, the quality being carried inside the item query rather than by a field on the output. This rule and the ostrich egg rule on the mayonnaise machine are the only two places in all of vanilla that pass input quality through at all, which is what the PreserveQuality option exists to change everywhere else."
+        }
+    ]
+}

@@ -1,0 +1,11 @@
+{
+    "Name": "Bulk Processing - Example Extension",
+    "Author": "nobody",
+    "Version": "1.0.0",
+    "Description": "A worked example: adds a cask product and a whole new machine, with no C# and no changes to Bulk Processing.",
+    "UniqueID": "nobody.BulkProcessingExample",
+    "ContentPackFor": {
+        "UniqueID": "Epsilon.BulkProcessing",
+        "MinimumVersion": "0.1.0"
+    }
+}

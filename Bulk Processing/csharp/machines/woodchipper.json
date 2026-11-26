@@ -1,0 +1,18 @@
+{
+    "Format": "1.0",
+    "Machines": [
+        {
+            "Id": "WoodChipper",
+            "Name": "Wood Chipper",
+            "DeriveFrom": "(BC)211",
+            "FlatPrice": 1000,
+            "Vendor": {
+                "Shop": "Carpenter",
+                "Condition": "ANY \"YEAR 2\" \"SEASON winter\"",
+                "SellsRecipe": false
+            },
+            "BubbleColor": "#8b5a2bbf",
+            "Notes": "PURCHASE ONLY, and deliberately so: the Wood Chipper has no crafting recipe in vanilla either. It comes from the raccoon questline, which is why Raccoon is a shop ID in Data/Shops. With no recipe to scale there is no material value to price from, so the shop price is vanilla's own 1,000g times capacity. The gate mirrors vanilla exactly. Robin stocks it on two entries, \"YEAR 2\" and \"!YEAR 2, SEASON winter\", which together mean \"from winter of year one onwards\"; ANY collapses that into one condition. This is the only genuinely random machine in the pack. The rare rule fires on RANDOM 0.02 and then picks one of Maple Syrup, Oak Resin or Pine Tar; the common rule uses UseFirstValidOutput with a RANDOM .1 chance of the larger wood yield. Scaling the stacks by capacity leaves the expected rate alone and only raises the variance, because the roll happens once per operation rather than once per item. A bulk chipper is lumpier, not more generous."
+        }
+    ]
+}

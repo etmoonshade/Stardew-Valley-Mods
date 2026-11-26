@@ -1,0 +1,148 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using StardewValley;
+using StardewValley.GameData.Machines;
+
+namespace BulkProcessing.Framework
+{
+    /// <summary>One machine at one tier: everything the asset edits need to know.</summary>
+    internal sealed class BulkMachine
+    {
+        /// <summary>The definition this came from.</summary>
+        public MachineDefinition Definition { get; }
+
+        /// <summary>Which of the four tiers.</summary>
+        public Tier Tier { get; }
+
+        /// <summary>Items per operation, after the stack limit has trimmed it.</summary>
+        public int Capacity { get; }
+
+        /// <summary>Whether the stack limit trimmed it below what the definition asked
+        /// for.</summary>
+        public bool WasTrimmed { get; }
+
+        /// <summary>The unqualified item id, e.g. "Epsilon.BulkProcessing_CopperFurnace".</summary>
+        public string ItemId { get; }
+
+        /// <summary>The Data/Machines key, e.g. "(BC)Epsilon.BulkProcessing_CopperFurnace".</summary>
+        public string MachineKey => "(BC)" + this.ItemId;
+
+        /// <summary>The texture asset this machine's sprite is loaded into, when it has
+        /// one.</summary>
+        public string TextureAssetName { get; }
+
+        /// <summary>The English name, e.g. "Copper Wood Chipper".</summary>
+        public string InternalName { get; }
+
+        /// <summary>The name this machine's sprite files are filed under.</summary>
+        public string SpriteName { get; }
+
+        public BulkMachine(MachineDefinition definition, Tier tier, int capacity, bool wasTrimmed, string modId)
+        {
+            this.Definition = definition;
+            this.Tier = tier;
+            this.Capacity = capacity;
+            this.WasTrimmed = wasTrimmed;
+            this.ItemId = Tiers.ItemId(modId, definition, tier);
+            this.TextureAssetName = $"Mods/{modId}/{definition.Id}_{tier.Key}";
+            this.InternalName = $"{tier.Key} {definition.Name ?? definition.Id}";
+            this.SpriteName = definition.SpriteName ?? definition.Name ?? definition.Id;
+        }
+    }
+
+    /// <summary>
+    /// Works out the full set of machines to add, given the definitions and the settings.
+    /// </summary>
+    /// <remarks>
+    /// Rebuilt whenever the config changes, which is what lets a setting like the capacity
+    /// ladder or the stack limit take effect without the player restarting - and is also
+    /// why none of this is baked into files on disk.
+    /// </remarks>
+    internal sealed class MachineRegistry
+    {
+        /*********
+        ** Fields
+        *********/
+        private readonly string ModId;
+        private readonly Func<ModConfig> GetConfig;
+        private readonly Func<Dictionary<string, MachineDefinition>> GetDefinitions;
+
+        private List<BulkMachine> Built;
+
+        /*********
+        ** Public methods
+        *********/
+        public MachineRegistry(string modId, Func<ModConfig> getConfig, Func<Dictionary<string, MachineDefinition>> getDefinitions)
+        {
+            this.ModId = modId;
+            this.GetConfig = getConfig;
+            this.GetDefinitions = getDefinitions;
+        }
+
+        /// <summary>Throw away the built list, so the next read recomputes it.</summary>
+        public void Invalidate()
+        {
+            this.Built = null;
+        }
+
+        /// <summary>
+        /// Every machine to add, building the list if it has not been built yet.
+        /// </summary>
+        /// <remarks>
+        /// This loads Data/Machines to measure vanilla's rules, so it must NOT be called
+        /// from inside an edit of Data/Machines - that is a re-entrant load. The
+        /// Data/Machines handler calls <see cref="Build"/> with the dictionary it was
+        /// already handed instead.
+        /// </remarks>
+        public IReadOnlyList<BulkMachine> Machines()
+        {
+            return this.Built ??= this.Compute(Game1.content.Load<Dictionary<string, MachineData>>("Data/Machines"));
+        }
+
+        /// <summary>Build the list from a Data/Machines dictionary already in hand.</summary>
+        public IReadOnlyList<BulkMachine> Build(IDictionary<string, MachineData> source)
+        {
+            return this.Built ??= this.Compute(source);
+        }
+
+        /*********
+        ** Private methods
+        *********/
+        private List<BulkMachine> Compute(IDictionary<string, MachineData> source)
+        {
+            ModConfig config = this.GetConfig();
+            int limit = StackLimit.Current(config);
+            var built = new List<BulkMachine>();
+
+            foreach (MachineDefinition definition in this.GetDefinitions().Values)
+            {
+                if (!config.IsMachineEnabled(definition.Id))
+                    continue;
+
+                if (!source.TryGetValue(definition.DeriveFrom, out MachineData vanilla) || vanilla == null)
+                {
+                    // Not an error worth shouting about on its own line per tier: a
+                    // definition pointing at a machine this install does not have is what
+                    // a content pack for an unmet dependency looks like.
+                    continue;
+                }
+
+                // An aging machine's operation is capacity items in and capacity items out,
+                // one for one, so the stack it has to fit in is the capacity itself.
+                int perOperation = definition.Aging != null
+                    ? 1
+                    : MachineBuilder.LargestPerOperation(vanilla);
+
+                foreach (Tier tier in Tiers.All)
+                {
+                    int requested = Tiers.RequestedCapacity(definition, tier);
+                    int capacity = StackLimit.Clamp(requested, perOperation, limit);
+                    built.Add(new BulkMachine(definition, tier, capacity, capacity < requested, this.ModId));
+                }
+            }
+
+            return built;
+        }
+    }
+}

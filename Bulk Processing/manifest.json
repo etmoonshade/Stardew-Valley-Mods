@@ -1,7 +1,7 @@
 {
     "Name": "Bulk Processing",
     "Author": "Epsilon",
-    "Version": "1.0.0",
+    "Version": "0.1.0",
     "Description": "Casks, kegs and preserves jars which take multiple inputs at once. Four tiers each, with configurable artwork, recipe cost and speed.",
     "UniqueID": "Epsilon.BulkProcessing",
     "MinimumApiVersion": "4.4.0",

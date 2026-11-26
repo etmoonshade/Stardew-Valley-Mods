@@ -1,0 +1,20 @@
+{
+    "Format": "1.0",
+    "Machines": [
+        {
+            "Id": "OilMaker",
+            "Name": "Oil Maker",
+            "DeriveFrom": "(BC)19",
+            "Recipe": {
+                "(O)766": 50,
+                "(O)709": 20,
+                "(O)336": 1
+            },
+            "Vendor": {
+                "Shop": "Saloon",
+                "Condition": "PLAYER_HAS_CRAFTING_RECIPE Current Oil Maker"
+            },
+            "BubbleColor": "#daa520bf"
+        }
+    ]
+}

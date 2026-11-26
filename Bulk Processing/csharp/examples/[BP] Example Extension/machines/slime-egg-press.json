@@ -1,0 +1,29 @@
+{
+    "Format": "1.0",
+
+    // A machine Bulk Processing has never heard of. It needs no code: the rules come from
+    // vanilla's own Slime Egg-Press entry, multiplied by the tier capacity, and the config
+    // menu grows an enable toggle and an art dropdown for it on its own.
+    "Machines": [
+        {
+            "Id": "SlimeEggPress",
+            "Name": "Slime Egg-Press",
+            "DeriveFrom": "(BC)158",
+
+            // Omit Capacity to take the standard 10 / 25 / 50 / 100 ladder. The stack
+            // limit trims it automatically if an operation would overflow a slot.
+            "Recipe": {
+                "(O)709": 1,
+                "(O)766": 100,
+                "(O)336": 1
+            },
+
+            "Vendor": {
+                "Shop": "Blacksmith",
+                "Condition": "PLAYER_HAS_CRAFTING_RECIPE Current Slime Egg-Press"
+            },
+
+            "BubbleColor": "#7fff7fbf"
+        }
+    ]
+}

@@ -1,0 +1,20 @@
+{
+    "Format": "1.0",
+    "Machines": [
+        {
+            "Id": "CharcoalKiln",
+            "Name": "Charcoal Kiln",
+            "DeriveFrom": "(BC)114",
+            "Recipe": {
+                "(O)388": 20,
+                "(O)334": 2
+            },
+            "Vendor": {
+                "Shop": "Blacksmith",
+                "Condition": "PLAYER_HAS_CRAFTING_RECIPE Current Charcoal Kiln"
+            },
+            "BubbleColor": "#4f4f4fbf",
+            "Notes": "Already a 10-to-1 machine in vanilla, so the bulk version wants ten times capacity in wood for capacity coal."
+        }
+    ]
+}

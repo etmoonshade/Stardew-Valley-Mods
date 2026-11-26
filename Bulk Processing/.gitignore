@@ -30,3 +30,9 @@ csharp-sketch/bin/
 csharp-sketch/obj/
 tools/ilpeek/bin/
 tools/ilpeek/obj/
+
+# C# version build output
+csharp/bin/
+csharp/obj/
+csharp/tools/validate/bin/
+csharp/tools/validate/obj/

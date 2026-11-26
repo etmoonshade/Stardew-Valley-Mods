@@ -1,0 +1,169 @@
+# Bulk Processing, as a C# mod
+
+This is a working build, not a sketch. It targets net6.0 through
+`Pathoschild.Stardew.ModBuildConfig`, so `bin/Debug/net6.0` is a mod folder SMAPI can
+load as it is. **It has still never been run** - compiling is not evidence that it works,
+and the testing list applies to it exactly as it applies to the Content Patcher version.
+
+```
+cd csharp
+dotnet build
+```
+
+Deployment to the Mods folder is deliberately off (`EnableModDeploy=false`). The game
+install on this machine is not where this gets tested, and an automatic copy would assert
+that the deployed folder matches this one when the copy that matters is carried to another
+computer by hand.
+
+## The shape of it
+
+Three layers, and only the middle one is new thinking.
+
+**The data** (`machines/*.json`, 386 lines) says what each machine is scaled FROM and what
+is true about the bulk version. It never restates vanilla's rules.
+
+**The builders** (`Framework/MachineBuilder.cs`, `Framework/AgingBuilder.cs`) read
+vanilla's live `Data/Machines` entry, clone it, and multiply every count by the tier
+capacity.
+
+**The injectors** (`Framework/ContentInjector.cs`) put the results into `Data/Machines`,
+`Data/BigCraftables`, `Data/CraftingRecipes`, `Data/Shops` and the sprite assets.
+
+### Against the Content Patcher version
+
+| | data version | this |
+|---|---|---|
+| machine data | 5,766 lines of generated includes | 386 lines of definitions |
+| wiring | 1,571-line content.json, 67 Include entries | none; the folder is the list |
+| translations | 244 lines | 82 lines |
+| build tooling | 2,851 lines of Python | 2,058 lines of C#, which IS the mod |
+| patches | 110 EditData + 24 sprite | 5 asset handlers |
+
+Those are not like for like. The Python is a build-time generator and audit that does not
+ship; the C# is the mod itself. The honest summary is that the same behaviour is described
+in about a fifteenth of the data, and the code that replaces the generator is roughly the
+size of the generator was.
+
+## What actually got better
+
+### 1. There is no transcription, so there is nothing to verify
+
+The data version's loop is: a Python script reads vanilla's rules and writes them out as
+JSON with the counts multiplied; a second Python script reads that JSON back and compares
+it to vanilla field by field, because a transcription can go wrong. 760 of the 2,851 lines
+are that second script.
+
+Here the rules are vanilla's own objects, cloned at runtime. A furnace retuned in a game
+update is picked up without anyone noticing it happened, and so is another mod's edit to
+it. The class of bug the audit exists to catch cannot occur.
+
+What is left to check is the definitions themselves, and `tools/validate` does that
+against the mod's **own** classes and validator - not a copy of them, so it cannot drift
+from what the mod will accept. It is 188 checks over the 14 definitions, and it was
+mutation-tested: days written as minutes, a sprite name that no longer matches the files,
+an unqualified `DeriveFrom`, a tooltip token nothing supplies, and a duplicate id are each
+caught.
+
+### 2. Other people can add machines
+
+`machines/` is read from this mod and from every content pack declaring
+`"ContentPackFor": { "UniqueID": "Epsilon.BulkProcessing" }`. Nothing lists the files.
+Two definitions sharing an `Id` are merged under one rule: a value that is present
+replaces, a collection is added to.
+
+`examples/[BP] Example Extension` is a worked example that adds a cask product, replaces
+one of vanilla's, and adds a whole new machine, in 40 lines of JSON and no code. Validate
+the pair together:
+
+```
+dotnet tools/validate/bin/Debug/net10.0/validate.dll . "examples/[BP] Example Extension"
+```
+
+The config menu follows: a machine that showed up in a content pack gets its enable toggle
+and its art dropdown because the menu is drawn from whatever loaded. The data version
+could never have accepted a third-party machine, because its 52 config options are
+hand-declared in content.json and that machine could not have had one.
+
+Art works the same way. A style is a folder under `assets/`, in this mod or in any pack,
+and a style only appears in a machine's dropdown if it actually has sprites for it.
+
+### 3. The cask stops being a special case in the wrong way
+
+One rule per product instead of three, because the per-step time comes back through
+`overrideMinutesUntilReady` rather than being baked into a rule. 48 rules become 16.
+
+The six products vanilla handles are not listed anywhere here. They are read out of
+vanilla's own cask entry, where each rule carries an `AgingMultiplier` in `CustomData`, and
+days per step is 14 divided by it. A seventh in a game update appears on its own.
+
+The `FLAVORED_ITEM` queries are gone too. `Object.GetOneCopyFrom` copies `preserve` and
+`preservedParentSheetIndex` along with price and name - confirmed by reading its IL - so
+cloning the input keeps a Starfruit Wine a Starfruit Wine without anything being said
+about it.
+
+### 4. The numbers compute themselves
+
+- **The stack limit.** `StackLimit.Detect()` asks the game how big a stack is and the
+  capacity is trimmed to fit. The data version has to put the question to the player and
+  carry two hardcoded capacity ladders selected by seven duplicated Include entries,
+  because a content pack cannot read `Item.maximumStackSize()`.
+- **The per-operation size** that trimming depends on is measured from vanilla's rules
+  rather than written down, so a machine someone else adds is covered without them knowing
+  the rule exists.
+- **The keg's bar collision** disappears. Vanilla's keg recipe already has a copper and an
+  iron bar, and a recipe cannot name an ingredient twice; the data version folds two tiers
+  together by hand and explains it in a comment. Ingredients are a dictionary here, so the
+  fold is addition.
+- **The heavy furnace tooltip.** Its description quotes ore, which is five times capacity.
+  The data version hardcodes four numbers that silently stopped matching when the ladder
+  changed. Here the definition declares the RATIO and the number is computed.
+
+### 5. The config menu has pages
+
+`AddPage` and `AddPageLink`, which Content Patcher's GMCM bridge does not call - so
+Machine Toggles, Appearance, Difficulty, Machine Speed and Cask Products are clickable
+sub-pages rather than headers in one scroll. `AddParagraph` works too, so the free
+explanatory text that had nowhere to live in the data version is now just text.
+
+## What is unchanged, and what is worse
+
+- **Automate.** Automate 1.6+ drives everything through `Data/Machines`, so it sees the
+  same rules either way. `HasInput`/`HasOutput` are forced rather than inferred, which is
+  what its generic handler needs, but that is true of the data version too.
+- **A DLL to recompile** when the game breaks binary compatibility. A content pack usually
+  survives a game update because Content Patcher absorbs it.
+- **Save migration.** The item ids are built by `Tiers.ItemId` to match the Content Patcher
+  version byte for byte - `Epsilon.BulkProcessing_CopperFurnace`. That spelling is
+  load-bearing forever: change it and every placed machine in an existing save becomes an
+  Error Item.
+- **The assets are duplicated.** `csharp/assets` is a copy of the pack's `assets`. If this
+  version wins, the other copy goes.
+
+## Untested assumptions
+
+These are the places where something is believed rather than known, in rough order of how
+much rides on them:
+
+1. **`maximumStackSize()` reports a stack-size mod's raised limit.** This is the single
+   clearest thing the C# version buys and it depends on the other mod having patched the
+   method before this reads it. Test it first.
+2. **Nothing here has been loaded.** Every behaviour below the compiler is unverified.
+3. **The sprite composition.** Two 16x32 frames are stacked into one 16x64 texture in code,
+   where the data version does it with `EditImage` patches.
+4. **SVE's winery** is assumed to set the `CanCaskHere` map property, which is what makes
+   the `VanillaRules` cask location setting cover it. SVE is not installed here.
+5. **Shop prices** are recomputed from `Data/Objects` rather than from Content Patcher's
+   token arithmetic. They should land on the same numbers; they have not been compared
+   against the data version's output.
+
+## The porting scripts
+
+`tools/port_definitions.py` and `tools/port_i18n.py` are one-time conversions, kept so the
+port can be audited rather than taken on trust. The eleven generated machines come from the
+`SPECS` table in `../tools/gen_machines.py`, read out of the file rather than retyped; the
+three hand-written ones carry their figures with a note on each. The i18n port collapsed 56
+per-tier name keys into 14 parameterised ones and checked, rather than assumed, that all
+four tiers of each machine agreed.
+
+Once this is the live version, neither script has a job: the definitions are small enough
+to edit by hand, which is the whole point of them.
