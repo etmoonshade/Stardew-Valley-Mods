@@ -7,8 +7,15 @@ and the testing list applies to it exactly as it applies to the Content Patcher 
 
 ```
 cd csharp
-dotnet build
+dotnet build                 # compile only
+.	ools\deploy.ps1           # clean build, copy to the test folder, verify
 ```
+
+**Deploy with the script, not by hand.** It builds `--no-incremental` and then compares
+hashes, which is the only version of that check worth anything: an incremental build of
+unchanged sources was observed to produce a different binary from a clean one, while two
+clean builds are byte-identical. Comparing `bin\` against the deployed folder straight
+after a copy only proves the copy worked - they are the same file.
 
 Deployment to the Mods folder is deliberately off (`EnableModDeploy=false`). The game
 install on this machine is not where this gets tested, and an automatic copy would assert
