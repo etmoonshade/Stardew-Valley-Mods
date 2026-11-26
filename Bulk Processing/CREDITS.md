@@ -15,14 +15,12 @@ translations and the artwork.
 
 ## Artwork
 
-- `assets/Stock/` - Epsilon. These are recolors of the base game's big craftables, so
-  the artwork underneath them remains ConcernedApe's and nothing here grants any rights
-  to it.
+- `assets/Stock/` and `assets/Vivid/` - Epsilon. Both are recolors of the base game's big
+  craftables, and differ only in how much of each machine the color covers: Stock tints
+  part of it, Vivid tints the whole thing. The artwork underneath remains ConcernedApe's,
+  and nothing here grants any rights to it.
 - `assets/Taiyokun/` - Taiyokun, who agreed to release their cask art under these same
   license terms.
-- `assets/Vivid/` - TO CONFIRM before the first public push: who drew these, and whether
-  their permission covers redistribution in a source repository rather than only in a
-  release on Nexus.
 
 ## Prior versions
 
