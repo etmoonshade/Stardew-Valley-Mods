@@ -54,6 +54,12 @@ namespace BulkProcessing
 
             helper.Events.Content.AssetRequested += (_, e) => this.Injector.OnAssetRequested(e);
             helper.Events.GameLoop.GameLaunched += this.OnGameLaunched;
+
+            // Both are re-checks of the stack size, not duplicates. GameLaunched is the
+            // first moment every mod's Entry has run, so a stack-size mod's Harmony patch
+            // is certainly in place; SaveLoaded catches one that takes its limit from a
+            // per-save setting instead.
+            helper.Events.GameLoop.SaveLoaded += (_, _) => this.RecheckStackLimit();
         }
 
         /// <summary>Expose the definitions to other C# mods.</summary>
@@ -84,6 +90,33 @@ namespace BulkProcessing
                 this.Reset,
                 this.Save)
                 .Register();
+
+            this.RecheckStackLimit();
+        }
+
+        /// <summary>
+        /// Rebuild if the stack size is not what the capacities were built against.
+        /// </summary>
+        /// <remarks>
+        /// The game can load Data/Machines before every mod has finished starting, so the
+        /// first build can happen while a stack-size mod has not yet raised the limit. The
+        /// symptom is a trimmed iridium machine sitting under a setting that correctly
+        /// reports 9999 - the capacities were right for what the game said at the time,
+        /// and the two never met again.
+        ///
+        /// Cheap when nothing changed, which is the normal case, because the comparison
+        /// does not build anything.
+        /// </remarks>
+        private void RecheckStackLimit()
+        {
+            if (!this.Registry.StackLimitHasChanged(out int now))
+                return;
+
+            this.Monitor.Log(
+                $"Stack size is {now}, not {this.Registry.BuiltWithLimit} as it was when the machines were built. Rebuilding capacities.",
+                LogLevel.Debug);
+
+            this.Rebuild();
         }
 
         /// <summary>Apply a config change without a restart.</summary>
@@ -107,17 +140,25 @@ namespace BulkProcessing
             this.Helper.WriteConfig(this.Config);
             AgingOutput.Config = this.Config;
 
-            // The machine list depends on the settings - capacity on the stack limit,
-            // which rules exist on the per-product toggles - so it is thrown away and the
-            // assets it fed are reloaded.
+            this.Rebuild();
+            this.Monitor.Log("Settings changed; machines rebuilt.", LogLevel.Debug);
+        }
+
+        /// <summary>Throw the machine list away and reload everything built from it.</summary>
+        /// <remarks>
+        /// The list depends on things that can change mid-session - capacity on the stack
+        /// limit, which rules exist on the per-product toggles - so there is no way to
+        /// patch it in place.
+        /// </remarks>
+        private void Rebuild()
+        {
             this.Registry.Invalidate();
+
             foreach (string name in this.Injector.AssetNames())
                 this.Helper.GameContent.InvalidateCache(name);
 
             foreach (BulkMachine machine in this.Registry.Machines())
                 this.Helper.GameContent.InvalidateCache(machine.TextureAssetName);
-
-            this.Monitor.Log("Settings changed; machines rebuilt.", LogLevel.Debug);
         }
 
         /// <summary>Put every setting back to its default.</summary>

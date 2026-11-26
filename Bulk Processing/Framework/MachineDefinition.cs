@@ -45,12 +45,17 @@ namespace BulkProcessing.Framework
         *********/
         /// <summary>Capacity per tier. Omit to use the standard 10 / 25 / 50 / 100 ladder.</summary>
         /// <remarks>
-        /// Only the heavy furnace overrides this, at 2 / 5 / 10 / 20, because vanilla's
-        /// heavy furnace is itself a 5x furnace and one of its operations is already five of
-        /// anything else's. Note what is NOT here: the trimmed ladders the data version
-        /// needed when an output would pass a 999 stack. Those are computed now - see
-        /// StackLimit - because the mod can measure the rules it just built and ask the game
-        /// how big a stack is, neither of which a content pack can do.
+        /// Nothing overrides it today. The heavy furnace used to, at 2 / 5 / 10 / 20,
+        /// because its iridium tier wants 2,500 ore in one load and that cannot be filled
+        /// by hand at a 999 stack - but that is the stack limit's job, and it computes the
+        /// trim from the limit actually in force. With a stack-size mod the heavy furnace
+        /// runs the full ladder and smelts 500 bars at a time, which is the point of it.
+        ///
+        /// The field stays because a content pack may want a machine on a different scale.
+        /// Note what is NOT here: the trimmed ladders the data version needed when an
+        /// output would pass a 999 stack. Those are computed now - see StackLimit - because
+        /// the mod can measure the rules it just built and ask the game how big a stack is,
+        /// neither of which a content pack can do.
         /// </remarks>
         public Dictionary<string, int> Capacity { get; set; }
 

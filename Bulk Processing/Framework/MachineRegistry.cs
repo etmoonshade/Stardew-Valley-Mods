@@ -70,6 +70,18 @@ namespace BulkProcessing.Framework
 
         private List<BulkMachine> Built;
 
+        /// <summary>The stack size the built capacities were computed from, or null if
+        /// nothing has been built yet.</summary>
+        /// <remarks>
+        /// Kept so the answer can be checked again later. Detecting a stack-size mod's
+        /// raised limit is a race: that mod raises it with a Harmony patch during its own
+        /// startup, and the game can load Data/Machines before every mod has finished
+        /// doing that - in which case the capacities get built against the vanilla 999
+        /// while the setting goes on reporting the real figure, and the two silently
+        /// disagree for the rest of the session.
+        /// </remarks>
+        public int? BuiltWithLimit { get; private set; }
+
         /*********
         ** Public methods
         *********/
@@ -84,6 +96,16 @@ namespace BulkProcessing.Framework
         public void Invalidate()
         {
             this.Built = null;
+            this.BuiltWithLimit = null;
+        }
+
+        /// <summary>Whether the stack size now differs from the one the capacities were
+        /// built against.</summary>
+        /// <remarks>Deliberately does not build: asking must not have a side effect.</remarks>
+        public bool StackLimitHasChanged(out int now)
+        {
+            now = StackLimit.Current(this.GetConfig());
+            return this.BuiltWithLimit != null && this.BuiltWithLimit != now;
         }
 
         /// <summary>
@@ -113,6 +135,7 @@ namespace BulkProcessing.Framework
         {
             ModConfig config = this.GetConfig();
             int limit = StackLimit.Current(config);
+            this.BuiltWithLimit = limit;
             var built = new List<BulkMachine>();
 
             foreach (MachineDefinition definition in this.GetDefinitions().Values)

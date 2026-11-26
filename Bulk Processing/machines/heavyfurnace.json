@@ -15,14 +15,9 @@
                 "Condition": "PLAYER_HAS_CRAFTING_RECIPE Current Heavy Furnace"
             },
             "BubbleColor": "#ff7f00bf",
-            "Capacity": {
-                "Copper": 2,
-                "Iron": 5,
-                "Gold": 10,
-                "Iridium": 20
-            },
             "DescriptionTokens": {
-                "ore": 5
+                "count": 5,
+                "ore": 25
             },
             "Notes": "The recipe is FLATTENED. Vanilla asks for 2 Furnaces, 3 Iron Bar and 50 Stone - a big craftable as an ingredient, the only one of the fourteen that does this. Scaling that by capacity would want 200 furnaces for the iridium tier, so the two furnaces are expanded into what they are made of (20 Copper Ore + 25 Stone each) and folded in: 40 Copper Ore, 100 Stone, 3 Iron Bar. That also fixes the price, because a big craftable has no entry in Data/Objects and so contributed nothing to the material value the shop price is derived from. THIS MACHINE HAS A SMALLER CAPACITY LADDER than the other thirteen: 2 / 5 / 10 / 20 rather than 10 / 25 / 50 / 100. See content.json. Vanilla's heavy furnace is itself a 5x furnace - 25 ore to 5 bars where the plain one does 5 to 1 - so one of its operations is already five of anything else's. On the standard ladder an iridium tier would ask for 2,500 ore in a single load, past the 999 an inventory slot holds, so it could not have been filled by hand at all. At 2 / 5 / 10 / 20 it lines up with everything else where it counts: an iridium heavy furnace turns 500 ore into 100 bars, the same 100-item output every other iridium machine gives, for much the same price as an iridium furnace - while keeping vanilla's coal advantage, 60 coal against the furnace's 100 for the same work."
         }

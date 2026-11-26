@@ -79,9 +79,14 @@ One tier of each kind is enough; the other three differ only by the capacity mul
 For each: the tooltip's number is what it actually accepts, and the output is that number.
 
 - [ ] **18.** ^furnace-ore-bars-out Furnace: ore in, bars out, one coal per unit of capacity.
-- [ ] **19.** ^heavy-furnace-ladder-2 Heavy Furnace: **the ladder is 2 / 5 / 10 / 20**, not 10 / 25 / 50 / 100,
-      because vanilla's heavy furnace is already a 5x furnace. Its tooltip quotes ORE
-      (five times capacity), not bars - check the two agree.
+- [ ] **19.** ^heavy-furnace-ladder-2 Heavy Furnace: the **same 10 / 25 / 50 / 100 ladder** as everything else.
+      Vanilla's rule is 25 ore to 5 bars, so that means **250 / 625 / 1,250 / 2,500 ore
+      in** and **50 / 125 / 250 / 500 bars out** - up to 60 / 150 / 300 / 600, which is
+      vanilla's own MinStack 5 / MaxStack 6 spread rolled once per batch. Its tooltip
+      quotes bars and ore, neither of which is the capacity, so check all three agree. At
+      a 999 stack the limit trims the upper tiers; the full ladder needs a stack-size mod,
+      which is the point of it. (The key still reads `-2` from the old 2 / 5 / 10 / 20
+      wording. Keys do not change once assigned, even when they stop describing anything.)
 - [ ] **20.** ^charcoal-kiln-ten-wood Charcoal Kiln: ten wood per coal, so ten times capacity goes in.
 - [ ] **21.** ^bait-maker Bait Maker.
 - [ ] **22.** ^cheese-press-increments-both Cheese Press, and it increments both CheeseMade and GoatCheeseMade (those

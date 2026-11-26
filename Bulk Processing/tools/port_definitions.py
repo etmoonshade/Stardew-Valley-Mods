@@ -90,7 +90,18 @@ CASK_EXTRAS = [
      'product of another machine, so turning it on is a balance decision.'),
 ]
 
-HEAVY_FURNACE_LADDER = {'Copper': 2, 'Iron': 5, 'Gold': 10, 'Iridium': 20}
+# The heavy furnace runs the SAME 10 / 25 / 50 / 100 ladder as everything else. It was
+# trimmed to 2 / 5 / 10 / 20 in the Content Patcher version because its iridium tier wants
+# 2,500 ore in one load, which cannot be filled by hand at a 999 stack - but that is the
+# stack limit's job now, and it computes the trim from the limit actually in force. With a
+# stack-size mod the full ladder works, which is what was wanted: super-bulk smelting,
+# 500 bars from 2,500 ore.
+HEAVY_FURNACE_LADDER = None
+
+# Its tooltip quotes BARS out and ORE in, neither of which is the capacity: vanilla's rule
+# is 25 ore to 5 bars, so bars are 5x capacity and ore is 25x. Declared as ratios, so they
+# follow whatever the ladder and the stack limit settle on.
+HEAVY_FURNACE_TOKENS = {'count': 5, 'ore': 25}
 
 
 def read_specs():
@@ -140,9 +151,9 @@ def from_spec(spec):
     out['BubbleColor'] = spec['color']
 
     if out['Id'] == 'HeavyFurnace':
-        out['Capacity'] = dict(HEAVY_FURNACE_LADDER)
-        # Its tooltip quotes the ore going in, which is five times the bars coming out.
-        out['DescriptionTokens'] = {'ore': 5}
+        if HEAVY_FURNACE_LADDER:
+            out['Capacity'] = dict(HEAVY_FURNACE_LADDER)
+        out['DescriptionTokens'] = dict(HEAVY_FURNACE_TOKENS)
 
     if spec.get('note'):
         out['Notes'] = re.sub(r'\s+', ' ', spec['note']).strip()
