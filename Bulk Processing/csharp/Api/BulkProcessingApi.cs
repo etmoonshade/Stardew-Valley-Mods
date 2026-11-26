@@ -33,12 +33,25 @@ namespace BulkProcessing
     }
 
     /// <inheritdoc />
-    internal sealed class BulkProcessingApi : IBulkProcessingApi
+    /// <remarks>
+    /// PUBLIC, and it has to be. SMAPI builds its proxy from the instance's own type, not
+    /// from the interface it implements, so an internal class here means every other mod
+    /// gets nothing - with a warning on startup and no other symptom:
+    ///
+    ///   "Bulk Processing provides an API instance with a non-public type. This isn't
+    ///    currently supported, so the API won't be available to other mods."
+    ///
+    /// The constructor stays internal, because its parameters are internal types and a
+    /// public signature cannot name those. That also keeps the class un-constructable
+    /// from outside, which is what we want: there should only ever be the one instance
+    /// ModEntry hands over.
+    /// </remarks>
+    public sealed class BulkProcessingApi : IBulkProcessingApi
     {
         private readonly Dictionary<string, MachineDefinition> Definitions;
         private readonly Action Invalidate;
 
-        public BulkProcessingApi(Dictionary<string, MachineDefinition> definitions, Action invalidate)
+        internal BulkProcessingApi(Dictionary<string, MachineDefinition> definitions, Action invalidate)
         {
             this.Definitions = definitions;
             this.Invalidate = invalidate;

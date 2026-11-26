@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using BulkProcessing.Framework;
 using Newtonsoft.Json;
 
@@ -91,6 +92,8 @@ namespace BulkProcessing.Tools
                 CheckSprites(definition, sprites);
                 CheckAging(definition);
             }
+
+            CheckApiIsPublic(Path.Combine(root, "BulkProcessing.dll"));
 
             Console.WriteLine();
             Console.WriteLine($"{merged.Count} definitions, {Checks} checks, {Failures} failures, {Warnings} warnings.");
@@ -182,6 +185,56 @@ namespace BulkProcessing.Tools
                     $"{definition.Id}/{product.Id}: input '{product.Input}' is not a qualified item id");
             }
         }
+
+        /// <summary>
+        /// The API instance's type must be public, or no other mod can reach it.
+        /// </summary>
+        /// <remarks>
+        /// Added because this shipped broken once. SMAPI builds its proxy from the
+        /// INSTANCE's type rather than from the interface it implements, so an internal
+        /// class produces one warning at startup and no other symptom:
+        ///
+        ///   "Bulk Processing provides an API instance with a non-public type. This isn't
+        ///    currently supported, so the API won't be available to other mods."
+        ///
+        /// Read from the built assembly's metadata rather than from the source, so it
+        /// checks what actually shipped. MetadataLoadContext never runs any of it.
+        /// </remarks>
+        private static void CheckApiIsPublic(string dllPath)
+        {
+            if (!File.Exists(dllPath))
+            {
+                // Validating a content pack rather than the mod folder; nothing to check.
+                return;
+            }
+
+            try
+            {
+                var searchPaths = new List<string>();
+                searchPaths.AddRange(Directory.GetFiles(Path.GetDirectoryName(dllPath), "*.dll"));
+                searchPaths.AddRange(Directory.GetFiles(GamePath, "*.dll"));
+                searchPaths.AddRange(Directory.GetFiles(Path.Combine(GamePath, "smapi-internal"), "*.dll"));
+
+                using var context = new MetadataLoadContext(new PathAssemblyResolver(searchPaths));
+                Assembly assembly = context.LoadFromAssemblyPath(dllPath);
+
+                Type api = assembly.GetType("BulkProcessing.BulkProcessingApi");
+                Check(api != null, "BulkProcessing.BulkProcessingApi is missing from the built assembly");
+
+                if (api != null)
+                {
+                    Check(api.IsPublic,
+                        "BulkProcessing.BulkProcessingApi is not public, so SMAPI will refuse to hand it to other mods");
+                }
+            }
+            catch (Exception ex)
+            {
+                Warn(false, $"could not read {Path.GetFileName(dllPath)} to check the API type: {ex.Message}");
+            }
+        }
+
+        /// <summary>Where the game and SMAPI assemblies live, for resolving references.</summary>
+        private const string GamePath = @"C:\Steam\steamapps\common\Stardew Valley";
 
         /*********
         ** Reading
