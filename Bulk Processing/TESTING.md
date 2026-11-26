@@ -34,7 +34,11 @@ default art style, and three machines with alternative artwork.
 - [x] **3.** No "API instance with a non-public type" warning.
       *Confirmed 2026-11-25: absent from the log after the fix in `4a1921c`.*
 - [ ] **4.** A DEBUG line reports the shop stock: `Stocked 56 machines and 52 recipes
-      across the shops.` Numbers should be exactly those.
+      across the shops.` **Not at startup.** The game loads `Data/Shops` lazily, the first
+      time a shop is opened, so this can be minutes into a session - in the 2026-11-25 log
+      the other three assets were edited at 19:43:10 and Data/Shops at 19:47:27. Open any
+      shop to make it appear. The counts should be exactly those: 14 kinds x 4 tiers, and
+      13 x 4 recipes because the Wood Chipper is purchase-only in vanilla.
 - [x] **5.** GMCM shows five clickable sub-pages rather than one scroll: Machine Toggles,
       Appearance, Difficulty, Machine Speed, Cask Products.
       *Confirmed 2026-11-25.*
