@@ -148,6 +148,14 @@ MENU = [
 
 
 def main():
+    # i18n/default.json is maintained by hand now; the descriptions have been rewritten
+    # since the port and re-running this would silently undo them. Historical scripts that
+    # overwrite live files should be hard to run by accident.
+    if os.path.exists(TARGET) and '--force' not in sys.argv:
+        raise SystemExit(
+            'refusing to overwrite %s, which is maintained by hand now. '
+            'Pass --force if you really mean to redo the port.' % TARGET)
+
     old = json.load(io.open(SOURCE, encoding='utf-8'))
     out = collections.OrderedDict()
 

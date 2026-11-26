@@ -98,10 +98,14 @@ CASK_EXTRAS = [
 # 500 bars from 2,500 ore.
 HEAVY_FURNACE_LADDER = None
 
-# Its tooltip quotes BARS out and ORE in, neither of which is the capacity: vanilla's rule
-# is 25 ore to 5 bars, so bars are 5x capacity and ore is 25x. Declared as ratios, so they
-# follow whatever the ladder and the stack limit settle on.
-HEAVY_FURNACE_TOKENS = {'count': 5, 'ore': 25}
+# ...but 2 / 5 / 10 / 20 is still the right ladder when a 999 stack forces a trim. The
+# generic trim would allow 39 per tier there, giving 10 / 25 / 39 / 39 - two tiers the
+# same and a number nobody chose.
+HEAVY_FURNACE_CLAMPED = {'Copper': 2, 'Iron': 5, 'Gold': 10, 'Iridium': 20}
+
+# No declared tooltip tokens any more. The ore, the coal and the bar range are measured
+# off the machine's own rules at build time - see MachineOperation - which is the only way
+# a tooltip cannot drift from what the machine does.
 
 
 def read_specs():
@@ -153,7 +157,7 @@ def from_spec(spec):
     if out['Id'] == 'HeavyFurnace':
         if HEAVY_FURNACE_LADDER:
             out['Capacity'] = dict(HEAVY_FURNACE_LADDER)
-        out['DescriptionTokens'] = dict(HEAVY_FURNACE_TOKENS)
+        out['CapacityWhenClamped'] = dict(HEAVY_FURNACE_CLAMPED)
 
     if spec.get('note'):
         out['Notes'] = re.sub(r'\s+', ' ', spec['note']).strip()

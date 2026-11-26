@@ -147,7 +147,7 @@ namespace BulkProcessing.Tools
 
                 foreach (string token in Tokens(description))
                 {
-                    bool known = token is "count" or "machine"
+                    bool known = token is "count" or "machine" or "input" or "fuel" or "output"
                                  || (definition.DescriptionTokens?.ContainsKey(token) ?? false);
                     Check(known, $"{definition.Id}: description uses {{{{{token}}}}}, which nothing supplies");
                 }

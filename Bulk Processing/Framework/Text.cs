@@ -45,12 +45,12 @@ namespace BulkProcessing.Framework
         /// <summary>The tooltip for a machine at one tier.</summary>
         /// <param name="trimmed">Whether the stack limit cut this tier's capacity, in which
         /// case the tooltip says so rather than quietly disagreeing with the config.</param>
-        public string MachineDescription(MachineDefinition definition, Tier tier, int capacity, bool trimmed)
+        public string MachineDescription(MachineDefinition definition, Tier tier, int capacity, bool trimmed, MachineOperation operation)
         {
             string text = this.Lookup(
                 definition,
                 $"machine.{definition.Id}.description",
-                DescriptionTokens(definition, capacity))
+                DescriptionTokens(definition, capacity, operation))
                 ?? $"Processes {capacity} items at a time.";
 
             if (trimmed)
@@ -72,13 +72,24 @@ namespace BulkProcessing.Framework
         /// A dictionary rather than an anonymous type, because the extra tokens are not
         /// known until the definition is read - which is the point of them.
         /// </remarks>
-        private static Dictionary<string, object> DescriptionTokens(MachineDefinition definition, int capacity)
+        private static Dictionary<string, object> DescriptionTokens(MachineDefinition definition, int capacity, MachineOperation operation)
         {
             var tokens = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase)
             {
                 ["count"] = capacity,
                 ["machine"] = definition.Name ?? definition.Id
             };
+
+            // Measured from the machine's own rules rather than declared, so a tooltip
+            // cannot drift from what the machine does. {{output}} is already formatted as
+            // "100" or "100 to 120", because a range is the machine's business and not
+            // something every translation should have to assemble.
+            if (operation != null)
+            {
+                tokens["input"] = operation.Input;
+                tokens["fuel"] = operation.Fuel;
+                tokens["output"] = operation.OutputRange;
+            }
 
             if (definition.DescriptionTokens != null)
             {

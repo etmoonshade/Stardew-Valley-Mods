@@ -122,6 +122,14 @@ def parse(path):
             current['items'].append(item)
             continue
 
+        # A line that looks like a checklist item but does not parse is a mistake, not
+        # prose - "**19a.**" was written once and silently vanished from the page, because
+        # the number has to be a number. Numbers are free to change now that results are
+        # keyed by name, so there is no reason to invent one.
+        if line.lstrip().startswith('- [') and not found:
+            raise SystemExit('line %d looks like an item but does not parse: %s'
+                             % (len(lines), line.strip()[:70]))
+
         # A continuation line belongs to the item above it. Anything else - prose between
         # items, the status key, the gaps section - is left out of the page, which carries
         # its own.

@@ -38,6 +38,15 @@ namespace BulkProcessing.Framework
         /// <summary>The name this machine's sprite files are filed under.</summary>
         public string SpriteName { get; }
 
+        /// <summary>What one operation of this machine moves, for the tooltip.</summary>
+        /// <remarks>
+        /// Measured from vanilla's first output rule rather than declared. A tooltip that
+        /// restates numbers by hand is a tooltip that goes stale, which is exactly how the
+        /// heavy furnace came to claim it smelted a fifth of what it smelted - and to say
+        /// nothing at all about the coal it burns.
+        /// </remarks>
+        public MachineOperation Operation { get; set; }
+
         public BulkMachine(MachineDefinition definition, Tier tier, int capacity, bool wasTrimmed, string modId)
         {
             this.Definition = definition;
@@ -49,6 +58,27 @@ namespace BulkProcessing.Framework
             this.InternalName = $"{tier.Key} {definition.Name ?? definition.Id}";
             this.SpriteName = definition.SpriteName ?? definition.Name ?? definition.Id;
         }
+    }
+
+    /// <summary>What one operation of a machine consumes and produces.</summary>
+    internal sealed class MachineOperation
+    {
+        /// <summary>Items taken from the input slot.</summary>
+        public int Input { get; set; }
+
+        /// <summary>Extra items the machine burns, typically coal. Zero if none.</summary>
+        public int Fuel { get; set; }
+
+        /// <summary>Smallest and largest output stack. Equal when there is no roll.</summary>
+        public int OutputMin { get; set; }
+
+        public int OutputMax { get; set; }
+
+        /// <summary>The output as a player reads it: "100" or "100 to 120".</summary>
+        public string OutputRange =>
+            this.OutputMax > this.OutputMin
+                ? $"{this.OutputMin} to {this.OutputMax}"
+                : this.OutputMin.ToString();
     }
 
     /// <summary>
@@ -157,15 +187,66 @@ namespace BulkProcessing.Framework
                     ? 1
                     : MachineBuilder.LargestPerOperation(vanilla);
 
-                foreach (Tier tier in Tiers.All)
+                // Does the normal ladder fit? Asked for the machine as a whole, not per
+                // tier: swapping only the tiers that overflow would leave gold holding
+                // less than iron.
+                bool clamped = Tiers.All.Any(tier =>
                 {
                     int requested = Tiers.RequestedCapacity(definition, tier);
+                    return StackLimit.Clamp(requested, perOperation, limit) < requested;
+                });
+
+                bool useDeclaredFallback = clamped && definition.CapacityWhenClamped != null;
+
+                foreach (Tier tier in Tiers.All)
+                {
+                    int requested = useDeclaredFallback
+                        ? Tiers.CapacityFrom(definition.CapacityWhenClamped, tier, Tiers.RequestedCapacity(definition, tier))
+                        : Tiers.RequestedCapacity(definition, tier);
+
+                    // Clamped even when the fallback was used, so a declared ladder that
+                    // still does not fit cannot overflow a stack.
                     int capacity = StackLimit.Clamp(requested, perOperation, limit);
-                    built.Add(new BulkMachine(definition, tier, capacity, capacity < requested, this.ModId));
+
+                    built.Add(new BulkMachine(definition, tier, capacity, clamped, this.ModId)
+                    {
+                        Operation = Measure(vanilla, capacity)
+                    });
                 }
             }
 
             return built;
+        }
+
+        /// <summary>
+        /// What one operation moves, read off vanilla's first output rule and scaled.
+        /// </summary>
+        /// <remarks>
+        /// The first rule is the representative one on every machine here - copper ore for
+        /// the furnaces, wood for the kiln. A machine whose first rule is not
+        /// representative simply should not use these in its description.
+        /// </remarks>
+        private static MachineOperation Measure(MachineData vanilla, int capacity)
+        {
+            var op = new MachineOperation { Input = capacity, OutputMin = capacity, OutputMax = capacity };
+
+            MachineOutputRule rule = vanilla.OutputRules?.FirstOrDefault();
+            MachineOutputTriggerRule trigger = rule?.Triggers?.FirstOrDefault();
+            MachineItemOutput output = rule?.OutputItem?.FirstOrDefault();
+
+            if (trigger != null)
+                op.Input = Math.Max(1, trigger.RequiredCount) * capacity;
+
+            if (output != null)
+            {
+                op.OutputMin = Math.Max(1, output.MinStack) * capacity;
+                op.OutputMax = Math.Max(op.OutputMin, Math.Max(1, output.MaxStack) * capacity);
+            }
+
+            if (vanilla.AdditionalConsumedItems != null && vanilla.AdditionalConsumedItems.Count > 0)
+                op.Fuel = Math.Max(1, vanilla.AdditionalConsumedItems[0].RequiredCount) * capacity;
+
+            return op;
         }
     }
 }

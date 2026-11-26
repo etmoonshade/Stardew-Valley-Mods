@@ -61,6 +61,14 @@ namespace BulkProcessing.Framework
             return All.Any(tier => string.Equals(tier.Key, key, StringComparison.OrdinalIgnoreCase));
         }
 
+        /// <summary>Read one tier out of a declared ladder, falling back if it is absent.</summary>
+        public static int CapacityFrom(Dictionary<string, int> ladder, Tier tier, int fallback)
+        {
+            return ladder != null && ladder.TryGetValue(tier.Key, out int declared) && declared > 0
+                ? declared
+                : fallback;
+        }
+
         /// <summary>The capacity a definition asks for at one tier, before the stack limit
         /// is applied.</summary>
         public static int RequestedCapacity(MachineDefinition definition, Tier tier)

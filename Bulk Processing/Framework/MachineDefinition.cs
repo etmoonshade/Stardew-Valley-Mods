@@ -59,6 +59,20 @@ namespace BulkProcessing.Framework
         /// </remarks>
         public Dictionary<string, int> Capacity { get; set; }
 
+        /// <summary>
+        /// A different ladder to use when the stack limit will not fit the normal one.
+        /// </summary>
+        /// <remarks>
+        /// Only the heavy furnace needs this, and it is why: its operation moves 25 ore,
+        /// so at a 999 stack the generic trim allows 39 per tier, and the ladder comes out
+        /// 10 / 25 / 39 / 39 - two tiers identical and a number nobody chose. Declaring
+        /// 2 / 5 / 10 / 20 for that case gives a ladder someone picked.
+        ///
+        /// All or nothing: if ANY tier would be trimmed, the whole machine uses this
+        /// instead. Swapping only the affected tiers would leave gold smaller than iron.
+        /// </remarks>
+        public Dictionary<string, int> CapacityWhenClamped { get; set; }
+
         /*********
         ** Acquisition
         *********/

@@ -156,7 +156,7 @@ namespace BulkProcessing.Framework
                 {
                     Name = machine.ItemId,
                     DisplayName = this.Text.MachineName(machine.Definition, machine.Tier),
-                    Description = this.Text.MachineDescription(machine.Definition, machine.Tier, machine.Capacity, machine.WasTrimmed),
+                    Description = this.Text.MachineDescription(machine.Definition, machine.Tier, machine.Capacity, machine.WasTrimmed, machine.Operation),
                     Price = 1,
                     Fragility = 0,
                     CanBePlacedIndoors = true,
