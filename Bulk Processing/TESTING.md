@@ -147,12 +147,21 @@ For each: the tooltip's number is what it actually accepts, and the output is th
       already says `MinStack: 3`, so only the fixed gold quality changed. Note the
       crossover: at gold input this matches vanilla, below it you trade quality for
       quantity, above it you gain.
-- [ ] **39.** ^fish-smoker-still-passes The Fish Smoker still passes quality through via its own item query, not via
-      our flag - it is one of only two places vanilla does this.
+- [ ] **39.** ^fish-smoker-still-passes The Fish Smoker still passes quality through via its own item query
+      (`FLAVORED_ITEM SmokedFish DROP_IN_ID DROP_IN_QUALITY`), not via our flag. It is one
+      of exactly two places vanilla does this; the other is item **40**'s ostrich egg, and
+      those two are the whole list - a sweep of all 39 vanilla `Data/Machines` entries
+      finds `CopyQuality: true` on one rule in the game.
 
 ## E. `PreserveQuality` off must be exactly vanilla
 
-- [ ] **40.** ^outputs-come-out-normal Outputs come out at normal quality regardless of input.
+- [ ] **40.** ^outputs-come-out-normal Outputs come out at normal quality regardless of input, with ONE exception
+      that is not a defect: an **Ostrich Egg** still gives iridium mayonnaise from an
+      iridium egg. Vanilla's own `Default_OstrichEgg` sets `CopyQuality: true` - the only
+      rule in the whole of `Data/Machines` that does - and this mod never strips a vanilla
+      one, because "exactly vanilla" has to include vanilla's own pass-through. That rule
+      is also why the Mayonnaise Machine tops out at 99 rather than 100: it hands back ten
+      mayonnaise per egg, so ten per capacity step is what has to fit in a stack.
 - [ ] **41.** ^large-egg-goes-back Large Egg goes back to ONE gold mayonnaise; Large Milk to one gold cheese;
       Golden Egg to three gold mayonnaise.
 - [ ] **42.** ^loom-s-random-double The Loom's random double-stack roll comes BACK. With quality pass-through on
@@ -364,6 +373,31 @@ For each: the tooltip's number is what it actually accepts, and the output is th
       test one. Worth a minute if the two builds are both to hand; not worth arranging.
 - [ ] **99.** ^uninstalling-leaves-recoverable-save Uninstalling leaves a recoverable save rather than a crash.
 
+## N. Other mods' data
+
+A bulk machine is a copy of whatever `Data/Machines` says about its base at the moment the
+copy is taken, so a rule another mod adds to one of the fourteen is inherited for nothing -
+but only if that mod's edit has already landed. That is why all four of our edits run at
+`AssetEditPriority.Late`. These items check it holds.
+
+- [ ] **100.** ^sve-goose-egg-makes With Stardew Valley Expanded installed, a **Goose Egg** in a bulk Mayonnaise
+      Machine gives **Goose Mayonnaise**, not ordinary mayonnaise, and the count scales with
+      the tier. *Reported failing 2026-11-26 at the default edit priority; this is the
+      retest.* The quick check is the log, which must now show
+      `Content Patcher edited Data/Machines (for the 'Stardew Valley Expanded' content
+      pack)` BEFORE `Bulk Processing edited Data/Machines`. Before the fix it showed them
+      the other way round, and we copied a Mayonnaise Machine that had no goose rule yet.
+- [ ] **101.** ^vanilla-mayonnaise-machine-unchanged The vanilla Mayonnaise Machine is unchanged - SVE's goose egg still works in
+      the one-at-a-time machine. Running late must not disturb what we do not own.
+- [ ] **102.** ^any-other-mod-added Any other mod-added rule on the fourteen behaves the same way. SVE is only
+      the case to hand; a pack adding a fruit to the Keg or an ore to the Furnace is the
+      same mechanism and needs no work here. Worth trying one more if a second such mod is
+      installed anyway.
+- [ ] **103.** ^rule-whose-output-comes A rule whose output comes from a C# `OutputMethod` is the one thing that
+      cannot be scaled: the called method decides the stack itself, so a full batch would
+      produce one operation's worth. No vanilla rule on the fourteen does this, but a mod
+      could. If one turns up, this is the symptom to recognise.
+
 ---
 
 ## Known gaps
@@ -371,7 +405,8 @@ For each: the tooltip's number is what it actually accepts, and the output is th
 - The 56 machines are not individually exercised. Section C covers one tier of each kind;
   the others differ only by the capacity multiplier.
 - Multiplayer is untested and not covered here.
-- Nothing here tests another mod's custom items flowing through these machines.
+- Only one other mod's data is exercised, in section N, and only the one recipe. Nothing
+  here covers a large mod list or a mod that adds machines of its own.
 - Several items need a save further along than the test save, or a specific day or season
   (the Wood Chipper's winter gate, item **14**; the full recipe set for section B).
 - Nothing here depends on upgrading from an older release, because there is not one.

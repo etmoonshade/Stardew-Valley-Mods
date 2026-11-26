@@ -57,19 +57,38 @@ namespace BulkProcessing.Framework
         }
 
         /// <summary>Handle one asset the game is loading.</summary>
+        /// <remarks>
+        /// Every edit is LATE, because this mod reads the asset it is editing. A bulk
+        /// machine is a copy of whatever Data/Machines says about the machine it derives
+        /// from, so anything another mod adds there has to already be in the dictionary by
+        /// the time we copy it - otherwise we inherit a machine nobody is playing with.
+        ///
+        /// This was not a theoretical worry. With the edit at the default priority, a log
+        /// with Stardew Valley Expanded installed shows Content Patcher invalidating
+        /// Data/Machines, then "Bulk Processing edited Data/Machines" and only afterwards
+        /// "Content Patcher edited Data/Machines (for the 'Stardew Valley Expanded'
+        /// content pack)". SVE adds a Goose Egg rule to the Mayonnaise Machine; we copied
+        /// the machine before that rule existed, so a goose egg in a bulk mayonnaise
+        /// machine fell through to the generic egg rule and came out as ordinary
+        /// mayonnaise. Late puts us after every default-priority editor, Content Patcher
+        /// included.
+        ///
+        /// A mod that explicitly asks for a priority later than Late still beats us, which
+        /// is correct: that is a mod deliberately claiming the last word.
+        /// </remarks>
         public void OnAssetRequested(AssetRequestedEventArgs e)
         {
             if (e.NameWithoutLocale.IsEquivalentTo("Data/Machines"))
-                e.Edit(asset => this.EditMachines(asset.AsDictionary<string, MachineData>().Data));
+                e.Edit(asset => this.EditMachines(asset.AsDictionary<string, MachineData>().Data), AssetEditPriority.Late);
 
             else if (e.NameWithoutLocale.IsEquivalentTo("Data/BigCraftables"))
-                e.Edit(asset => this.EditBigCraftables(asset.AsDictionary<string, BigCraftableData>().Data));
+                e.Edit(asset => this.EditBigCraftables(asset.AsDictionary<string, BigCraftableData>().Data), AssetEditPriority.Late);
 
             else if (e.NameWithoutLocale.IsEquivalentTo("Data/CraftingRecipes"))
-                e.Edit(asset => this.EditRecipes(asset.AsDictionary<string, string>().Data));
+                e.Edit(asset => this.EditRecipes(asset.AsDictionary<string, string>().Data), AssetEditPriority.Late);
 
             else if (e.NameWithoutLocale.IsEquivalentTo("Data/Shops"))
-                e.Edit(asset => this.EditShops(asset.AsDictionary<string, ShopData>().Data));
+                e.Edit(asset => this.EditShops(asset.AsDictionary<string, ShopData>().Data), AssetEditPriority.Late);
 
             else if (e.NameWithoutLocale.StartsWith($"Mods/{this.ModId}/"))
                 this.LoadSprite(e);

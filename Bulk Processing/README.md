@@ -157,6 +157,13 @@ about it.
 - **The heavy furnace tooltip.** Its description quotes ore, which is five times capacity.
   The data version hardcodes four numbers that silently stopped matching when the ladder
   changed. Here the definition declares the RATIO and the number is computed.
+- **Another mod's rules come along for free.** A bulk machine is a clone of whatever
+  `Data/Machines` says about its base, so a rule some other mod adds there is inherited
+  with its counts multiplied, without this mod knowing that mod exists. Stardew Valley
+  Expanded's Goose Egg makes Goose Mayonnaise in a bulk Mayonnaise Machine for the same
+  reason a duck egg makes duck mayonnaise. The one thing that has to be right is the
+  order: all four edits run at `AssetEditPriority.Late` so that every default-priority
+  editor, Content Patcher included, has already had its say before the clone is taken.
 
 ### 5. The config menu has pages
 
@@ -193,6 +200,13 @@ Left alone deliberately. Someone who lowers their stack size below vanilla is un
 want a bulk-processing mod in the first place, and handling it would mean inventing
 ladders nobody asked for. If a reason to support it ever turns up, the place to do it is
 StackLimit.Ladder.
+
+**A mod-added rule whose output comes from a C# `OutputMethod`.** Everything else about
+another mod's rule scales, because scaling a rule means multiplying numbers in data. A
+rule that hands the decision to a C# method does not: the method decides the output stack
+itself, so a full batch would come back with one operation's worth. No vanilla rule on
+any of the fourteen does this, and none is known in a mod, but the shape is worth
+recognising if a machine ever returns a suspiciously small output.
 
 **Lookup Anything shows the old recipe until the next day.** Change a setting that moves
 a capacity ladder and the machine retunes immediately - the tooltip and the amount it

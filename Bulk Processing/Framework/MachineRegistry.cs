@@ -174,9 +174,21 @@ namespace BulkProcessing.Framework
         }
 
         /// <summary>Build the list from a Data/Machines dictionary already in hand.</summary>
+        /// <remarks>
+        /// Recomputes every time rather than returning a cached list, because this is the
+        /// one call site that is handed the real asset. The capacities are measured from
+        /// the vanilla rules - see MachineBuilder.LoadPerOperation - and those rules are
+        /// not settled the first time Data/Machines is loaded: that happens before Content
+        /// Patcher has even registered its patches, so the first measurement can be of a
+        /// machine no player will ever see. Caching it would freeze that first answer and
+        /// leave the reload unable to correct it.
+        ///
+        /// Cheap: fourteen definitions, a pass over each one's rules, no allocation worth
+        /// counting, and Data/Machines is loaded a handful of times in a session.
+        /// </remarks>
         public IReadOnlyList<BulkMachine> Build(IDictionary<string, MachineData> source)
         {
-            return this.Built ??= this.Compute(source);
+            return this.Built = this.Compute(source);
         }
 
         /*********
