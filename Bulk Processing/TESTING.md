@@ -267,14 +267,37 @@ For each: the tooltip's number is what it actually accepts, and the output is th
 - [!] **80.** ^switching-between-three-modes Switching between the three modes mid-save re-tunes the ladders and the
       tooltips together. **Reported failing 2026-11-26**, with the caveat on item 64 that
       changing the stack-size setting does not appear to rebuild the machines.
-      READ THIS BEFORE RETESTING. At a raised stack size - 9,999 on the test machine -
-      `Detect` and `No limit` give the SAME ladder for all fourteen machines: the loading
-      cap works out at 9999 / 25 = 399 for the Heavy Furnace and nothing else comes within
-      reach of it. So switching between those two is *supposed* to change nothing, and a
-      working rebuild looks exactly like no rebuild if you judge it by the machines. Only
-      `Clamp to 999` differs there, and it should drop the Heavy Furnace to 2 / 5 / 10 / 20
-      and the Iridium Charcoal Kiln to 99. The log now prints the limits in force and every
-      ladder that moved, so judge this one from the log, not from the machines.
+
+      READ THIS BEFORE RETESTING. Most mode switches are *supposed* to change nothing, so
+      "nothing changed" is not evidence either way. Which machine moves, and when:
+
+      | | Detect | Clamp to 999 | No limit |
+      |---|---|---|---|
+      | **at a 999 stack** | | | |
+      | Wood Chipper | 4/10/20/40 | 4/10/20/40 | **10/25/50/100** |
+      | Bait Maker, Mayonnaise | 10/25/50/99 | 10/25/50/99 | **10/25/50/100** |
+      | Heavy Furnace | 2/5/10/20 | 2/5/10/20 | 2/5/10/20 |
+      | Charcoal Kiln | 10/25/50/99 | 10/25/50/99 | 10/25/50/99 |
+      | the other ten | 10/25/50/100 | 10/25/50/100 | 10/25/50/100 |
+      | **at a 9,999 stack** | | | |
+      | Heavy Furnace | 10/25/50/100 | **2/5/10/20** | 10/25/50/100 |
+      | Wood Chipper | 10/25/50/100 | **4/10/20/40** | 10/25/50/100 |
+      | Bait Maker, Mayonnaise, Kiln | 10/25/50/100 | **10/25/50/99** | 10/25/50/100 |
+      | the other nine | 10/25/50/100 | 10/25/50/100 | 10/25/50/100 |
+
+      So at a 999 stack, `Detect` and `Clamp to 999` are the same setting by definition, and
+      the Heavy Furnace does not move in ANY mode - it is pinned by the loading cap, which
+      no setting lifts. The probe that cannot be missed there is the **Wood Chipper**, which
+      goes 4 / 10 / 20 / 40 to 10 / 25 / 50 / 100 and back, a factor of 2.5. At a 9,999
+      stack it is the Heavy Furnace under `Clamp to 999`.
+
+      These figures are the validator's, not estimates: the same rows are asserted in
+      `tools/validate` and fail the build if the code disagrees.
+
+      The log now prints the limits in force and one line per ladder that actually moved, so
+      the question "did it rebuild" is answerable from the log whether or not anything
+      visibly changed. A rebuild with no ladder lines means it rebuilt and nothing moved;
+      no line at all means it did not rebuild.
 - [x] **81.** ^difficulty-page-reports-detected The Difficulty page reports the detected stack size, and it matches what a
       stack-size mod is set to.
 
