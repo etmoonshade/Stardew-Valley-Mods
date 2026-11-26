@@ -54,8 +54,16 @@ namespace BulkProcessing.Framework
             var merged = new Dictionary<string, MachineDefinition>(StringComparer.OrdinalIgnoreCase);
             var order = new List<string>();
 
+            // Reported per source at the end rather than per machine as it happens. Fifteen
+            // lines on every startup is noise, and worse, it was at TRACE - which meant
+            // reading it needed SMAPI's verbose logging, and that is all-or-nothing per mod.
+            bool first = true;
+
             foreach (var source in this.GetSources())
             {
+                var added = new List<string>();
+                var extended = new List<string>();
+
                 foreach (MachineDefinition definition in this.ReadFolder(source))
                 {
                     if (string.IsNullOrWhiteSpace(definition.Id))
@@ -67,15 +75,18 @@ namespace BulkProcessing.Framework
                     if (merged.TryGetValue(definition.Id, out MachineDefinition existing))
                     {
                         DefinitionMerger.Overlay(existing, definition);
-                        this.Monitor.Log($"{source.Label}: extended '{definition.Id}'.", LogLevel.Trace);
+                        extended.Add(definition.Id);
                     }
                     else
                     {
                         merged[definition.Id] = definition;
                         order.Add(definition.Id);
-                        this.Monitor.Log($"{source.Label}: added '{definition.Id}'.", LogLevel.Trace);
+                        added.Add(definition.Id);
                     }
                 }
+
+                this.Report(source.Label, added, extended, isThisMod: first);
+                first = false;
             }
 
             // Validation happens after merging, not per file, because a content pack is
@@ -94,8 +105,39 @@ namespace BulkProcessing.Framework
                 valid[id] = definition;
             }
 
-            this.Monitor.Log($"Loaded {valid.Count} machine definitions.", LogLevel.Debug);
+            if (valid.Count != merged.Count)
+                this.Monitor.Log($"{merged.Count - valid.Count} of {merged.Count} machines were ignored; see the errors above.", LogLevel.Warn);
+
             return valid;
+        }
+
+        /// <summary>Say in one line what a source contributed.</summary>
+        /// <remarks>
+        /// At DEBUG, so it appears without SMAPI's verbose logging being switched on. A
+        /// player sending a log should not have to enable anything to show which machines
+        /// loaded and where they came from, since that is the first question about a mod
+        /// whose content is partly other people's.
+        /// </remarks>
+        private void Report(string label, List<string> added, List<string> extended, bool isThisMod)
+        {
+            if (added.Count == 0 && extended.Count == 0)
+            {
+                // Silent for a content pack with no machines folder, which is normal for a
+                // pack that only ships artwork.
+                return;
+            }
+
+            var parts = new List<string>();
+            if (added.Count > 0)
+                parts.Add($"{added.Count} machine{(added.Count == 1 ? "" : "s")}: {string.Join(", ", added)}");
+            if (extended.Count > 0)
+                parts.Add($"extended {string.Join(", ", extended)}");
+
+            string summary = string.Join("; ", parts);
+
+            this.Monitor.Log(
+                isThisMod ? $"Loaded {summary}." : $"{label} added {summary}.",
+                LogLevel.Debug);
         }
 
         /*********

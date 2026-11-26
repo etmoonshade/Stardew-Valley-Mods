@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using BulkProcessing.Framework;
+using Newtonsoft.Json;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 
@@ -18,12 +19,17 @@ namespace BulkProcessing
         private ArtStyles Art;
         private Text Strings;
 
+        /// <summary>The settings as they were when the machines were last built, serialised
+        /// so a no-op save can be recognised without tracking each option.</summary>
+        private string AppliedConfig;
+
         /*********
         ** Public methods
         *********/
         public override void Entry(IModHelper helper)
         {
             this.Config = helper.ReadConfig<ModConfig>();
+            this.AppliedConfig = JsonConvert.SerializeObject(this.Config);
 
             // The game calls the aging output method by name out of Data/Machines, so it
             // has no way to reach this instance. Hand the settings over once.
@@ -81,8 +87,20 @@ namespace BulkProcessing
         }
 
         /// <summary>Apply a config change without a restart.</summary>
+        /// <remarks>
+        /// Generic Mod Config Menu calls this every time its menu closes, whether anything
+        /// was changed or not - and once per page, so walking through the five pages used
+        /// to mean five full rebuilds and about three hundred cache invalidations for no
+        /// change at all. Comparing the serialised settings is the cheapest way to tell,
+        /// and it needs no bookkeeping per option.
+        /// </remarks>
         private void Save()
         {
+            string snapshot = JsonConvert.SerializeObject(this.Config);
+            if (snapshot == this.AppliedConfig)
+                return;
+
+            this.AppliedConfig = snapshot;
             this.Helper.WriteConfig(this.Config);
             AgingOutput.Config = this.Config;
 
@@ -95,8 +113,16 @@ namespace BulkProcessing
 
             foreach (BulkMachine machine in this.Registry.Machines())
                 this.Helper.GameContent.InvalidateCache(machine.TextureAssetName);
+
+            this.Monitor.Log("Settings changed; machines rebuilt.", LogLevel.Debug);
         }
 
+        /// <summary>Put every setting back to its default.</summary>
+        /// <remarks>
+        /// The snapshot is NOT updated here. GMCM calls Reset and then Save, so leaving
+        /// the snapshot as the old settings is what makes that Save see a change and
+        /// rebuild. Updating it here would make Reset silently do nothing.
+        /// </remarks>
         private void Reset()
         {
             this.Config = new ModConfig();
