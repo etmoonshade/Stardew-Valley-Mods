@@ -36,3 +36,6 @@ csharp/bin/
 csharp/obj/
 csharp/tools/validate/bin/
 csharp/tools/validate/obj/
+
+# Generated test-bench page (regenerate with tools/testbench/build_bench.py)
+tools/testbench/bench.html

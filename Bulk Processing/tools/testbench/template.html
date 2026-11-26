@@ -1,0 +1,737 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Bulk Processing Test Bench</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one column of grouped test rows under a sticky progress header.
+   Palette is the pack's own four tiers - copper, iron, gold, iridium.
+
+   The test data is NOT in this file. tools/testbench/build_bench.py parses TESTING.md
+   and injects it, so the page and the checklist in the repo cannot drift apart. */
+:root {
+    --bg: #faf7f3;
+    --surface: #ffffff;
+    --surface-2: #f3eee7;
+    --fg: #231d17;
+    --fg-dim: #6b6055;
+    --fg-faint: #9a8d80;
+    --line: #e2d8cb;
+    --copper: #b1642c;
+    --iron: #6d7681;
+    --gold: #b28a1b;
+    --iridium: #7b5ea7;
+    --pass: #3f7d44;
+    --fail: #ac3b32;
+    --font-head: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+    --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --bg: #17130f;
+        --surface: #211b16;
+        --surface-2: #2b231c;
+        --fg: #f0e9e1;
+        --fg-dim: #b5a797;
+        --fg-faint: #857767;
+        --line: #392f26;
+        --copper: #d98b4e;
+        --iron: #9aa5b1;
+        --gold: #d9b140;
+        --iridium: #a98bd4;
+        --pass: #6fb376;
+        --fail: #e0776c;
+        color-scheme: dark;
+    }
+}
+:root[data-theme="dark"] {
+    --bg: #17130f;
+    --surface: #211b16;
+    --surface-2: #2b231c;
+    --fg: #f0e9e1;
+    --fg-dim: #b5a797;
+    --fg-faint: #857767;
+    --line: #392f26;
+    --copper: #d98b4e;
+    --iron: #9aa5b1;
+    --gold: #d9b140;
+    --iridium: #a98bd4;
+    --pass: #6fb376;
+    --fail: #e0776c;
+    color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.55;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: env(safe-area-inset-top, 0px);
+    z-index: 10;
+    background: var(--surface);
+}
+
+.wrap {
+    max-width: 62rem;
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0 4rem;
+}
+
+/* ---------------------------------------------------------------- header */
+header.bar {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 9;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0.75rem;
+}
+.bar-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 1rem;
+}
+h1 {
+    font-family: var(--font-head);
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0;
+    text-wrap: balance;
+}
+.tally {
+    display: flex;
+    gap: 0.9rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    margin-left: auto;
+    flex-wrap: wrap;
+}
+.tally b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.t-pass b { color: var(--pass); }
+.t-fail b { color: var(--fail); }
+.t-left b { color: var(--fg-dim); }
+
+.meter {
+    height: 5px;
+    border-radius: 3px;
+    background: var(--surface-2);
+    overflow: hidden;
+    display: flex;
+    margin-top: 0.6rem;
+}
+.meter i { display: block; height: 100%; transition: width 0.25s ease; }
+.meter .m-pass { background: var(--pass); }
+.meter .m-fail { background: var(--fail); }
+
+.filters {
+    display: flex;
+    gap: 0.4rem;
+    margin-top: 0.65rem;
+    flex-wrap: wrap;
+}
+.filters button {
+    font: inherit;
+    font-size: 0.78rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--fg-dim);
+    cursor: pointer;
+}
+.filters button[aria-pressed="true"] {
+    background: var(--copper);
+    border-color: var(--copper);
+    color: #fff;
+}
+.filters button:focus-visible,
+.state button:focus-visible,
+.note:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
+
+/* ---------------------------------------------------------------- intro */
+.intro { padding-block: 1.5rem 0.5rem; }
+.intro p { margin: 0 0 0.8rem; max-width: 60ch; color: var(--fg-dim); }
+.intro p strong { color: var(--fg); font-weight: 600; }
+.intro code { font-family: var(--font-mono); font-size: 0.86em; }
+
+.defaults {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--copper);
+    border-radius: 4px;
+    padding: 0.85rem 1rem;
+    margin: 0 0 1.2rem;
+    font-size: 0.88rem;
+}
+.defaults h2 {
+    font-family: var(--font-head);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--fg-faint);
+    margin: 0 0 0.4rem;
+}
+.defaults code { font-family: var(--font-mono); font-size: 0.85em; }
+
+.shortcut {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem;
+    margin: 0 0 1.4rem;
+    font-size: 0.88rem;
+}
+.shortcut span { color: var(--fg-dim); }
+.shortcut a {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--copper);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+}
+.shortcut a:hover { border-bottom-color: var(--copper); }
+
+.tablewrap { overflow-x: auto; margin: 0 0 1.4rem; }
+table { border-collapse: collapse; font-size: 0.85rem; min-width: 0; }
+th, td {
+    text-align: left;
+    padding: 0.35rem 0.8rem 0.35rem 0;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+}
+th {
+    font-family: var(--font-head);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--fg-faint);
+    font-weight: 600;
+}
+td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.tier-copper { color: var(--copper); }
+.tier-iron { color: var(--iron); }
+.tier-gold { color: var(--gold); }
+.tier-iridium { color: var(--iridium); }
+
+/* ---------------------------------------------------------------- groups */
+section.group { margin-block: 2.2rem; }
+.ghead {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--line);
+    margin-bottom: 0.3rem;
+}
+.ghead h2 {
+    font-family: var(--font-head);
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0;
+}
+.ghead .gkey {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--copper);
+}
+.ghead .gcount {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--fg-faint);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.gnote {
+    font-size: 0.86rem;
+    color: var(--fg-dim);
+    margin: 0.6rem 0 0.9rem;
+    max-width: 62ch;
+}
+
+/* ---------------------------------------------------------------- rows */
+.row {
+    display: grid;
+    grid-template-columns: 2.2rem 1fr auto;
+    gap: 0.3rem 0.65rem;
+    align-items: start;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--line);
+}
+.row[data-status="pass"] { background: linear-gradient(90deg, color-mix(in srgb, var(--pass) 9%, transparent), transparent 40%); }
+.row[data-status="fail"] { background: linear-gradient(90deg, color-mix(in srgb, var(--fail) 12%, transparent), transparent 40%); }
+.row.hidden { display: none; }
+
+.rnum {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--fg-faint);
+    font-variant-numeric: tabular-nums;
+    padding-top: 0.15rem;
+}
+.row[data-status="pass"] .rnum { color: var(--pass); }
+.row[data-status="fail"] .rnum { color: var(--fail); }
+
+.rtext { min-width: 0; }
+.rtext strong { font-weight: 600; }
+.rtext code {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    background: var(--surface-2);
+    padding: 0.05em 0.3em;
+    border-radius: 3px;
+}
+.rtext em {
+    display: block;
+    font-style: normal;
+    font-size: 0.86em;
+    color: var(--fg-faint);
+    margin-top: 0.2rem;
+}
+.rtext .flag {
+    display: inline-block;
+    font-family: var(--font-head);
+    font-size: 0.64rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    font-weight: 600;
+    padding: 0.1rem 0.4rem;
+    border-radius: 3px;
+    margin-right: 0.4rem;
+    vertical-align: 0.1em;
+    background: var(--surface-2);
+    color: var(--fg-dim);
+}
+.rtext .flag.key { background: var(--copper); color: #fff; }
+.rtext .flag.done { background: var(--pass); color: #fff; }
+
+.state { display: flex; gap: 0.25rem; }
+.state button {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    width: 2rem;
+    height: 1.75rem;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--fg-faint);
+    cursor: pointer;
+    line-height: 1;
+}
+.state button:hover { border-color: var(--fg-faint); }
+.state button[aria-pressed="true"][data-set="pass"] {
+    background: var(--pass); border-color: var(--pass); color: #fff;
+}
+.state button[aria-pressed="true"][data-set="fail"] {
+    background: var(--fail); border-color: var(--fail); color: #fff;
+}
+
+.note {
+    grid-column: 2 / -1;
+    font: inherit;
+    font-size: 0.85rem;
+    width: 100%;
+    min-height: 2rem;
+    resize: vertical;
+    padding: 0.35rem 0.5rem;
+    border: 1px dashed var(--line);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--fg);
+}
+.note::placeholder { color: var(--fg-faint); }
+.note:not(:focus):placeholder-shown { min-height: 0; height: 1.7rem; opacity: 0.55; }
+
+/* ---------------------------------------------------------------- footer */
+.sync {
+    position: fixed;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    right: calc(0.75rem + env(safe-area-inset-right, 0px));
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--fg-faint);
+    z-index: 8;
+}
+.gaps {
+    margin-top: 2.5rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.86rem;
+    color: var(--fg-dim);
+}
+.gaps h2 {
+    font-family: var(--font-head);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--fg-faint);
+    margin: 0 0 0.5rem;
+}
+.gaps ul { margin: 0; padding-left: 1.2rem; }
+.gaps li { margin-bottom: 0.4rem; }
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+}
+@media (max-width: 520px) {
+    .row { grid-template-columns: 1.9rem 1fr; }
+    .state { grid-column: 2; justify-content: flex-start; }
+}
+</style>
+
+<div class="wrap">
+
+<header class="bar">
+    <div class="bar-top">
+        <h1>Bulk Processing test bench</h1>
+        <div class="tally">
+            <span class="t-pass">pass <b id="n-pass">0</b></span>
+            <span class="t-fail">fail <b id="n-fail">0</b></span>
+            <span class="t-left">left <b id="n-left">0</b></span>
+        </div>
+    </div>
+    <div class="meter">
+        <i class="m-pass" id="m-pass" style="width:0%"></i>
+        <i class="m-fail" id="m-fail" style="width:0%"></i>
+    </div>
+    <div class="filters">
+        <button type="button" data-filter="all" aria-pressed="true">All <span id="n-all">0</span></button>
+        <button type="button" data-filter="open" aria-pressed="false">Not yet run</button>
+        <button type="button" data-filter="fail" aria-pressed="false">Failed</button>
+        <button type="button" data-filter="key" aria-pressed="false">The ten</button>
+    </div>
+</header>
+
+<div class="intro">
+    <p><strong>Bulk Processing</strong>, the C# build - 56 machines, 14 kinds, four tiers.
+    The machines are not described anywhere in the mod: their rules are cloned from the
+    game's own <code>Data/Machines</code> at runtime and every count multiplied by the tier
+    capacity, so a wrong number here is a bug in the scaling rather than a transcription
+    slip.</p>
+
+    <p>Generated from <code>TESTING.md</code> in the repo, so the two cannot drift. Items
+    marked <strong>confirmed</strong> were checked on 2026-11-25 and are already ticked.</p>
+
+    <div class="defaults">
+        <h2>Assumed throughout</h2>
+        Every option at its default: <code>IngredientScale</code> 1,
+        <code>PriceScale</code> 1, <code>RequireBars</code> true,
+        <code>PreserveQuality</code> true, <code>RespectStackLimit</code> Auto,
+        <code>CaskLocations</code> Anywhere, all speeds 1, every cask product on except
+        Aged Roe.
+    </div>
+
+    <div class="shortcut">
+        <span>Smoke test, one per subsystem:</span>
+        <!--__SHORTCUTS__-->
+    </div>
+
+    <div class="tablewrap">
+        <table>
+            <thead>
+                <tr><th>Capacity</th><th class="tier-copper">Copper</th><th class="tier-iron">Iron</th><th class="tier-gold">Gold</th><th class="tier-iridium">Iridium</th><th>why</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>thirteen of the fourteen</td><td class="num">10</td><td class="num">25</td><td class="num">50</td><td class="num">100</td><td>the standard ladder</td></tr>
+                <tr><td>Heavy Furnace</td><td class="num">2</td><td class="num">5</td><td class="num">10</td><td class="num">20</td><td>already a 5x furnace in vanilla</td></tr>
+                <tr><td>any machine, trimmed</td><td colspan="4">computed from the detected stack size</td><td>no operation may exceed one stack</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<main id="groups"></main>
+
+<div class="gaps">
+    <h2>Not covered here</h2>
+    <ul>
+        <li>The 56 machines are not exercised one by one. Group C covers one tier of each
+            kind; the others differ only by the capacity multiplier.</li>
+        <li>Multiplayer.</li>
+        <li>Another mod's custom items flowing through these machines.</li>
+        <li>Several items need a save further along than the test save, or a particular day
+            or season.</li>
+    </ul>
+</div>
+
+</div>
+
+<div class="sync" id="sync">local only</div>
+
+<script>
+const GROUPS = /*__GROUPS__*/[]/*__END__*/;
+const KEY = /*__KEY__*/[]/*__END__*/;
+const CONFIRMED = /*__CONFIRMED__*/[]/*__END__*/;
+
+const TOTAL = GROUPS.reduce((n, g) => n + g.items.length, 0);
+const state = new Map();          // id -> {status, note}
+let store = null;                 // db collection, or null
+let filter = "all";
+
+function esc(s)
+{
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function fmt(s)
+{
+    return esc(s)
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+}
+
+function build()
+{
+    const host = document.getElementById("groups");
+    for (const g of GROUPS)
+    {
+        const sec = document.createElement("section");
+        sec.className = "group";
+        sec.dataset.key = g.key;
+
+        const head = document.createElement("div");
+        head.className = "ghead";
+        head.innerHTML = '<span class="gkey">' + esc(g.key) + '</span>'
+            + '<h2>' + fmt(g.title) + '</h2>'
+            + '<span class="gcount" data-gcount="' + esc(g.key) + '">0/'
+            + g.items.length + '</span>';
+        sec.appendChild(head);
+
+        if (g.note)
+        {
+            const p = document.createElement("p");
+            p.className = "gnote";
+            p.innerHTML = fmt(g.note);
+            sec.appendChild(p);
+        }
+
+        for (const item of g.items)
+        {
+            const id = item.id;
+            const row = document.createElement("div");
+            row.className = "row";
+            row.id = "t" + id;
+            row.dataset.id = id;
+            row.dataset.group = g.key;
+            row.dataset.status = "open";
+            if (KEY.includes(id)) { row.dataset.key = "1"; }
+
+            let flag = "";
+            if (CONFIRMED.includes(id)) { flag = '<span class="flag done">confirmed</span>'; }
+            else if (KEY.includes(id)) { flag = '<span class="flag key">smoke test</span>'; }
+
+            row.innerHTML =
+                '<div class="rnum">' + id + '</div>'
+                + '<div class="rtext">' + flag + fmt(item.text) + '</div>'
+                + '<div class="state">'
+                + '<button type="button" data-set="pass" aria-pressed="false" '
+                + 'title="Passed" aria-label="Test ' + id + ' passed">OK</button>'
+                + '<button type="button" data-set="fail" aria-pressed="false" '
+                + 'title="Failed" aria-label="Test ' + id + ' failed">X</button>'
+                + '</div>'
+                + '<textarea class="note" rows="1" placeholder="note..." '
+                + 'id="note-' + id + '" aria-label="Note for test ' + id + '"></textarea>';
+
+            sec.appendChild(row);
+        }
+        host.appendChild(sec);
+    }
+
+    document.getElementById("n-all").textContent = TOTAL;
+    document.getElementById("n-left").textContent = TOTAL;
+
+    const short = document.querySelector(".shortcut");
+    for (const id of KEY)
+    {
+        const a = document.createElement("a");
+        a.href = "#t" + id;
+        a.textContent = id;
+        short.appendChild(a);
+    }
+}
+
+function paint()
+{
+    let pass = 0;
+    let fail = 0;
+    const per = {};
+
+    for (const row of document.querySelectorAll(".row"))
+    {
+        const id = Number(row.dataset.id);
+        const rec = state.get(id) || {};
+        const st = rec.status === "pass" || rec.status === "fail" ? rec.status : "open";
+        row.dataset.status = st;
+
+        for (const b of row.querySelectorAll(".state button"))
+        {
+            b.setAttribute("aria-pressed", String(b.dataset.set === st));
+        }
+
+        const note = row.querySelector(".note");
+        if (document.activeElement !== note) { note.value = rec.note || ""; }
+
+        if (st === "pass") { pass++; }
+        if (st === "fail") { fail++; }
+
+        const g = row.dataset.group;
+        per[g] = per[g] || { done: 0, all: 0 };
+        per[g].all++;
+        if (st !== "open") { per[g].done++; }
+
+        const show = filter === "all"
+            || (filter === "open" && st === "open")
+            || (filter === "fail" && st === "fail")
+            || (filter === "key" && row.dataset.key === "1");
+        row.classList.toggle("hidden", !show);
+    }
+
+    document.getElementById("n-pass").textContent = pass;
+    document.getElementById("n-fail").textContent = fail;
+    document.getElementById("n-left").textContent = TOTAL - pass - fail;
+    document.getElementById("m-pass").style.width = (pass / TOTAL * 100) + "%";
+    document.getElementById("m-fail").style.width = (fail / TOTAL * 100) + "%";
+
+    for (const el of document.querySelectorAll("[data-gcount]"))
+    {
+        const g = per[el.dataset.gcount];
+        if (g) { el.textContent = g.done + "/" + g.all; }
+    }
+
+    for (const sec of document.querySelectorAll("section.group"))
+    {
+        const any = sec.querySelector(".row:not(.hidden)");
+        sec.hidden = !any;
+    }
+}
+
+async function save(id)
+{
+    const rec = state.get(id) || {};
+    if (!store) { return; }
+    try
+    {
+        await store.doc(String(id)).set({
+            status: rec.status || "open",
+            note: rec.note || "",
+            at: Date.now()
+        });
+    }
+    catch (err)
+    {
+        document.getElementById("sync").textContent = "not saved";
+    }
+}
+
+function wire()
+{
+    document.getElementById("groups").addEventListener("click", (ev) =>
+    {
+        const b = ev.target.closest(".state button");
+        if (!b) { return; }
+        const id = Number(b.closest(".row").dataset.id);
+        const rec = state.get(id) || { status: "open", note: "" };
+        rec.status = rec.status === b.dataset.set ? "open" : b.dataset.set;
+        state.set(id, rec);
+        paint();
+        save(id);
+    });
+
+    document.getElementById("groups").addEventListener("change", (ev) =>
+    {
+        const t = ev.target.closest(".note");
+        if (!t) { return; }
+        const id = Number(t.closest(".row").dataset.id);
+        const rec = state.get(id) || { status: "open", note: "" };
+        rec.note = t.value.trim();
+        state.set(id, rec);
+        save(id);
+    });
+
+    for (const b of document.querySelectorAll(".filters button"))
+    {
+        b.addEventListener("click", () =>
+        {
+            filter = b.dataset.filter;
+            for (const o of document.querySelectorAll(".filters button"))
+            {
+                o.setAttribute("aria-pressed", String(o === b));
+            }
+            paint();
+        });
+    }
+}
+
+async function connect()
+{
+    const sync = document.getElementById("sync");
+    const timer = setTimeout(() =>
+    {
+        if (!store) { sync.textContent = "local only"; }
+    }, 10000);
+
+    let db = null;
+    try { db = await window.claude?.use("db"); }
+    catch (err) { db = null; }
+
+    if (!db)
+    {
+        clearTimeout(timer);
+        sync.textContent = "local only";
+        return;
+    }
+
+    store = db.collection("results");
+    clearTimeout(timer);
+    sync.textContent = "saving";
+
+    try
+    {
+        store.onSnapshot((docs) =>
+        {
+            for (const d of docs)
+            {
+                const id = Number(d.id);
+                if (!Number.isFinite(id)) { continue; }
+                state.set(id, { status: d.data?.status, note: d.data?.note || "" });
+            }
+            paint();
+            sync.textContent = "saved";
+        });
+    }
+    catch (err)
+    {
+        sync.textContent = "not saved";
+    }
+}
+
+build();
+wire();
+paint();
+connect();
+</script>
