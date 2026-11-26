@@ -227,3 +227,20 @@ four tiers of each machine agreed.
 
 Once this is the live version, neither script has a job: the definitions are small enough
 to edit by hand, which is the whole point of them.
+
+## License
+
+Everything here - the C# source, the machine definitions, the translations and the
+artwork - is under **CC-BY-NC-SA 4.0**. The full text is in `LICENSE`, verbatim from
+Creative Commons; `CREDITS.md` says who made what.
+
+The NonCommercial term is the point of the choice rather than an afterthought. Charging
+for access to a mod, in any form, turns a passion project into a product, and this one is
+not available on those terms to anyone.
+
+One license over both halves is deliberate, and it is worth knowing the tradeoff: a CC
+license is not written for software - it says nothing about patents, and nothing about
+source versus compiled distribution - and GitHub will not show a recognized license badge
+for it, because its detection only covers licenses that permit commercial use. Neither
+costs anything here. Nothing in this repository is heading for a commercial codebase; the
+risk being guarded against is a paywalled reupload.

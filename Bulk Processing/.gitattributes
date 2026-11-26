@@ -7,4 +7,8 @@
 # every regeneration look like a whole-file rewrite.
 * text=auto
 
+# Verbatim from Creative Commons, so it is pinned to the bytes they publish rather than
+# normalized to the platform. Diffing it against legalcode.txt should come out empty.
+LICENSE -text
+
 *.png binary
