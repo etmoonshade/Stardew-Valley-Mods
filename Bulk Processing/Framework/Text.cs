@@ -45,23 +45,32 @@ namespace BulkProcessing.Framework
         /// <summary>The tooltip for a machine at one tier.</summary>
         /// <param name="trimmed">Whether the stack limit cut this tier's capacity, in which
         /// case the tooltip says so rather than quietly disagreeing with the config.</param>
-        public string MachineDescription(MachineDefinition definition, Tier tier, int capacity, bool trimmed, MachineOperation operation)
+        public string MachineDescription(BulkMachine machine)
         {
+            MachineDefinition definition = machine.Definition;
+
             string text = this.Lookup(
                 definition,
                 $"machine.{definition.Id}.description",
-                DescriptionTokens(definition, capacity, operation))
-                ?? $"Processes {capacity} items at a time.";
+                DescriptionTokens(definition, machine.Capacity, machine.Operation))
+                ?? $"Processes {machine.Capacity} items at a time.";
 
-            if (trimmed)
-            {
-                string note = this.Mine.Get("msg.stackNote").HasValue()
-                    ? this.Mine.Get("msg.stackNote").ToString()
-                    : "Trimmed to fit one inventory stack.";
-                text = text + " " + note;
-            }
+            // Two different situations, and saying the wrong one is worse than saying
+            // nothing. A trimmed tier sits a little under a round number; a reduced
+            // ladder is on round numbers already, just smaller ones.
+            string note = machine.OnReducedLadder
+                ? this.Note("msg.stackLadder", "On its smaller ladder, because a full load on the normal one would not fit in a single stack.")
+                : machine.WasTrimmed
+                    ? this.Note("msg.stackNote", "Trimmed to fit one inventory stack.")
+                    : null;
 
-            return text;
+            return note == null ? text : text + " " + note;
+        }
+
+        private string Note(string key, string fallback)
+        {
+            Translation translation = this.Mine.Get(key);
+            return translation.HasValue() ? translation.ToString() : fallback;
         }
 
         /// <summary>

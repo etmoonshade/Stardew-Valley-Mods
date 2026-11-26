@@ -44,6 +44,7 @@
     "msg.needsCount": "This needs {{count}} of the same item at once.",
     "msg.needsFuel": "This needs {{count}} coal to run a full load.",
     "msg.stackNote": "Trimmed a little below the round number so a full load, and everything it produces, fits in a single stack.",
+    "msg.stackLadder": "On its smaller ladder, because a full load on the normal one would not fit in a single stack.",
     "config.intro": "Bulk versions of fourteen machines, in four tiers each. Everything below can be changed mid-save.",
     "config.page.machines": "Machine toggles",
     "config.page.machines.tooltip": "Which machines this mod adds.",

@@ -84,196 +84,202 @@ For each: the tooltip's number is what it actually accepts, and the output is th
       in** and **50 / 125 / 250 / 500 bars out** - up to 60 / 150 / 300 / 600, which is
       vanilla's own MinStack 5 / MaxStack 6 spread rolled once per batch. Its tooltip
       quotes bars and ore, neither of which is the capacity, so check all three agree. At
-      a 999 stack it falls back to the declared **2 / 5 / 10 / 20** instead, all four tiers
-      at once - the generic trim would allow 39 and give 10 / 25 / 39 / 39. The full
-      ladder needs a stack-size mod, which is the point of it. (The key still reads `-2`
-      from the old wording. Keys do not change once assigned.)
-- [ ] **20.** ^furnace-tooltips-measured The furnace, heavy furnace and fish smoker
+      a 999 stack it falls back to the declared **2 / 5 / 10 / 20**, because the generic
+      trim would give 10 / 25 / 39 / 39 and two tiers that do the same work for different
+      money. In between it keeps the normal ladder with a trimmed top - a 1,500 stack
+      gives 10 / 25 / 50 / 60. The full ladder needs 2,500, which is the point of it.
+      (The key still reads `-2` from the old wording. Keys do not change once assigned.)
+- [ ] **20.** ^ladder-collapse-threshold The fallback triggers on the ladder COLLAPSING,
+      not on any trimming. Check three stack sizes if you can: **2,500 or more** gives
+      10 / 25 / 50 / 100 and no note; **1,500** gives 10 / 25 / 50 / 60 with the trimmed
+      note; **999** gives 2 / 5 / 10 / 20 with the reduced-ladder note. The two notes are
+      different sentences and the wrong one is worse than none.
+- [ ] **21.** ^furnace-tooltips-measured The furnace, heavy furnace and fish smoker
       tooltips name the ore, the **coal** and the output range, and all three match what
       the machine does. They are measured off the machine's rules rather than written
       down, so a mismatch means the measurement is wrong, not the text.
-- [ ] **21.** ^charcoal-kiln-ten-wood Charcoal Kiln: ten wood per coal, so ten times capacity goes in.
-- [ ] **22.** ^bait-maker Bait Maker.
-- [ ] **23.** ^cheese-press-increments-both Cheese Press, and it increments both CheeseMade and GoatCheeseMade (those
+- [ ] **22.** ^charcoal-kiln-ten-wood Charcoal Kiln: ten wood per coal, so ten times capacity goes in.
+- [ ] **23.** ^bait-maker Bait Maker.
+- [ ] **24.** ^cheese-press-increments-both Cheese Press, and it increments both CheeseMade and GoatCheeseMade (those
       come from vanilla's own entry, inherited rather than restated).
-- [ ] **24.** ^mayonnaise-machine Mayonnaise Machine.
-- [ ] **25.** ^oil-maker Oil Maker.
-- [ ] **26.** ^dehydrator-finishes-next-morning Dehydrator: finishes next morning however much is in it.
-- [ ] **27.** ^fish-smoker Fish Smoker.
-- [ ] **28.** ^loom Loom.
-- [ ] **29.** ^wood-chipper-rare-rule Wood Chipper: the rare rule fires on a 2% roll per OPERATION, not per item,
+- [ ] **25.** ^mayonnaise-machine Mayonnaise Machine.
+- [ ] **26.** ^oil-maker Oil Maker.
+- [ ] **27.** ^dehydrator-finishes-next-morning Dehydrator: finishes next morning however much is in it.
+- [ ] **28.** ^fish-smoker Fish Smoker.
+- [ ] **29.** ^loom Loom.
+- [ ] **30.** ^wood-chipper-rare-rule Wood Chipper: the rare rule fires on a 2% roll per OPERATION, not per item,
       so a bulk chipper is lumpier rather than more generous.
-- [x] **30.** ^keg Keg.
+- [x] **31.** ^keg Keg.
       *Confirmed 2026-11-25.*
-- [x] **31.** ^preserves-jar-including-roe Preserves Jar, including roe to caviar.
+- [x] **32.** ^preserves-jar-including-roe Preserves Jar, including roe to caviar.
       *Confirmed 2026-11-25.*
-- [x] **32.** ^cask Cask.
+- [x] **33.** ^cask Cask.
       *Confirmed 2026-11-25, aging jelly.*
 
 ## D. Quality in, quality out (`PreserveQuality` on, the default)
 
-- [ ] **33.** ^gold-input-gives-gold Gold input gives gold output on an ordinary machine.
-- [ ] **34.** ^mixed-quality-stacks-behave Mixed-quality stacks behave sanely rather than erroring.
-- [ ] **35.** ^large-egg-gives-two **Large Egg** gives TWO mayonnaise at the input's own quality, where vanilla
+- [ ] **34.** ^gold-input-gives-gold Gold input gives gold output on an ordinary machine.
+- [ ] **35.** ^mixed-quality-stacks-behave Mixed-quality stacks behave sanely rather than erroring.
+- [ ] **36.** ^large-egg-gives-two **Large Egg** gives TWO mayonnaise at the input's own quality, where vanilla
       gives one gold one. The reward became quantity so that it stops fighting quality.
-- [ ] **36.** ^large-milk-likewise-two **Large Milk** likewise, two cheese at input quality.
-- [ ] **37.** ^golden-egg-gives-three **Golden Egg** gives THREE at the input's own quality - vanilla's own data
+- [ ] **37.** ^large-milk-likewise-two **Large Milk** likewise, two cheese at input quality.
+- [ ] **38.** ^golden-egg-gives-three **Golden Egg** gives THREE at the input's own quality - vanilla's own data
       already says `MinStack: 3`, so only the fixed gold quality changed. Note the
       crossover: at gold input this matches vanilla, below it you trade quality for
       quantity, above it you gain.
-- [ ] **38.** ^fish-smoker-still-passes The Fish Smoker still passes quality through via its own item query, not via
+- [ ] **39.** ^fish-smoker-still-passes The Fish Smoker still passes quality through via its own item query, not via
       our flag - it is one of only two places vanilla does this.
 
 ## E. `PreserveQuality` off must be exactly vanilla
 
-- [ ] **39.** ^outputs-come-out-normal Outputs come out at normal quality regardless of input.
-- [ ] **40.** ^large-egg-goes-back Large Egg goes back to ONE gold mayonnaise; Large Milk to one gold cheese;
+- [ ] **40.** ^outputs-come-out-normal Outputs come out at normal quality regardless of input.
+- [ ] **41.** ^large-egg-goes-back Large Egg goes back to ONE gold mayonnaise; Large Milk to one gold cheese;
       Golden Egg to three gold mayonnaise.
-- [ ] **41.** ^loom-s-random-double The Loom's random double-stack roll comes BACK. With quality pass-through on
+- [ ] **42.** ^loom-s-random-double The Loom's random double-stack roll comes BACK. With quality pass-through on
       it is removed, because its per-quality chances work out to the same multipliers the
       quality tiers give, and an all-or-nothing roll on a bulk batch is worse.
 
 ## F. The cask
 
-- [ ] **42.** ^normal-wine-climbs-silver Normal wine climbs to silver in 14 days, silver to gold in 14 more, gold to
+- [ ] **43.** ^normal-wine-climbs-silver Normal wine climbs to silver in 14 days, silver to gold in 14 more, gold to
       iridium in 28. The last step is twice the others - that is vanilla's shape, read off
       `Cask.GetDaysForQuality` (56 / 42 / 28 / 0).
-- [ ] **43.** ^iridium-input-refused-rather Iridium input is REFUSED rather than accepted and sat on.
-- [ ] **44.** ^quality-skips-3-which Quality skips 3, which the game does not use: 0 to 1 to 2 to 4.
-- [ ] **45.** ^flavoured-product-keeps-flavour A flavoured product keeps its flavour. Starfruit Wine comes out Starfruit
+- [ ] **44.** ^iridium-input-refused-rather Iridium input is REFUSED rather than accepted and sat on.
+- [ ] **45.** ^quality-skips-3-which Quality skips 3, which the game does not use: 0 to 1 to 2 to 4.
+- [ ] **46.** ^flavoured-product-keeps-flavour A flavoured product keeps its flavour. Starfruit Wine comes out Starfruit
       Wine with the right price, not generic wine. This is the one that relies on
       `getOne()` copying `preserve` and `preservedParentSheetIndex`.
-- [ ] **46.** ^six-products-vanilla-s The six products vanilla's own cask handles all work, and are NOT listed
+- [ ] **47.** ^six-products-vanilla-s The six products vanilla's own cask handles all work, and are NOT listed
       anywhere in this mod's files - they are read out of vanilla's machine data.
-- [x] **47.** ^jelly-ages Jelly ages.
+- [x] **48.** ^jelly-ages Jelly ages.
       *Confirmed 2026-11-25.*
-- [ ] **48.** ^other-extras-caviar-coffee The other extras: Caviar, Coffee, Green Tea, Ginger Ale, Honey, Juice,
+- [ ] **49.** ^other-extras-caviar-coffee The other extras: Caviar, Coffee, Green Tea, Ginger Ale, Honey, Juice,
       Pickles, Vinegar.
-- [ ] **49.** ^aged-roe-off-default Aged Roe is OFF by default and works when switched on.
-- [ ] **50.** ^turning-product-off-removes Turning a product off removes it from the machine without affecting the rest.
-- [ ] **51.** ^output-stack-equals-capacity Output stack equals capacity: a Copper Cask returns 10.
+- [ ] **50.** ^aged-roe-off-default Aged Roe is OFF by default and works when switched on.
+- [ ] **51.** ^turning-product-off-removes Turning a product off removes it from the machine without affecting the rest.
+- [ ] **52.** ^output-stack-equals-capacity Output stack equals capacity: a Copper Cask returns 10.
 
 ## G. Config options
 
-- [ ] **52.** ^ingredientscale-2-doubles-every `IngredientScale` 2 doubles every recipe ingredient and the shop price with
+- [ ] **53.** ^ingredientscale-2-doubles-every `IngredientScale` 2 doubles every recipe ingredient and the shop price with
       it; 0.5 halves them. Watch for rounding where a bar count lands on .5.
-- [ ] **53.** ^pricescale-2-doubles-shop `PriceScale` 2 doubles shop prices and leaves recipe ingredients alone.
-- [ ] **54.** ^requirebars-off-drops-bar `RequireBars` off drops the bar line from every recipe AND the bar value
+- [ ] **54.** ^pricescale-2-doubles-shop `PriceScale` 2 doubles shop prices and leaves recipe ingredients alone.
+- [ ] **55.** ^requirebars-off-drops-bar `RequireBars` off drops the bar line from every recipe AND the bar value
       from every price.
-- [ ] **55.** ^all-machines-speed-2 `All machines` speed 2 halves every time in section C.
-- [ ] **56.** ^per-machine-speed-multiplies **Per-machine speed multiplies the overall figure.** Overall 2 with the
+- [ ] **56.** ^all-machines-speed-2 `All machines` speed 2 halves every time in section C.
+- [ ] **57.** ^per-machine-speed-multiplies **Per-machine speed multiplies the overall figure.** Overall 2 with the
       Furnace at 0.5 leaves the Furnace at vanilla speed while everything else is doubled.
       Each machine's tooltip shows the effective figure.
-- [ ] **57.** ^slider-range-reaches-16 The slider range reaches **16**, not 8.
-- [ ] **58.** ^dehydrator-unaffected-any-speed The Dehydrator is unaffected by any speed setting, even at 16. Vanilla uses
+- [ ] **58.** ^slider-range-reaches-16 The slider range reaches **16**, not 8.
+- [ ] **59.** ^dehydrator-unaffected-any-speed The Dehydrator is unaffected by any speed setting, even at 16. Vanilla uses
       a whole-day timer, so there is nothing for the multiplier to divide. Confirm it
       still finishes next morning rather than doing something strange.
-- [ ] **59.** ^cask-speed-works-goes Cask speed works - it goes through the same per-machine setting, applied
+- [ ] **60.** ^cask-speed-works-goes Cask speed works - it goes through the same per-machine setting, applied
       inside the output method rather than as a rule modifier.
-- [ ] **60.** ^each-machine-toggle-set Each machine toggle set off removes all four tiers from shops and crafting,
+- [ ] **61.** ^each-machine-toggle-set Each machine toggle set off removes all four tiers from shops and crafting,
       and the other thirteen keep working.
-- [ ] **61.** ^casklocations-vanillarules-restricts-casks `CaskLocations` = `VanillaRules` restricts casks to the cellar; `Anywhere`
+- [ ] **62.** ^casklocations-vanillarules-restricts-casks `CaskLocations` = `VanillaRules` restricts casks to the cellar; `Anywhere`
       (the default) does not.
-- [ ] **62.** ^sve-s-winery-vanillarules **SVE's winery with `VanillaRules`.** The check is vanilla's own - a Cellar
+- [ ] **63.** ^sve-s-winery-vanillarules **SVE's winery with `VanillaRules`.** The check is vanilla's own - a Cellar
       or any map setting `CanCaskHere` - so the winery should work without this mod naming
       it. SVE is installed on the test machine. If it fails, the fix is one more clause.
-- [ ] **63.** ^changing-any-option-mid Changing any option mid-save takes effect without a restart.
-- [ ] **64.** ^save-nothing-changed-does A save with nothing changed does NOT rebuild. The log should stay quiet
+- [ ] **64.** ^changing-any-option-mid Changing any option mid-save takes effect without a restart.
+- [ ] **65.** ^save-nothing-changed-does A save with nothing changed does NOT rebuild. The log should stay quiet
       rather than printing `Settings changed; machines rebuilt.`
-- [ ] **65.** ^options-survive-restart Options survive a restart.
-- [ ] **66.** ^three-cp-options-gone **Three CP options are gone**, replaced by per-machine speed: `BrewingSpeed`,
+- [ ] **66.** ^options-survive-restart Options survive a restart.
+- [ ] **67.** ^three-cp-options-gone **Three CP options are gone**, replaced by per-machine speed: `BrewingSpeed`,
       `PreservingSpeed` and `AgingSpeed`. Anyone moving from the Content Patcher version
       loses those settings silently, because the two mods keep their config in different
       files. Decide whether that needs saying on the mod page.
 
 ## H. Sprites and art styles
 
-- [ ] **67.** ^all-56-machines-use All 56 machines use their own art, at all four tiers, placed and in
+- [ ] **68.** ^all-56-machines-use All 56 machines use their own art, at all four tiers, placed and in
       inventory.
-- [ ] **68.** ^appearance-page-lists-only The appearance page lists **only Cask, Keg and Preserves Jar** - the three
+- [ ] **69.** ^appearance-page-lists-only The appearance page lists **only Cask, Keg and Preserves Jar** - the three
       with more than one style. The other eleven are absent rather than present with a
       one-item dropdown.
-- [ ] **69.** ^cask-offers-stock-taiyokun Cask offers Stock, Taiyokun and Vivid; Keg and Preserves Jar offer Stock and
+- [ ] **70.** ^cask-offers-stock-taiyokun Cask offers Stock, Taiyokun and Vivid; Keg and Preserves Jar offer Stock and
       Vivid.
-- [ ] **70.** ^switching-style-mid-save Switching a style mid-save repaints placed machines.
-- [ ] **71.** ^second-frame-animates-while The second frame animates while working on the Furnace, Heavy Furnace,
+- [ ] **71.** ^switching-style-mid-save Switching a style mid-save repaints placed machines.
+- [ ] **72.** ^second-frame-animates-while The second frame animates while working on the Furnace, Heavy Furnace,
       Charcoal Kiln and Fish Smoker, and while READY on the Loom. The two frames are
       stacked into one 16x64 texture in code, so a mismatch shows as a machine drawing the
       wrong half.
-- [ ] **72.** ^both-frames-come-same Both frames come from the SAME style when a fallback happens - never one
+- [ ] **73.** ^both-frames-come-same Both frames come from the SAME style when a fallback happens - never one
       style's idle frame with another's working frame.
 
 ## I. The stack limit
 
-- [x] **73.** ^detect-reads-raised-limit `Detect` reads a raised limit from a stack-size mod.
+- [x] **74.** ^detect-reads-raised-limit `Detect` reads a raised limit from a stack-size mod.
       *Confirmed 2026-11-25: reported 9999. This was the single clearest thing the C#
       version was supposed to buy over the data version, and the one that depended on
       winning a load-order race against the other mod's Harmony patch.*
-- [ ] **74.** ^detect-9-999-limit With `Detect` and a 9,999 limit, every machine runs its full ladder and no
+- [ ] **75.** ^detect-9-999-limit With `Detect` and a 9,999 limit, every machine runs its full ladder and no
       tooltip mentions trimming.
-- [ ] **75.** ^detect-no-stack-size With `Detect` and NO stack-size mod, capacity is trimmed so that no single
+- [ ] **76.** ^detect-no-stack-size With `Detect` and NO stack-size mod, capacity is trimmed so that no single
       operation exceeds 999 on either side, and the trimmed tiers say so in the tooltip.
       Check the tooltip number against what the machine actually accepts - they are
       computed from the same figure, so a disagreement means the derivation is wrong.
-- [x] **76.** ^clamp-999-forces-999 `Clamp to 999` forces the 999 behaviour even with a stack-size mod
+- [x] **77.** ^clamp-999-forces-999 `Clamp to 999` forces the 999 behaviour even with a stack-size mod
       installed. *Confirmed 2026-11-25: the Iridium Charcoal Kiln came out at capacity 99,
       990 wood in for 99 coal, with the trimmed-number note in its tooltip.*
-- [ ] **77.** ^no-limit-runs-full `No limit` runs the full ladder even without one, and **loses the surplus** -
+- [ ] **78.** ^no-limit-runs-full `No limit` runs the full ladder even without one, and **loses the surplus** -
       that is the documented consequence, not a bug. A 1,000-item output on a 999 stack
       gives 999.
-- [ ] **78.** ^switching-between-three-modes Switching between the three modes mid-save re-tunes the ladders and the
+- [ ] **79.** ^switching-between-three-modes Switching between the three modes mid-save re-tunes the ladders and the
       tooltips together.
-- [ ] **79.** ^difficulty-page-reports-detected The Difficulty page reports the detected stack size, and it matches what a
+- [ ] **80.** ^difficulty-page-reports-detected The Difficulty page reports the detected stack size, and it matches what a
       stack-size mod is set to.
 
 ## J. Automate
 
-- [ ] **80.** ^automate-drives-every-machine Automate drives every machine. It reads `Data/Machines`, so it should see
+- [ ] **81.** ^automate-drives-every-machine Automate drives every machine. It reads `Data/Machines`, so it should see
       the same rules the player does.
-- [ ] **81.** ^chest-feeding-bulk-machine A chest feeding a bulk machine supplies a full batch rather than one item.
-- [ ] **82.** ^output-pulled-correctly-including Output is pulled correctly, including a stack larger than 999 under `No limit`
-      (expect the same loss as by hand - item **77**).
-- [ ] **83.** ^cask-works-under-automate The cask works under Automate, including the location check. Automate must
+- [ ] **82.** ^chest-feeding-bulk-machine A chest feeding a bulk machine supplies a full batch rather than one item.
+- [ ] **83.** ^output-pulled-correctly-including Output is pulled correctly, including a stack larger than 999 under `No limit`
+      (expect the same loss as by hand - item **78**).
+- [ ] **84.** ^cask-works-under-automate The cask works under Automate, including the location check. Automate must
       not get a red "needs a cellar" message spammed at it - that path is suppressed while
       probing and while loading automatically.
 
 ## K. Content pack extension
 
-- [ ] **84.** ^drop-examples-bp-example Drop `examples/[BP] Example Extension` into Mods. It should add the
+- [ ] **85.** ^drop-examples-bp-example Drop `examples/[BP] Example Extension` into Mods. It should add the
       Slime Egg-Press and extend the Cask with two products, with no change to this mod.
-- [ ] **85.** ^log-reports-name-bulk The log reports it by name: `Bulk Processing - Example Extension 1.0.0 added
+- [ ] **86.** ^log-reports-name-bulk The log reports it by name: `Bulk Processing - Example Extension 1.0.0 added
       1 machine: SlimeEggPress; extended Cask.`
-- [ ] **86.** ^slime-egg-press-gets The Slime Egg-Press gets an enable toggle in GMCM without anything being
+- [ ] **87.** ^slime-egg-press-gets The Slime Egg-Press gets an enable toggle in GMCM without anything being
       added to this mod.
-- [ ] **87.** ^ships-no-artwork-so It ships no artwork, so it should log an ERROR per tier and wear the vanilla
+- [ ] **88.** ^ships-no-artwork-so It ships no artwork, so it should log an ERROR per tier and wear the vanilla
       Slime Egg-Press sprite. That is the intended lesson, not a defect.
-- [ ] **88.** ^pack-s-mead2-product The pack's `Mead2` product appears alongside vanilla's Mead; its `Beer`
+- [ ] **89.** ^pack-s-mead2-product The pack's `Mead2` product appears alongside vanilla's Mead; its `Beer`
       entry REPLACES vanilla's rather than duplicating it.
-- [ ] **89.** ^own-i18n-used-new Its own i18n is used for the new machine's name, from the pack's folder
+- [ ] **90.** ^own-i18n-used-new Its own i18n is used for the new machine's name, from the pack's folder
       rather than this mod's.
-- [ ] **90.** ^removing-pack-again-leaves Removing the pack again leaves the fourteen machines working and only
+- [ ] **91.** ^removing-pack-again-leaves Removing the pack again leaves the fourteen machines working and only
       orphans a config key.
 
 ## L. Error paths
 
-- [ ] **91.** ^rename-one-assets-stock Rename one `assets/Stock/*.png` and confirm an ERROR naming the expected
+- [ ] **92.** ^rename-one-assets-stock Rename one `assets/Stock/*.png` and confirm an ERROR naming the expected
       path, with the machine falling back to the vanilla sprite rather than breaking.
-- [ ] **92.** ^corrupt-one-machines-json Corrupt one `machines/*.json` and confirm the mod logs it and carries on
+- [ ] **93.** ^corrupt-one-machines-json Corrupt one `machines/*.json` and confirm the mod logs it and carries on
       with the other thirteen rather than failing to load.
-- [ ] **93.** ^definition-naming-shop-does A definition naming a shop that does not exist logs a WARN about unreachable
+- [ ] **94.** ^definition-naming-shop-does A definition naming a shop that does not exist logs a WARN about unreachable
       stock.
 
 ## M. Save and reload
 
-- [ ] **94.** ^machine-mid-operation-survives A machine mid-operation survives a save and reload with its remaining time
+- [ ] **95.** ^machine-mid-operation-survives A machine mid-operation survives a save and reload with its remaining time
       and held item intact.
-- [ ] **95.** ^placed-machines-survive-config Placed machines survive a config change that re-tunes capacity. A machine
+- [ ] **96.** ^placed-machines-survive-config Placed machines survive a config change that re-tunes capacity. A machine
       already holding a batch should not lose it.
-- [ ] **96.** ^item-ids-match-content **Item ids match the Content Patcher version byte for byte**
+- [ ] **97.** ^item-ids-match-content **Item ids match the Content Patcher version byte for byte**
       (`Epsilon.BulkProcessing_CopperFurnace` and so on), so a save made with one loads
       with the other. Test by swapping the two builds over the same save. If this fails,
       every placed machine becomes an Error Item and the mod cannot ship as an update.
-- [ ] **97.** ^uninstalling-leaves-recoverable-save Uninstalling leaves a recoverable save rather than a crash.
+- [ ] **98.** ^uninstalling-leaves-recoverable-save Uninstalling leaves a recoverable save rather than a crash.
 
 ---
 
@@ -285,5 +291,5 @@ For each: the tooltip's number is what it actually accepts, and the output is th
 - Nothing here tests another mod's custom items flowing through these machines.
 - Several items need a save further along than the test save, or a specific day or season
   (the Wood Chipper's winter gate, item **14**; the full recipe set for section B).
-- Item **96** is the one that decides whether this can ship as an update to the Content
+- Item **97** is the one that decides whether this can ship as an update to the Content
   Patcher version at all, and it has not been attempted.

@@ -18,9 +18,13 @@ namespace BulkProcessing.Framework
         /// <summary>Items per operation, after the stack limit has trimmed it.</summary>
         public int Capacity { get; }
 
-        /// <summary>Whether the stack limit trimmed it below what the definition asked
+        /// <summary>Whether the stack limit trimmed this tier below what its ladder asked
         /// for.</summary>
         public bool WasTrimmed { get; }
+
+        /// <summary>Whether the machine fell back to its smaller declared ladder because
+        /// the normal one collapsed under the stack limit.</summary>
+        public bool OnReducedLadder { get; set; }
 
         /// <summary>The unqualified item id, e.g. "Epsilon.BulkProcessing_CopperFurnace".</summary>
         public string ItemId { get; }
@@ -187,30 +191,36 @@ namespace BulkProcessing.Framework
                     ? 1
                     : MachineBuilder.LargestPerOperation(vanilla);
 
-                // Does the normal ladder fit? Asked for the machine as a whole, not per
-                // tier: swapping only the tiers that overflow would leave gold holding
-                // less than iron.
-                bool clamped = Tiers.All.Any(tier =>
+                // Trimming a tier is normal and fine. What is not fine is a trim deep
+                // enough to COLLAPSE the ladder - gold and iridium landing on the same
+                // number, so two tiers cost different amounts and do the same work. Only
+                // then is the declared fallback worth reaching for.
+                //
+                // The difference matters in the middle. A 1,500 stack gives the heavy
+                // furnace 10 / 25 / 50 / 60, which is a perfectly good ladder with a
+                // trimmed top; falling back to 2 / 5 / 10 / 20 there would take capacity
+                // away for no reason.
+                int[] wanted = Tiers.All.Select(tier => Tiers.RequestedCapacity(definition, tier)).ToArray();
+                int[] trimmed = wanted.Select(want => StackLimit.Clamp(want, perOperation, limit)).ToArray();
+
+                bool collapsed = trimmed.Zip(trimmed.Skip(1), (lower, higher) => lower >= higher).Any(bad => bad);
+                bool useFallback = collapsed && definition.CapacityWhenClamped != null;
+
+                for (int i = 0; i < Tiers.All.Count; i++)
                 {
-                    int requested = Tiers.RequestedCapacity(definition, tier);
-                    return StackLimit.Clamp(requested, perOperation, limit) < requested;
-                });
+                    Tier tier = Tiers.All[i];
+                    int requested = useFallback
+                        ? Tiers.CapacityFrom(definition.CapacityWhenClamped, tier, wanted[i])
+                        : wanted[i];
 
-                bool useDeclaredFallback = clamped && definition.CapacityWhenClamped != null;
-
-                foreach (Tier tier in Tiers.All)
-                {
-                    int requested = useDeclaredFallback
-                        ? Tiers.CapacityFrom(definition.CapacityWhenClamped, tier, Tiers.RequestedCapacity(definition, tier))
-                        : Tiers.RequestedCapacity(definition, tier);
-
-                    // Clamped even when the fallback was used, so a declared ladder that
-                    // still does not fit cannot overflow a stack.
+                    // Clamped even on the fallback, so a declared ladder that still does
+                    // not fit cannot overflow a stack.
                     int capacity = StackLimit.Clamp(requested, perOperation, limit);
 
-                    built.Add(new BulkMachine(definition, tier, capacity, clamped, this.ModId)
+                    built.Add(new BulkMachine(definition, tier, capacity, capacity < requested, this.ModId)
                     {
-                        Operation = Measure(vanilla, capacity)
+                        Operation = Measure(vanilla, capacity),
+                        OnReducedLadder = useFallback
                     });
                 }
             }
