@@ -13,6 +13,14 @@ tools/validate/obj/
 # this is the rendering of it, rebuilt by tools/testbench/build_bench.py.
 tools/testbench/bench.html
 
+# The Content Patcher era notebook. Kept on disk, deliberately out of the repository:
+# it is 2,400 lines about a build that was never released, it cites scripts that live
+# only in that retired pack, and a reader of this repo would be following it into a
+# mod that is not here. Untracking it is not enough on its own - it is in the history
+# of every commit up to 2026-11-26, so it has to be stripped in the same rewrite that
+# moves this folder under the monorepo prefix, BEFORE the first push.
+NOTES.md
+
 # Scratch
 tools/*.bak
 tools/*.good

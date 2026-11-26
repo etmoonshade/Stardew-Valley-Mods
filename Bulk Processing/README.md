@@ -1,9 +1,9 @@
 # Bulk Processing
 
-A SMAPI C# mod. It replaces the Content Patcher pack of the same name, which is retired
-and lives in the `[CP] Bulk Processing` folder beside this one - item ids are identical
-between the two, so a save made with either loads with the other (untested; see
-`TESTING.md` item 95).
+A SMAPI C# mod. It replaces the Content Patcher pack of the same name, which was retired
+before it was ever released and is not published anywhere. Item ids are identical between
+the two, so a save made with either loads with the other (untested; see `TESTING.md` item
+98), which matters only to the one test save that has seen both.
 
 This is a working build, not a sketch. It targets net6.0 through
 `Pathoschild.Stardew.ModBuildConfig`, so `bin/Debug/net6.0` is a mod folder SMAPI can
@@ -101,7 +101,6 @@ i18n/           translations, maintained by hand
 examples/       a worked content pack
 tools/          deploy.ps1, validate, testbench, ilpeek, and the one-time porting scripts
 TESTING.md      the in-game checklist; tools/testbench renders it as a tickable page
-NOTES.md        the Content Patcher era notebook, kept for its derivations
 ```
 
 That run reports **four failures on purpose**: the example ships no artwork, and a machine
