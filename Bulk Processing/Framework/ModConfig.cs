@@ -147,18 +147,28 @@ namespace BulkProcessing.Framework
         }
     }
 
-    /// <summary>Which stack size a batch has to fit inside.</summary>
+    /// <summary>
+    /// Which stack size a batch's OUTPUT has to fit inside.
+    /// </summary>
+    /// <remarks>
+    /// None of these lift the limit on what a machine can be loaded with, which is the
+    /// real stack size and is not a choice - the game refuses an input it cannot take from
+    /// a single stack. See StackLimit.
+    /// </remarks>
     internal enum StackLimitMode
     {
         /// <summary>Whatever the game reports, so a stack-size mod is picked up on its
         /// own.</summary>
         Detect,
 
-        /// <summary>The vanilla 999, whatever the game reports.</summary>
+        /// <summary>The vanilla 999, whatever the game reports. Applies to the loading side
+        /// too, since a player picking this is saying not to trust the detected figure.
+        /// </summary>
         Vanilla,
 
-        /// <summary>None. Machines run the full ladder, and anything a batch produces past
-        /// the real stack size is lost.</summary>
+        /// <summary>No ceiling on the output. Machines run as much of the full ladder as
+        /// they can be loaded with, and anything a batch produces past the real stack size
+        /// is lost.</summary>
         Unlimited
     }
 }

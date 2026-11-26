@@ -63,7 +63,18 @@ Write-Output "  $files files, DLL $($a.Substring(0,16))"
 
 # The definitions, translations and sprites that went with it, checked in place rather
 # than in the source tree - the copy is what gets carried to the test machine.
+#
+# Built here first. It used to run whatever DLL happened to be in bin, which meant adding
+# a check and then deploying reported the old check count and looked like the new checks
+# had passed - observed on 2026-11-26, when nineteen new ladder checks silently did not
+# run. A validator that can be stale is worse than none.
 Write-Output ""
+dotnet build -v q --nologo (Join-Path $project "tools\validate\validate.csproj")
+if ($LASTEXITCODE -ne 0)
+{
+    throw "validator build failed"
+}
+
 $validator = Join-Path $project "tools\validate\bin\Debug\net10.0\validate.dll"
 if (Test-Path -LiteralPath $validator)
 {

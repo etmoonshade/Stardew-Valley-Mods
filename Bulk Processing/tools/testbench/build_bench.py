@@ -40,9 +40,24 @@ TEMPLATE = os.path.join(HERE, 'template.html')
 SOURCE = os.path.join(ROOT, 'TESTING.md')
 
 # One per subsystem, for the smoke-test filter. Chosen rather than derived, because
-# "representative" is a judgement; checked against the parsed ids so a renumber cannot
-# leave this pointing at the wrong tests.
-SMOKE = [7, 10, 18, 31, 36, 41, 55, 67, 74, 93]
+# "representative" is a judgement.
+#
+# Named by STABLE KEY, not by number, for the same reason results are. Numbers here were
+# silently wrong once: inserting the loading-ceiling item shifted everything from 79 up,
+# and a list reading [.., 93] went on validating cleanly while pointing at the test that
+# had moved into 93's place. The numbers the page shows are looked up from these.
+SMOKE = [
+    'nothing-about-vanilla-machines',
+    'each-machine-appears-twice',
+    'furnace-ore-bars-out',
+    'keg',
+    'large-egg-gives-two',
+    'large-egg-goes-back',
+    'requirebars-off-drops-bar',
+    'three-cp-options-gone',
+    'detect-reads-raised-limit',
+    'corrupt-one-machines-json',
+]
 
 GROUP_RE = re.compile(r'^##\s+([A-Z]\d?)\.\s+(.*)$')
 ITEM_RE = re.compile(r'^-\s+\[([ x!])\]\s+\*\*(\d+)\.\*\*\s+(.*)$')
@@ -194,9 +209,12 @@ def main():
         duplicated = sorted(set(k for k in keys if keys.count(k) > 1))
         raise SystemExit('duplicate stable keys in TESTING.md: %s' % duplicated)
 
-    unknown = [i for i in SMOKE if i not in ids]
+    unknown = [k for k in SMOKE if k not in keys]
     if unknown:
-        raise SystemExit('SMOKE names items that do not exist: %s' % unknown)
+        raise SystemExit('SMOKE names keys that do not exist: %s' % unknown)
+
+    # The template works in numbers, so look them up here rather than teaching it keys.
+    smoke_ids = sorted(item['id'] for g in groups for item in g['items'] if item['key'] in SMOKE)
 
     confirmed = [item['key'] for g in groups for item in g['items'] if item['status'] == 'pass']
     failed = [item['key'] for g in groups for item in g['items'] if item['status'] == 'fail']
@@ -211,7 +229,7 @@ def main():
     ]
 
     template = io.open(TEMPLATE, encoding='utf-8').read()
-    for name, value in (('GROUPS', payload), ('KEY', SMOKE), ('CONFIRMED', confirmed)):
+    for name, value in (('GROUPS', payload), ('KEY', smoke_ids), ('CONFIRMED', confirmed)):
         marker = '/*__%s__*/[]/*__END__*/' % name
         if marker not in template:
             raise SystemExit('template is missing the %s marker' % name)

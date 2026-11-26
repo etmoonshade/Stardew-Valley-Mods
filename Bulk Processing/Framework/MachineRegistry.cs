@@ -113,8 +113,13 @@ namespace BulkProcessing.Framework
         /// doing that - in which case the capacities get built against the vanilla 999
         /// while the setting goes on reporting the real figure, and the two silently
         /// disagree for the rest of the session.
+        ///
+        /// It is the LOADING limit that is kept, not the output one, because that is the
+        /// one that follows the detected size in both modes that read it. Under "No limit"
+        /// the output limit is int.MaxValue and never changes, so watching it would miss a
+        /// stack-size mod landing late - and the loading side is clamped in that mode too.
         /// </remarks>
-        public int? BuiltWithLimit { get; private set; }
+        public int? BuiltWithLoadLimit { get; private set; }
 
         /*********
         ** Public methods
@@ -130,7 +135,7 @@ namespace BulkProcessing.Framework
         public void Invalidate()
         {
             this.Built = null;
-            this.BuiltWithLimit = null;
+            this.BuiltWithLoadLimit = null;
         }
 
         /// <summary>Whether the stack size now differs from the one the capacities were
@@ -138,8 +143,8 @@ namespace BulkProcessing.Framework
         /// <remarks>Deliberately does not build: asking must not have a side effect.</remarks>
         public bool StackLimitHasChanged(out int now)
         {
-            now = StackLimit.Current(this.GetConfig());
-            return this.BuiltWithLimit != null && this.BuiltWithLimit != now;
+            now = StackLimit.LoadLimit(this.GetConfig());
+            return this.BuiltWithLoadLimit != null && this.BuiltWithLoadLimit != now;
         }
 
         /// <summary>
@@ -168,8 +173,13 @@ namespace BulkProcessing.Framework
         private List<BulkMachine> Compute(IDictionary<string, MachineData> source)
         {
             ModConfig config = this.GetConfig();
-            int limit = StackLimit.Current(config);
-            this.BuiltWithLimit = limit;
+
+            // Two limits, because the two sides of an operation are not the same kind of
+            // problem: a batch that produces too much loses the surplus, while a batch
+            // that asks for too much cannot be loaded at all. See StackLimit.
+            int outputLimit = StackLimit.Current(config);
+            int loadLimit = StackLimit.LoadLimit(config);
+            this.BuiltWithLoadLimit = loadLimit;
             var built = new List<BulkMachine>();
 
             foreach (MachineDefinition definition in this.GetDefinitions().Values)
@@ -187,14 +197,15 @@ namespace BulkProcessing.Framework
 
                 // An aging machine's operation is capacity items in and capacity items out,
                 // one for one, so the stack it has to fit in is the capacity itself.
-                int perOperation = definition.Aging != null
-                    ? 1
-                    : MachineBuilder.LargestPerOperation(vanilla);
+                int loadPer = definition.Aging != null ? 1 : MachineBuilder.LoadPerOperation(vanilla);
+                int outputPer = definition.Aging != null ? 1 : MachineBuilder.OutputPerOperation(vanilla);
+
+                int ceiling = CapacityLadder.CeilingFor(loadLimit, loadPer, outputLimit, outputPer);
 
                 // Shaved to fit where that still leaves a ladder, scaled in fifths where
-                // it does not. See StackLimit.Ladder.
+                // it does not. See CapacityLadder.Ladder.
                 int[] wanted = Tiers.All.Select(tier => Tiers.RequestedCapacity(definition, tier)).ToArray();
-                int[] ladder = StackLimit.Ladder(wanted, perOperation, limit, out bool reduced, out bool trimmed);
+                int[] ladder = CapacityLadder.Ladder(wanted, ceiling, out bool reduced, out bool trimmed);
 
                 for (int i = 0; i < Tiers.All.Count; i++)
                 {

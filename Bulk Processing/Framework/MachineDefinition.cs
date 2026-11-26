@@ -62,7 +62,7 @@ namespace BulkProcessing.Framework
         // Note what is NOT here: a second ladder for when the stack limit bites. That was
         // declared once, as 2 / 5 / 10 / 20 for the heavy furnace, until it turned out the
         // same numbers fall out of scaling the normal ladder by a fifth. See
-        // StackLimit.Ladder - fifths are the only factors that keep 10 / 25 / 50 / 100
+        // CapacityLadder.Ladder - fifths are the only factors that keep 10 / 25 / 50 / 100
         // whole, so there was never a choice to declare.
 
         /*********

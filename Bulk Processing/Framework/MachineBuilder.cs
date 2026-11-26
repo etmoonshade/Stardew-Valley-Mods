@@ -57,18 +57,21 @@ namespace BulkProcessing.Framework
         }
 
         /// <summary>
-        /// The largest number of items one operation moves, on either side.
+        /// The largest number of items one operation has to be HANDED to run: the input
+        /// count, or the fuel count if that is somehow larger.
         /// </summary>
         /// <remarks>
-        /// Measured from vanilla's unscaled rules, which is what decides the biggest
-        /// capacity a tier can carry without a stack overflowing: floor(limit / this).
+        /// Measured from vanilla's unscaled rules. This is the hard one: the input has to
+        /// arrive in a single stack, so floor(stack size / this) is the biggest capacity a
+        /// tier can have and still be loadable at all. See StackLimit for the game code
+        /// that decides it.
         ///
         /// In the data version this was four hand-trimmed capacity ladders, worked out by
         /// running a Python script over the expanded pack and copying the answers into
         /// content.json as literals. Deriving it means a machine someone else adds is
         /// covered without them knowing the rule exists.
         /// </remarks>
-        public static int LargestPerOperation(MachineData vanilla)
+        public static int LoadPerOperation(MachineData vanilla)
         {
             int most = 1;
 
@@ -82,19 +85,39 @@ namespace BulkProcessing.Framework
             {
                 foreach (MachineOutputRule rule in vanilla.OutputRules)
                 {
-                    if (rule.Triggers != null)
-                    {
-                        foreach (MachineOutputTriggerRule trigger in rule.Triggers)
-                            most = Math.Max(most, Math.Max(1, trigger.RequiredCount));
-                    }
+                    if (rule.Triggers == null)
+                        continue;
 
-                    if (rule.OutputItem != null)
+                    foreach (MachineOutputTriggerRule trigger in rule.Triggers)
+                        most = Math.Max(most, Math.Max(1, trigger.RequiredCount));
+                }
+            }
+
+            return most;
+        }
+
+        /// <summary>
+        /// The largest number of items one operation PRODUCES.
+        /// </summary>
+        /// <remarks>
+        /// The soft one: surplus above a stack is silently lost rather than refused, so
+        /// the player is allowed to lift this ceiling and accept the loss.
+        /// </remarks>
+        public static int OutputPerOperation(MachineData vanilla)
+        {
+            int most = 1;
+
+            if (vanilla.OutputRules != null)
+            {
+                foreach (MachineOutputRule rule in vanilla.OutputRules)
+                {
+                    if (rule.OutputItem == null)
+                        continue;
+
+                    foreach (MachineItemOutput output in rule.OutputItem)
                     {
-                        foreach (MachineItemOutput output in rule.OutputItem)
-                        {
-                            most = Math.Max(most, Math.Max(1, output.MinStack));
-                            most = Math.Max(most, Math.Max(1, output.MaxStack));
-                        }
+                        most = Math.Max(most, Math.Max(1, output.MinStack));
+                        most = Math.Max(most, Math.Max(1, output.MaxStack));
                     }
                 }
             }

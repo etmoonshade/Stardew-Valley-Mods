@@ -84,10 +84,11 @@ For each: the tooltip's number is what it actually accepts, and the output is th
       in** and **50 / 125 / 250 / 500 bars out** - up to 60 / 150 / 300 / 600, which is
       vanilla's own MinStack 5 / MaxStack 6 spread rolled once per batch. Its tooltip
       quotes bars and ore, neither of which is the capacity, so check all three agree. At
-      a 999 stack it falls back to the declared **2 / 5 / 10 / 20**, because the generic
-      trim would give 10 / 25 / 39 / 39 and two tiers that do the same work for different
-      money. In between it keeps the normal ladder with a trimmed top - a 1,500 stack
-      gives 10 / 25 / 50 / 60. The full ladder needs 2,500, which is the point of it.
+      a 999 stack it comes out at **2 / 5 / 10 / 20**, because the generic trim would give
+      10 / 25 / 39 / 39 and two tiers that do the same work for different money. In between
+      it keeps the normal ladder with a trimmed top - a 1,500 stack gives 10 / 25 / 50 / 60.
+      The full ladder needs 2,500, which is the point of it, and `No limit` does NOT buy it:
+      2,500 ore cannot be handed over in one stack. See item **79**.
       (The key still reads `-2` from the old wording. Keys do not change once assigned.)
 - [ ] **20.** ^ladder-collapse-threshold Two answers to a stack limit, chosen by how
       much the top tier loses. A nick off the top is **shaved**; anything more **scales
@@ -243,63 +244,73 @@ For each: the tooltip's number is what it actually accepts, and the output is th
 - [x] **77.** ^clamp-999-forces-999 `Clamp to 999` forces the 999 behaviour even with a stack-size mod
       installed. *Confirmed 2026-11-25: the Iridium Charcoal Kiln came out at capacity 99,
       990 wood in for 99 coal, with the trimmed-number note in its tooltip.*
-- [ ] **78.** ^no-limit-runs-full `No limit` runs the full ladder even without one, and **loses the surplus** -
-      that is the documented consequence, not a bug. A 1,000-item output on a 999 stack
-      gives 999.
-- [ ] **79.** ^switching-between-three-modes Switching between the three modes mid-save re-tunes the ladders and the
+- [ ] **78.** ^no-limit-runs-full `No limit` lifts the ceiling on the OUTPUT and **loses the surplus** -
+      that is the documented consequence, not a bug. The clearest case is the Wood Chipper
+      at 20 chips an operation: `Detect` holds it to 4 / 10 / 20 / 40 at a 999 stack, while
+      `No limit` gives it 10 / 25 / 50 / 100, so an iridium batch rolls 2,000 chips into a
+      999 stack and keeps 999.
+- [ ] **79.** ^no-limit-still-cannot `No limit` still cannot be LOADED past one stack, because the game will not
+      take it. The loading side is clamped in every mode, so at a vanilla 999 stack a Heavy
+      Furnace is 2 / 5 / 10 / 20 and an Iridium Charcoal Kiln is 99 under `No limit` just as
+      under `Detect`. **This is the bug reported on 2026-11-26**: before the fix an iridium
+      Heavy Furnace under `No limit` asked for 2,500 ore in a single load and could not be
+      fed at all - not by hand, and not by Automate, however much ore was in the chest.
+      Check both machines, and check that switching to `No limit` does not change either
+      ladder at a vanilla stack.
+- [ ] **80.** ^switching-between-three-modes Switching between the three modes mid-save re-tunes the ladders and the
       tooltips together.
-- [ ] **80.** ^difficulty-page-reports-detected The Difficulty page reports the detected stack size, and it matches what a
+- [ ] **81.** ^difficulty-page-reports-detected The Difficulty page reports the detected stack size, and it matches what a
       stack-size mod is set to.
 
 ## J. Automate
 
-- [ ] **81.** ^automate-drives-every-machine Automate drives every machine. It reads `Data/Machines`, so it should see
+- [ ] **82.** ^automate-drives-every-machine Automate drives every machine. It reads `Data/Machines`, so it should see
       the same rules the player does.
-- [ ] **82.** ^chest-feeding-bulk-machine A chest feeding a bulk machine supplies a full batch rather than one item.
-- [ ] **83.** ^output-pulled-correctly-including Output is pulled correctly, including a stack larger than 999 under `No limit`
+- [ ] **83.** ^chest-feeding-bulk-machine A chest feeding a bulk machine supplies a full batch rather than one item.
+- [ ] **84.** ^output-pulled-correctly-including Output is pulled correctly, including a stack larger than 999 under `No limit`
       (expect the same loss as by hand - item **78**).
-- [ ] **84.** ^cask-works-under-automate The cask works under Automate, including the location check. Automate must
+- [ ] **85.** ^cask-works-under-automate The cask works under Automate, including the location check. Automate must
       not get a red "needs a cellar" message spammed at it - that path is suppressed while
       probing and while loading automatically.
 
 ## K. Content pack extension
 
-- [ ] **85.** ^drop-examples-bp-example Drop `examples/[BP] Example Extension` into Mods. It should add the
+- [ ] **86.** ^drop-examples-bp-example Drop `examples/[BP] Example Extension` into Mods. It should add the
       Slime Egg-Press and extend the Cask with two products, with no change to this mod.
-- [ ] **86.** ^log-reports-name-bulk The log reports it by name: `Bulk Processing - Example Extension 1.0.0 added
+- [ ] **87.** ^log-reports-name-bulk The log reports it by name: `Bulk Processing - Example Extension 1.0.0 added
       1 machine: SlimeEggPress; extended Cask.`
-- [ ] **87.** ^slime-egg-press-gets The Slime Egg-Press gets an enable toggle in GMCM without anything being
+- [ ] **88.** ^slime-egg-press-gets The Slime Egg-Press gets an enable toggle in GMCM without anything being
       added to this mod.
-- [ ] **88.** ^ships-no-artwork-so It ships no artwork, so it should log an ERROR per tier and wear the vanilla
+- [ ] **89.** ^ships-no-artwork-so It ships no artwork, so it should log an ERROR per tier and wear the vanilla
       Slime Egg-Press sprite. That is the intended lesson, not a defect.
-- [ ] **89.** ^pack-s-mead2-product The pack's `Mead2` product appears alongside vanilla's Mead; its `Beer`
+- [ ] **90.** ^pack-s-mead2-product The pack's `Mead2` product appears alongside vanilla's Mead; its `Beer`
       entry REPLACES vanilla's rather than duplicating it.
-- [ ] **90.** ^own-i18n-used-new Its own i18n is used for the new machine's name, from the pack's folder
+- [ ] **91.** ^own-i18n-used-new Its own i18n is used for the new machine's name, from the pack's folder
       rather than this mod's.
-- [ ] **91.** ^removing-pack-again-leaves Removing the pack again leaves the fourteen machines working and only
+- [ ] **92.** ^removing-pack-again-leaves Removing the pack again leaves the fourteen machines working and only
       orphans a config key.
 
 ## L. Error paths
 
-- [ ] **92.** ^rename-one-assets-stock Rename one `assets/Stock/*.png` and confirm an ERROR naming the expected
+- [ ] **93.** ^rename-one-assets-stock Rename one `assets/Stock/*.png` and confirm an ERROR naming the expected
       path, with the machine falling back to the vanilla sprite rather than breaking.
-- [ ] **93.** ^corrupt-one-machines-json Corrupt one `machines/*.json` and confirm the mod logs it and carries on
+- [ ] **94.** ^corrupt-one-machines-json Corrupt one `machines/*.json` and confirm the mod logs it and carries on
       with the other thirteen rather than failing to load.
-- [ ] **94.** ^definition-naming-shop-does A definition naming a shop that does not exist logs a WARN about unreachable
+- [ ] **95.** ^definition-naming-shop-does A definition naming a shop that does not exist logs a WARN about unreachable
       stock.
 
 ## M. Save and reload
 
-- [ ] **95.** ^machine-mid-operation-survives A machine mid-operation survives a save and reload with its remaining time
+- [ ] **96.** ^machine-mid-operation-survives A machine mid-operation survives a save and reload with its remaining time
       and held item intact.
-- [ ] **96.** ^placed-machines-survive-config Placed machines survive a config change that re-tunes capacity. A machine
+- [ ] **97.** ^placed-machines-survive-config Placed machines survive a config change that re-tunes capacity. A machine
       already holding a batch should not lose it.
-- [ ] **97.** ^item-ids-match-content Item ids match the Content Patcher build
+- [ ] **98.** ^item-ids-match-content Item ids match the Content Patcher build
       (`Epsilon.BulkProcessing_CopperFurnace` and so on), so swapping the two over one
       save keeps the placed machines. **Convenience only.** This ships as a new mod and
       the Content Patcher build was never released, so the only save this protects is the
       test one. Worth a minute if the two builds are both to hand; not worth arranging.
-- [ ] **98.** ^uninstalling-leaves-recoverable-save Uninstalling leaves a recoverable save rather than a crash.
+- [ ] **99.** ^uninstalling-leaves-recoverable-save Uninstalling leaves a recoverable save rather than a crash.
 
 ---
 

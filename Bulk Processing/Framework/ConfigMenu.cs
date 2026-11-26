@@ -226,7 +226,7 @@ namespace BulkProcessing.Framework
                 () => this.GetConfig().BatchLimit.ToString(),
                 value => this.GetConfig().BatchLimit = Parse(value, StackLimitMode.Detect),
                 () => this.Line("config.BatchLimit.name", "Batch size limit"),
-                () => this.Line("config.BatchLimit.description", "How big a load a machine may take. Anything a batch produces beyond one stack is lost, so capacity is trimmed to fit whichever limit you pick here."),
+                () => this.Line("config.BatchLimit.description", "Anything a batch produces beyond one stack is lost, so capacity is trimmed to fit whichever limit you pick. This governs the output only: a load is always held to one stack, because the game will not accept more than that in one go."),
                 Enum.GetNames(typeof(StackLimitMode)),
                 value => this.Line("config.BatchLimit.values." + value.ToLowerInvariant(), value));
 

@@ -144,6 +144,13 @@ about it.
 - **The per-operation size** that trimming depends on is measured from vanilla's rules
   rather than written down, so a machine someone else adds is covered without them knowing
   the rule exists.
+- **Loading and output are trimmed separately**, because they are not the same kind of
+  problem. A batch that produces more than a stack loses the surplus, which a player may
+  choose to accept - that is what the batch-size setting lifts. A batch that *asks* for
+  more than a stack cannot be started at all: the game takes the whole input count from
+  the one stack being handed to the machine and refuses anything short of it
+  (`MachineDataUtility.CanApplyOutput`). So the loading side is held to the real stack
+  size in every mode, and no setting can lift it.
 - **The keg's bar collision** disappears. Vanilla's keg recipe already has a copper and an
   iron bar, and a recipe cannot name an ingredient twice; the data version folds two tiers
   together by hand and explains it in a comment. Ingredients are a dictionary here, so the

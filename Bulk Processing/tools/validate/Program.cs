@@ -94,6 +94,7 @@ namespace BulkProcessing.Tools
             }
 
             CheckApiIsPublic(Path.Combine(root, "BulkProcessing.dll"));
+            CheckCapacityLadder();
 
             Console.WriteLine();
             Console.WriteLine($"{merged.Count} definitions, {Checks} checks, {Failures} failures, {Warnings} warnings.");
@@ -341,6 +342,91 @@ namespace BulkProcessing.Tools
                 yield return text.Substring(open + 2, close - open - 2).Trim();
                 at = close + 2;
             }
+        }
+
+        /// <summary>
+        /// The capacity arithmetic, against the figures this mod actually ships.
+        /// </summary>
+        /// <remarks>
+        /// CapacityLadder is compiled in rather than copied, so these cannot drift from
+        /// what the mod does. The per-operation counts are vanilla's own, measured from
+        /// Data/Machines: the heavy furnace is handed 25 ore and can return 20 of something,
+        /// the charcoal kiln is handed 10 wood and returns 1 coal, the wood chipper is
+        /// handed 1 and returns up to 20.
+        ///
+        /// The No-limit rows are the 2026-11-26 regression. That setting lifts the ceiling
+        /// on what a batch may PRODUCE, where the surplus is silently lost; it must not
+        /// lift the ceiling on what the machine has to be HANDED, because the game refuses
+        /// an input it cannot take from a single stack and a machine built past that cannot
+        /// be loaded at all, by hand or by Automate.
+        ///
+        /// The rest are rows of the band table in TESTING.md item 20, so the table and the
+        /// code cannot disagree quietly.
+        /// </remarks>
+        private static void CheckCapacityLadder()
+        {
+            int[] wanted = { 10, 25, 50, 100 };
+            const int noLimit = int.MaxValue;
+
+            var cases = new (string Name, int Stack, int OutputLimit, int LoadPer, int OutputPer, int[] Expect)[]
+            {
+                // The regression: an unlimited output must leave the loading side alone.
+                ("heavy furnace, 999 stack, No limit", 999, noLimit, 25, 20, new[] { 2, 5, 10, 20 }),
+                ("charcoal kiln, 999 stack, No limit", 999, noLimit, 10, 1, new[] { 10, 25, 50, 99 }),
+
+                // ... while still lifting it where only the output was binding.
+                ("wood chipper, 999 stack, No limit", 999, noLimit, 1, 20, new[] { 10, 25, 50, 100 }),
+                ("bait maker, 999 stack, No limit", 999, noLimit, 1, 10, new[] { 10, 25, 50, 100 }),
+
+                // Detect, which is both limits at once.
+                ("heavy furnace, 999 stack, Detect", 999, 999, 25, 20, new[] { 2, 5, 10, 20 }),
+                ("wood chipper, 999 stack, Detect", 999, 999, 1, 20, new[] { 4, 10, 20, 40 }),
+                ("charcoal kiln, 999 stack, Detect", 999, 999, 10, 1, new[] { 10, 25, 50, 99 }),
+                ("furnace, 999 stack, Detect", 999, 999, 5, 3, new[] { 10, 25, 50, 100 }),
+
+                // Clamp to 999 with a stack mod installed: the loading side is held to 999
+                // too, because the player is saying not to trust the detected figure.
+                ("heavy furnace, 9999 stack, Clamp to 999", 999, 999, 25, 20, new[] { 2, 5, 10, 20 }),
+
+                // Bands from TESTING.md item 20.
+                ("heavy furnace, 1000 stack", 1000, 1000, 25, 20, new[] { 4, 10, 20, 40 }),
+                ("heavy furnace, 1500 stack", 1500, 1500, 25, 20, new[] { 6, 15, 30, 60 }),
+                ("heavy furnace, 2000 stack", 2000, 2000, 25, 20, new[] { 8, 20, 40, 80 }),
+                ("heavy furnace, 2250 stack", 2250, 2250, 25, 20, new[] { 10, 25, 50, 90 }),
+                ("heavy furnace, 2500 stack", 2500, 2500, 25, 20, new[] { 10, 25, 50, 100 }),
+                ("wood chipper, 1200 stack", 1200, 1200, 1, 20, new[] { 6, 15, 30, 60 }),
+                ("wood chipper, 1600 stack", 1600, 1600, 1, 20, new[] { 8, 20, 40, 80 }),
+                ("wood chipper, 1800 stack", 1800, 1800, 1, 20, new[] { 10, 25, 50, 90 }),
+                ("wood chipper, 2000 stack", 2000, 2000, 1, 20, new[] { 10, 25, 50, 100 }),
+            };
+
+            foreach (var row in cases)
+            {
+                int ceiling = CapacityLadder.CeilingFor(row.Stack, row.LoadPer, row.OutputLimit, row.OutputPer);
+                int[] got = CapacityLadder.Ladder(wanted, ceiling, out _, out _);
+
+                Check(got.SequenceEqual(row.Expect),
+                    $"{row.Name}: expected {Show(row.Expect)}, got {Show(got)}");
+            }
+
+            // Which note a tooltip shows comes from these two flags, and the wrong note is
+            // worse than none.
+            CapacityLadder.Ladder(wanted, CapacityLadder.Ceiling(999, 25), out bool reduced, out bool trimmed);
+            Check(reduced && !trimmed, "a scaled ladder should report reduced, not trimmed");
+
+            CapacityLadder.Ladder(wanted, CapacityLadder.Ceiling(999, 10), out reduced, out trimmed);
+            Check(trimmed && !reduced, "a shaved ladder should report trimmed, not reduced");
+
+            // No ceiling at all has to stay an identity rather than wrapping round.
+            Check(CapacityLadder.Ceiling(int.MaxValue, 25) == int.MaxValue,
+                "an unlimited limit should give an unlimited ceiling");
+            Check(CapacityLadder.Ladder(wanted, int.MaxValue, out _, out _).SequenceEqual(wanted),
+                "an unlimited ceiling should leave the ladder alone");
+        }
+
+        private static string Show(int[] values)
+        {
+            return string.Join(" / ", values);
         }
 
         /*********

@@ -113,7 +113,7 @@ namespace BulkProcessing
                 return;
 
             this.Monitor.Log(
-                $"Stack size is {now}, not {this.Registry.BuiltWithLimit} as it was when the machines were built. Rebuilding capacities.",
+                $"Stack size is {now}, not {this.Registry.BuiltWithLoadLimit} as it was when the machines were built. Rebuilding capacities.",
                 LogLevel.Debug);
 
             this.Rebuild();
