@@ -166,10 +166,12 @@ explanatory text that had nowhere to live in the data version is now just text.
   what its generic handler needs, but that is true of the data version too.
 - **A DLL to recompile** when the game breaks binary compatibility. A content pack usually
   survives a game update because Content Patcher absorbs it.
-- **Save migration.** The item ids are built by `Tiers.ItemId` to match the Content Patcher
-  version byte for byte - `Epsilon.BulkProcessing_CopperFurnace`. That spelling is
-  load-bearing forever: change it and every placed machine in an existing save becomes an
-  Error Item.
+- **Save migration**, from first release onwards. The item ids are built by
+  `Tiers.ItemId` as `Epsilon.BulkProcessing_CopperFurnace` and so on, and that spelling
+  becomes load-bearing the day anyone else installs this: change it afterwards and every
+  placed machine in their save becomes an Error Item. Before then it is free, because
+  this ships as a new mod rather than an update - the Content Patcher build was never
+  released, so no save outside this machine contains these ids.
 - **The assets are duplicated.** `assets/` here is a copy of the Content Patcher pack's.
   That pack is now retired, so the copy beside it can go whenever you are sure.
 

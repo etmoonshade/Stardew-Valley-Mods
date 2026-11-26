@@ -86,9 +86,14 @@ namespace BulkProcessing.Framework
         /// <summary>The item id of a machine at one tier, e.g.
         /// "Epsilon.BulkProcessing_CopperFurnace".</summary>
         /// <remarks>
-        /// This spelling is load-bearing forever. It is what a placed machine stores in a
-        /// save, so changing it turns every one of them into an Error Item, and it matches
-        /// what the Content Patcher version produced so that the two are interchangeable.
+        /// This spelling is load-bearing from the first public release, not before. It is
+        /// what a placed machine stores in a save, so changing it after anyone has built
+        /// one turns every one of them into an Error Item.
+        ///
+        /// It happens to match what the Content Patcher build produced, which makes the
+        /// two interchangeable over one save - but that is a convenience for testing, not
+        /// a constraint. That build was never released, so nothing outside this machine
+        /// has these ids in a save yet.
         /// </remarks>
         public static string ItemId(string modId, MachineDefinition definition, Tier tier)
         {

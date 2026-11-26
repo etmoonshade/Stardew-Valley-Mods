@@ -294,10 +294,11 @@ For each: the tooltip's number is what it actually accepts, and the output is th
       and held item intact.
 - [ ] **96.** ^placed-machines-survive-config Placed machines survive a config change that re-tunes capacity. A machine
       already holding a batch should not lose it.
-- [ ] **97.** ^item-ids-match-content **Item ids match the Content Patcher version byte for byte**
-      (`Epsilon.BulkProcessing_CopperFurnace` and so on), so a save made with one loads
-      with the other. Test by swapping the two builds over the same save. If this fails,
-      every placed machine becomes an Error Item and the mod cannot ship as an update.
+- [ ] **97.** ^item-ids-match-content Item ids match the Content Patcher build
+      (`Epsilon.BulkProcessing_CopperFurnace` and so on), so swapping the two over one
+      save keeps the placed machines. **Convenience only.** This ships as a new mod and
+      the Content Patcher build was never released, so the only save this protects is the
+      test one. Worth a minute if the two builds are both to hand; not worth arranging.
 - [ ] **98.** ^uninstalling-leaves-recoverable-save Uninstalling leaves a recoverable save rather than a crash.
 
 ---
@@ -310,5 +311,6 @@ For each: the tooltip's number is what it actually accepts, and the output is th
 - Nothing here tests another mod's custom items flowing through these machines.
 - Several items need a save further along than the test save, or a specific day or season
   (the Wood Chipper's winter gate, item **14**; the full recipe set for section B).
-- Item **97** is the one that decides whether this can ship as an update to the Content
-  Patcher version at all, and it has not been attempted.
+- Nothing here depends on upgrading from an older release, because there is not one.
+  This ships as a new mod with a new id, and the Content Patcher build never left this
+  machine.
