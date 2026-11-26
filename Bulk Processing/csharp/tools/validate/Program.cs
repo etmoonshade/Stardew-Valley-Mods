@@ -158,14 +158,19 @@ namespace BulkProcessing.Tools
         {
             string spriteName = definition.SpriteName ?? definition.Name ?? definition.Id;
 
-            // A warning, not a failure: a machine with no art of its own wears the sprite
-            // of the machine it scales, which works and is sometimes what was wanted. It
-            // is worth saying out loud, because the usual cause is a filename that does
-            // not match the SpriteName.
+            // A FAILURE, not a warning. Stock is the fallback for every other style, so
+            // any machine that ships should have Stock art at every tier; without it the
+            // machine wears the face of the thing it scales, which is the one case where
+            // a player cannot tell a bulk machine from an ordinary one.
+            //
+            // This was briefly downgraded to a warning so the example content pack, which
+            // deliberately ships no art, would validate cleanly. That was the wrong way
+            // round: the example should fail this check, because a pack author adding a
+            // machine needs telling the same thing.
             foreach (Tier tier in Tiers.All)
             {
                 string expected = $"Stock/{tier.Key} {spriteName}.png";
-                Warn(sprites.Contains(expected), $"{definition.Id}: no sprite at assets/{expected}; it will wear the vanilla one");
+                Check(sprites.Contains(expected), $"{definition.Id}: no sprite at assets/{expected}");
             }
         }
 
@@ -204,7 +209,11 @@ namespace BulkProcessing.Tools
         {
             if (!File.Exists(dllPath))
             {
-                // Validating a content pack rather than the mod folder; nothing to check.
+                // Said out loud rather than skipped quietly. A check that silently does
+                // not run reads as a check that passed, and the count moving from 190 to
+                // 188 is not something anyone would notice.
+                Console.WriteLine($"skip  no BulkProcessing.dll beside the definitions, so the API visibility check did not run");
+                Console.WriteLine($"      (point this at a built mod folder, e.g. bin/Debug/net6.0, to include it)");
                 return;
             }
 

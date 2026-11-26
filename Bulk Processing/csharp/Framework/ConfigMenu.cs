@@ -153,34 +153,45 @@ namespace BulkProcessing.Framework
         {
             api.AddPage(this.Manifest, PageAppearance, () => this.Line("config.page.appearance", "Appearance"));
 
+            // Only machines that actually have a choice. A dropdown holding one value is
+            // not a setting, and fourteen of them with three worth opening is worse than
+            // saying nothing: it invites clicking through all of them to find out which.
+            List<MachineDefinition> choosable = this.Definitions()
+                .Where(definition => this.StylesFor(definition).Length > 1)
+                .ToList();
+
+            if (choosable.Count == 0)
+            {
+                api.AddParagraph(this.Manifest, () => this.Line(
+                    "config.appearance.noneInstalled",
+                    "No alternative artwork is installed, so there is nothing to choose. Art packs add folders under assets, and any machine they cover will appear here."));
+                return;
+            }
+
             api.AddParagraph(this.Manifest, () => this.Line(
                 "config.appearance.intro",
-                "Stock is this pack's own artwork. Other entries are folders under assets, here or in any art pack you have installed, so a style only appears for the machines it has art for."));
+                "Stock is this pack's own artwork. Other entries are folders under assets, here or in any art pack you have installed. Only machines with more than one option are listed."));
 
-            // Computed from what is on disk, not written down. A hardcoded list of which
-            // machines have alternatives is the same mistake as the heavy furnace tooltip:
-            // right when written, silently wrong the moment somebody adds a PNG.
-            api.AddParagraph(this.Manifest, this.AlternateArtNote);
-
-            foreach (MachineDefinition definition in this.Definitions())
+            foreach (MachineDefinition definition in choosable)
             {
                 MachineDefinition captured = definition;
-                string machineName = captured.Name ?? captured.Id;
-                string[] styles = this.Art.NamesFor(captured.SpriteName ?? machineName).ToArray();
+                string[] styles = this.StylesFor(captured);
 
-                // A machine with no art anywhere still gets its dropdown, holding only
-                // Stock. Showing it greys nothing out and makes the list complete, which
-                // is what was asked for.
                 api.AddTextOption(
                     this.Manifest,
                     () => this.GetConfig().ArtStyleFor(captured.Id),
                     value => this.GetConfig().ArtStyles[captured.Id] = value,
-                    () => machineName,
-                    () => styles.Length > 1
-                        ? null
-                        : this.Line("config.appearance.stockOnly", "No alternative art is installed for this machine."),
+                    () => captured.Name ?? captured.Id,
+                    null,
                     styles);
             }
+        }
+
+        /// <summary>The art styles offered for one machine, default first.</summary>
+        private string[] StylesFor(MachineDefinition definition)
+        {
+            string spriteName = definition.SpriteName ?? definition.Name ?? definition.Id;
+            return this.Art.NamesFor(spriteName).ToArray();
         }
 
         private void BuildDifficultyPage(IGenericModConfigMenuApi api)
@@ -321,43 +332,6 @@ namespace BulkProcessing.Framework
             }
         }
 
-        /// <summary>
-        /// Which machines actually have artwork beyond the default, named in one line.
-        /// </summary>
-        /// <remarks>
-        /// So that nobody clicks through fourteen dropdowns to discover that three of them
-        /// have anything in. Derived from the folders, so adding art updates this and
-        /// nothing has to be remembered.
-        /// </remarks>
-        private string AlternateArtNote()
-        {
-            List<MachineDefinition> all = this.Definitions().ToList();
-            var withArt = new List<string>();
-
-            foreach (MachineDefinition definition in all)
-            {
-                string spriteName = definition.SpriteName ?? definition.Name ?? definition.Id;
-                if (this.Art.NamesFor(spriteName).Count > 1)
-                    withArt.Add(definition.Name ?? definition.Id);
-            }
-
-            if (withArt.Count == 0)
-                return this.Line("config.appearance.noneInstalled", "No alternative artwork is installed, so every machine below offers only Stock.");
-
-            if (withArt.Count == all.Count)
-                return this.Line("config.appearance.allInstalled", "Alternative artwork is installed for every machine.");
-
-            // The list goes in as a TOKEN, not baked into the fallback string. Putting it
-            // in the fallback would mean a translator adding this key silently replaced
-            // the computed list with a fixed sentence - the exact staleness this is here
-            // to avoid, reintroduced through the translation file.
-            string joined = string.Join(", ", withArt);
-            return this.Line(
-                "config.appearance.someInstalled",
-                $"Alternative artwork currently exists only for: {joined}.",
-                new { machines = joined });
-        }
-
         /// <summary>Vanilla's entry for a definition's base machine, or null.</summary>
         private MachineData VanillaFor(MachineDefinition definition)
         {
@@ -390,13 +364,6 @@ namespace BulkProcessing.Framework
         private string Line(string key, string fallback)
         {
             Translation translation = this.Helper.Translation.Get(key);
-            return translation.HasValue() ? translation.ToString() : fallback;
-        }
-
-        /// <summary>A translated line with tokens, or the English fallback.</summary>
-        private string Line(string key, string fallback, object tokens)
-        {
-            Translation translation = this.Helper.Translation.Get(key, tokens);
             return translation.HasValue() ? translation.ToString() : fallback;
         }
 

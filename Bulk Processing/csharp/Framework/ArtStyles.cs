@@ -60,11 +60,10 @@ namespace BulkProcessing.Framework
 
         /// <summary>Every style that has at least one sprite for this machine.</summary>
         /// <remarks>
-        /// Offering a style with no art for the machine in front of the player is the kind
-        /// of small lie that costs a bug report, so the list is filtered per machine rather
-        /// than being one shared set. A machine no style covers still gets its dropdown,
-        /// holding only the default - which is what "a dropdown for every machine, even
-        /// where there is no other art" means in practice.
+        /// Filtered per machine rather than being one shared set, so the menu never offers
+        /// a style that has nothing for the machine in front of the player. A machine with
+        /// no alternatives comes back with just the default, and the config menu uses that
+        /// as its cue to leave the machine out of the appearance page altogether.
         /// </remarks>
         public IReadOnlyList<string> NamesFor(string spriteName)
         {
@@ -82,10 +81,37 @@ namespace BulkProcessing.Framework
             return names;
         }
 
-        /// <summary>Whether a style has a sprite for this machine at this tier.</summary>
+        /// <summary>Whether there is any sprite for this machine at this tier.</summary>
+        /// <remarks>Answers for the style that will actually be used, after falling back.</remarks>
         public bool Has(string style, Tier tier, string spriteName)
         {
-            return this.FindBase(style, tier, spriteName) != null;
+            return this.ResolveStyle(style, tier, spriteName) != null;
+        }
+
+        /// <summary>
+        /// The style a machine will actually be drawn in: the one asked for, or the
+        /// default, or none.
+        /// </summary>
+        /// <remarks>
+        /// The fallback to the default style matters because the config outlives the
+        /// artwork. Only machines with alternatives get a dropdown, so a player who picks
+        /// a style and later removes that art pack has a setting they can no longer see or
+        /// change - and without this they would silently get the game's own sprite rather
+        /// than this pack's. Falling back one step means removing an art pack returns the
+        /// machine to Stock, which is what anyone would expect.
+        /// </remarks>
+        private string ResolveStyle(string style, Tier tier, string spriteName)
+        {
+            if (this.FindBase(style, tier, spriteName) != null)
+                return style;
+
+            if (!string.Equals(style, Default, StringComparison.OrdinalIgnoreCase)
+                && this.FindBase(Default, tier, spriteName) != null)
+            {
+                return Default;
+            }
+
+            return null;
         }
 
         /// <summary>
@@ -101,14 +127,21 @@ namespace BulkProcessing.Framework
         /// </remarks>
         public Texture2D Load(string style, Tier tier, string spriteName)
         {
-            Located baseFrame = this.FindBase(style, tier, spriteName);
+            // Resolved once, so both frames come from the SAME style. Looking them up
+            // independently would let a fallback mix one style's idle frame with another's
+            // working frame.
+            string resolved = this.ResolveStyle(style, tier, spriteName);
+            if (resolved == null)
+                return null;
+
+            Located baseFrame = this.FindBase(resolved, tier, spriteName);
             if (baseFrame == null)
                 return null;
 
             try
             {
                 Texture2D first = baseFrame.Source.Content.Load<Texture2D>(baseFrame.RelativePath);
-                Located secondFrame = this.FindSecond(style, tier, spriteName);
+                Located secondFrame = this.FindSecond(resolved, tier, spriteName);
                 Texture2D second = secondFrame != null
                     ? secondFrame.Source.Content.Load<Texture2D>(secondFrame.RelativePath)
                     : first;

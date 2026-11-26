@@ -171,10 +171,19 @@ namespace BulkProcessing.Framework
                 }
                 else
                 {
-                    // No art for the chosen style, so wear the face of the machine being
-                    // scaled. Read from vanilla's own entry rather than declared in the
-                    // definition, which means a machine someone else adds gets a correct
-                    // fallback sprite without them having to look up a sprite index.
+                    // Reaching here is a packaging fault, not a configuration one. The
+                    // chosen style falls back to Stock, and Stock is this pack's own
+                    // artwork, so every machine shipped should have art at every tier -
+                    // no art means a file is missing or a SpriteName does not match the
+                    // filenames. Say so loudly.
+                    this.Monitor.LogOnce(
+                        $"No artwork for {machine.InternalName}. Expected assets/{ArtStyles.Default}/{machine.Tier.Key} {machine.SpriteName}.png. "
+                        + $"It will wear the game's own {machine.Definition.DeriveFrom} sprite instead.",
+                        LogLevel.Error);
+
+                    // Still given a working sprite rather than left blank: an Error Item
+                    // in somebody's save is a far worse outcome than the wrong picture,
+                    // and the log line is what gets this fixed.
                     string vanillaKey = Unqualify(machine.Definition.DeriveFrom);
                     if (items.TryGetValue(vanillaKey, out BigCraftableData source))
                     {

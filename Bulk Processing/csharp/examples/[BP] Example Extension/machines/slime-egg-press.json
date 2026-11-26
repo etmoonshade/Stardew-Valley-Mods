@@ -3,7 +3,17 @@
 
     // A machine Bulk Processing has never heard of. It needs no code: the rules come from
     // vanilla's own Slime Egg-Press entry, multiplied by the tier capacity, and the config
-    // menu grows an enable toggle and an art dropdown for it on its own.
+    // menu grows an enable toggle for it on its own.
+    //
+    // NOTE: this pack deliberately ships no artwork, so it FAILS the sprite check and the
+    // mod logs an error at startup for each tier. That is the intended lesson rather than
+    // an oversight - a machine that ships should carry Stock art at all four tiers, or it
+    // wears the face of the machine it scales and a player cannot tell the two apart. To
+    // fix it, add assets/Stock/<Tier> Slime Egg-Press.png for Copper, Iron, Gold and
+    // Iridium.
+    //
+    // No art dropdown appears for it either: the appearance page lists only machines with
+    // more than one style to choose between.
     "Machines": [
         {
             "Id": "SlimeEggPress",

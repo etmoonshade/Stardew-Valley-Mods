@@ -79,13 +79,22 @@ the pair together:
 dotnet tools/validate/bin/Debug/net10.0/validate.dll . "examples/[BP] Example Extension"
 ```
 
-The config menu follows: a machine that showed up in a content pack gets its enable toggle
-and its art dropdown because the menu is drawn from whatever loaded. The data version
-could never have accepted a third-party machine, because its 52 config options are
-hand-declared in content.json and that machine could not have had one.
+That run reports **four failures on purpose**: the example ships no artwork, and a machine
+without Stock art at all four tiers wears the face of the machine it scales, which is the
+one case where a player cannot tell a bulk machine from an ordinary one. The mod logs an
+error per tier at startup for the same reason. Add the four PNGs and it passes.
 
-Art works the same way. A style is a folder under `assets/`, in this mod or in any pack,
-and a style only appears in a machine's dropdown if it actually has sprites for it.
+The config menu follows: a machine that showed up in a content pack gets its enable toggle
+because the menu is drawn from whatever loaded. The data version could never have accepted
+a third-party machine, because its 52 config options are hand-declared in content.json and
+that machine could not have had one.
+
+Art works the same way. A style is a folder under `assets/`, in this mod or in any pack.
+The appearance page lists **only machines with more than one style to choose between** - a
+dropdown holding one value is not a setting, and fourteen of them with three worth opening
+invites clicking through all of them to find out which. The chosen style falls back to
+Stock, and Stock falling through too is an error rather than a quiet substitution, because
+it means a file is missing rather than a setting being unusual.
 
 ### 3. The cask stops being a special case in the wrong way
 

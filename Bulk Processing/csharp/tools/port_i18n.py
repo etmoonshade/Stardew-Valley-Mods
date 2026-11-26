@@ -82,16 +82,14 @@ MENU = [
      'where it is, so switch one off only if you have none out.'),
     ('config.appearance.intro',
      'Stock is this pack\'s own artwork. Other entries are folders under assets, here or '
-     'in any art pack you have installed, so a style only appears for the machines it has '
-     'art for.'),
-    ('config.appearance.stockOnly', 'No alternative art is installed for this machine.'),
-    # {{machines}} is filled in from the folders on disk. Keep the token: without it this
-    # line becomes a fixed sentence that goes stale the moment artwork is added.
-    ('config.appearance.someInstalled',
-     'Alternative artwork currently exists only for: {{machines}}.'),
-    ('config.appearance.allInstalled', 'Alternative artwork is installed for every machine.'),
+     'in any art pack you have installed. Only machines with more than one option are '
+     'listed.'),
+    # Only machines with a real choice are listed on the appearance page, so there is no
+    # per-machine "nothing installed" tooltip and no computed list of which machines have
+    # artwork. Both are gone; this is the one line left for the empty case.
     ('config.appearance.noneInstalled',
-     'No alternative artwork is installed, so every machine below offers only Stock.'),
+     'No alternative artwork is installed, so there is nothing to choose. Art packs add '
+     'folders under assets, and any machine they cover will appear here.'),
     ('config.products.intro',
      'Each product climbs one quality step at a time. The six the game\'s own cask handles '
      'are read from its data rather than listed here, so a new one in a game update appears '
