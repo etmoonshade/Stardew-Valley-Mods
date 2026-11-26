@@ -89,14 +89,22 @@ For each: the tooltip's number is what it actually accepts, and the output is th
       money. In between it keeps the normal ladder with a trimmed top - a 1,500 stack
       gives 10 / 25 / 50 / 60. The full ladder needs 2,500, which is the point of it.
       (The key still reads `-2` from the old wording. Keys do not change once assigned.)
-- [ ] **20.** ^ladder-collapse-threshold Two different answers to a stack limit, and
-      which one you get depends on whether shaving the top tier leaves a ladder.
-      **Shaved** while it still climbs: at 999 the Bait Maker, Mayonnaise Machine and
-      Charcoal Kiln run 10 / 25 / 50 / **99**, and at 1,500 the Heavy Furnace runs
-      10 / 25 / 50 / **60**. **Scaled in fifths** when it does not: at 999 the Heavy
-      Furnace runs 2 / 5 / 10 / 20 and the Wood Chipper 4 / 10 / 20 / 40, because shaving
-      would give 39 / 39 and 49 / 49 - two tiers charging different money for identical
-      work. The two cases show different notes and the wrong one is worse than none.
+- [ ] **20.** ^ladder-collapse-threshold Two answers to a stack limit, chosen by how
+      much the top tier loses. A nick off the top is **shaved** - at 999 the Bait Maker,
+      Charcoal Kiln and Mayonnaise Machine run 10 / 25 / 50 / **99**. Anything more is
+      **scaled in fifths**, so the tiers keep their 1 : 2.5 : 5 : 10 shape:
+
+      | stack | Heavy Furnace | Wood Chipper |
+      |---|---|---|
+      | 999 | 2 / 5 / 10 / 20 | 4 / 10 / 20 / 40 |
+      | 1,200 | 4 / 10 / 20 / 40 | 6 / 15 / 30 / 60 |
+      | 1,500 | 6 / 15 / 30 / 60 | 6 / 15 / 30 / 60 |
+      | 2,000 | 8 / 20 / 40 / 80 | 10 / 25 / 50 / 100 |
+      | 2,500 | 10 / 25 / 50 / 100 | 10 / 25 / 50 / 100 |
+
+      The two cases show different notes and the wrong one is worse than none. The wood
+      chipper reaches its full ladder at 2,000 rather than 2,500 because it moves 20 items
+      an operation where the heavy furnace moves 25.
 - [ ] **21.** ^furnace-tooltips-measured The furnace, heavy furnace and fish smoker
       tooltips name the ore, the **coal** and the output range, and all three match what
       the machine does. They are measured off the machine's rules rather than written

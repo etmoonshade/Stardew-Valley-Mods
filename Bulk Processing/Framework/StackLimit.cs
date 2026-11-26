@@ -19,6 +19,18 @@ namespace BulkProcessing.Framework
     /// </remarks>
     internal static class StackLimit
     {
+        /// <summary>
+        /// How much of its top tier a ladder may lose and still just be shaved, as a
+        /// percentage. Below this the whole ladder is scaled instead.
+        /// </summary>
+        /// <remarks>
+        /// The one judgement call in here. At 90 a machine that wanted 100 and can have
+        /// 99 keeps 99, while one that can only have 80 or 60 is scaled to 8 / 20 / 40 /
+        /// 80 or 6 / 15 / 30 / 60 rather than left with an iridium tier barely better
+        /// than its gold one.
+        /// </remarks>
+        private const int ShaveFloor = 90;
+
         /// <summary>The vanilla limit, used as the fallback and by the Vanilla setting.</summary>
         public const int VanillaSize = 999;
 
@@ -71,16 +83,21 @@ namespace BulkProcessing.Framework
         /// <remarks>
         /// Two cases, and they want different answers.
         ///
-        /// A machine that wanted 100 and can have 99 should just take 99 - the ladder is
+        /// A machine that wanted 100 and can have 99 should just take 99. The ladder is
         /// still the ladder, and scaling it to 8 / 20 / 40 / 80 would throw away a fifth
         /// of its capacity to tidy a number nobody minds. Three machines are in exactly
         /// that position at a vanilla stack.
         ///
-        /// A machine whose shaved ladder COLLAPSES is different. The heavy furnace at a
-        /// 999 stack can have 39 per tier, so gold and iridium both land on 39: two tiers
-        /// that cost different money and do identical work. There the whole ladder is
-        /// scaled instead, which keeps 1 : 2.5 : 5 : 10 so a tier is worth what it looks
-        /// worth.
+        /// A machine that wanted 100 and can only have 60 is a different thing. Shaving
+        /// leaves 10 / 25 / 50 / 60, where iridium costs far more than gold to do twenty
+        /// per cent more work - the upgrade stops being worth buying. There the whole
+        /// ladder is scaled instead, which keeps 1 : 2.5 : 5 : 10 so every tier is worth
+        /// what it looks worth.
+        ///
+        /// The line between them is ShaveFloor: shave while the top tier keeps nearly all
+        /// of what it asked for, scale once it does not. Ninety per cent is a judgement,
+        /// not a derivation - but it is the only judgement here, and it is one number in
+        /// one place rather than a ladder per machine.
         ///
         /// Fifths is not a taste: it is the complete set. For all of 10, 25, 50 and 100 to
         /// stay whole under a factor p/q in lowest terms, q must divide both 10 and 25, so
@@ -100,13 +117,17 @@ namespace BulkProcessing.Framework
 
             int per = Math.Max(1, largestPerOperation);
 
-            // Shaving the top tier is the cheap answer and usually the right one: a
-            // machine that wanted 100 and got 99 is still the ladder everyone expects.
-            // Scaling is reserved for the case where shaving does real damage.
             int[] shaved = wanted.Select(want => Clamp(want, per, limit)).ToArray();
-            if (StrictlyIncreasing(shaved))
+
+            // Nothing lost at all: the ladder fits.
+            if (shaved.SequenceEqual(wanted))
+                return wanted;
+
+            // A nick off the top, and the ladder still climbs properly. Keep the capacity.
+            bool nearlyIntact = (long)shaved[shaved.Length - 1] * 100 >= (long)wanted[wanted.Length - 1] * ShaveFloor;
+            if (nearlyIntact && StrictlyIncreasing(shaved))
             {
-                trimmed = !shaved.SequenceEqual(wanted);
+                trimmed = true;
                 return shaved;
             }
 
