@@ -14,7 +14,7 @@ namespace BulkProcessing.Framework
     /// Two things are different in kind here, not just in polish.
     ///
     /// The first is the page structure: Machine Toggles, Appearance, Difficulty, Machine
-    /// Speed and Cask Products are clickable sub-pages rather than headers in one scroll.
+    /// Options and Cask Products are clickable sub-pages rather than headers in one scroll.
     /// Content Patcher's GMCM bridge has no AddPage, so a content pack cannot do this at
     /// all.
     ///
@@ -110,7 +110,7 @@ namespace BulkProcessing.Framework
                 "config.intro",
                 "Bulk versions of fourteen machines, in four tiers each. Everything below can be changed mid-save."));
 
-            api.AddPageLink(this.Manifest, PageMachines, () => this.Line("config.page.machines", "Machine toggles"),
+            api.AddPageLink(this.Manifest, PageMachines, () => this.Line("config.page.machines", "Machine Toggles"),
                 () => this.Line("config.page.machines.tooltip", "Which machines this mod adds."));
 
             api.AddPageLink(this.Manifest, PageAppearance, () => this.Line("config.page.appearance", "Appearance"),
@@ -119,19 +119,19 @@ namespace BulkProcessing.Framework
             api.AddPageLink(this.Manifest, PageDifficulty, () => this.Line("config.page.difficulty", "Difficulty"),
                 () => this.Line("config.page.difficulty.tooltip", "Costs, prices and batch sizes."));
 
-            api.AddPageLink(this.Manifest, PageMachineOptions, () => this.Line("config.page.machineOptions", "Machine options"),
+            api.AddPageLink(this.Manifest, PageMachineOptions, () => this.Line("config.page.machineOptions", "Machine Options"),
                 () => this.Line("config.page.machineOptions.tooltip", "How fast machines work, what quality they return, and where casks work."));
 
             if (this.AgingDefinitions().Any())
             {
-                api.AddPageLink(this.Manifest, PageProducts, () => this.Line("config.page.products", "Cask products"),
+                api.AddPageLink(this.Manifest, PageProducts, () => this.Line("config.page.products", "Cask Products"),
                     () => this.Line("config.page.products.tooltip", "What a bulk cask will age."));
             }
         }
 
         private void BuildMachinesPage(IGenericModConfigMenuApi api)
         {
-            api.AddPage(this.Manifest, PageMachines, () => this.Line("config.page.machines", "Machine toggles"));
+            api.AddPage(this.Manifest, PageMachines, () => this.Line("config.page.machines", "Machine Toggles"));
 
             api.AddParagraph(this.Manifest, () => this.Line(
                 "config.machines.intro",
@@ -238,7 +238,7 @@ namespace BulkProcessing.Framework
 
         private void BuildMachineOptionsPage(IGenericModConfigMenuApi api)
         {
-            api.AddPage(this.Manifest, PageMachineOptions, () => this.Line("config.page.machineOptions", "Machine options"));
+            api.AddPage(this.Manifest, PageMachineOptions, () => this.Line("config.page.machineOptions", "Machine Options"));
 
             api.AddNumberOption(
                 this.Manifest,
@@ -268,7 +268,7 @@ namespace BulkProcessing.Framework
             // an absolute one. A slider cannot express "not set", so an absolute would
             // leave a machine behind when the overall speed moved and there would be no
             // telling a deliberate 1x from an untouched one.
-            api.AddSectionTitle(this.Manifest, () => this.Line("config.speed.perMachine", "Per machine"));
+            api.AddSectionTitle(this.Manifest, () => this.Line("config.speed.perMachine", "Per Machine"));
 
             api.AddParagraph(this.Manifest, () => this.Line(
                 "config.speed.perMachine.intro",
@@ -301,7 +301,7 @@ namespace BulkProcessing.Framework
             if (!aging.Any())
                 return;
 
-            api.AddPage(this.Manifest, PageProducts, () => this.Line("config.page.products", "Cask products"));
+            api.AddPage(this.Manifest, PageProducts, () => this.Line("config.page.products", "Cask Products"));
 
             api.AddParagraph(this.Manifest, () => this.Line(
                 "config.products.intro",
