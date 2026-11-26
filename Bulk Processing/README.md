@@ -173,6 +173,19 @@ explanatory text that had nowhere to live in the data version is now just text.
 - **The assets are duplicated.** `assets/` here is a copy of the Content Patcher pack's.
   That pack is now retired, so the copy beside it can go whenever you are sure.
 
+## Known incompatibilities
+
+**A mod that lowers the maximum stack size below vanilla's 999.** The capacity ladders
+are scaled in fifths to fit whatever limit the game reports, and below about 500 there is
+no whole fifth of 10 / 25 / 50 / 100 that fits the heavy furnace - so its tiers collapse
+onto the same number and the upgrades stop meaning anything. The wood chipper does the
+same below 400.
+
+Left alone deliberately. Someone who lowers their stack size below vanilla is unlikely to
+want a bulk-processing mod in the first place, and handling it would mean inventing
+ladders nobody asked for. If a reason to support it ever turns up, the place to do it is
+StackLimit.Ladder.
+
 ## Untested assumptions
 
 These are the places where something is believed rather than known, in rough order of how

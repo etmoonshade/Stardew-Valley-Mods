@@ -154,11 +154,11 @@ namespace BulkProcessing.Framework
             }
 
             // No whole fifth fits, which needs a stack below 500 for the heavy furnace
-            // and 400 for the wood chipper. Nothing can report that - the vanilla floor
-            // is 999 and the Vanilla setting pins it there - so this is unreachable
-            // rather than handled, and it returns a collapsed ladder if it is ever
-            // reached. Trimming each tier is still better than refusing to build the
-            // machine at all.
+            // and 400 for the wood chipper. Nothing in the base game reports that, but a
+            // mod could lower the limit, so this is reachable - just not supported. It
+            // returns a collapsed ladder, and that is a KNOWN INCOMPATIBILITY rather than
+            // something handled: see the README. Trimming each tier is still better than
+            // refusing to build the machine at all.
             return wanted.Select(want => Clamp(want, per, limit)).ToArray();
         }
 
