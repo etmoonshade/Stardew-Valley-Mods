@@ -358,6 +358,12 @@ section.group { margin-block: 2.2rem; }
     background: transparent;
     color: var(--fg);
 }
+/* Nothing is tickable until the saved results are back. A page that takes clicks while it
+   still believes everything is open will toggle from the wrong baseline and, worse, write
+   an empty note over a stored one. */
+body:not(.ready) .state button,
+body:not(.ready) .note { pointer-events: none; opacity: 0.45; }
+
 .note::placeholder { color: var(--fg-faint); }
 .note:not(:focus):placeholder-shown { min-height: 0; height: 1.7rem; opacity: 0.55; }
 
@@ -479,7 +485,7 @@ section.group { margin-block: 2.2rem; }
 
 </div>
 
-<div class="sync" id="sync">local only</div>
+<div class="sync" id="sync">restoring...</div>
 
 <script>
 const GROUPS = /*__GROUPS__*/[]/*__END__*/;
@@ -490,6 +496,12 @@ const TOTAL = GROUPS.reduce((n, g) => n + g.items.length, 0);
 const state = new Map();          // id -> {status, note}
 let store = null;                 // db collection, or null
 let filter = "all";
+
+// False until the saved results are in hand, or until we know none are coming. Everything
+// painted before that is a guess, and the page used to present the guess - a full set of
+// empty boxes and "0 passed" - as though it were the answer, which reads exactly like
+// having lost your work.
+let ready = false;
 
 function esc(s)
 {
@@ -615,16 +627,16 @@ function paint()
         row.classList.toggle("hidden", !show);
     }
 
-    document.getElementById("n-pass").textContent = pass;
-    document.getElementById("n-fail").textContent = fail;
-    document.getElementById("n-left").textContent = TOTAL - pass - fail;
-    document.getElementById("m-pass").style.width = (pass / TOTAL * 100) + "%";
-    document.getElementById("m-fail").style.width = (fail / TOTAL * 100) + "%";
+    document.getElementById("n-pass").textContent = ready ? pass : "-";
+    document.getElementById("n-fail").textContent = ready ? fail : "-";
+    document.getElementById("n-left").textContent = ready ? TOTAL - pass - fail : "-";
+    document.getElementById("m-pass").style.width = ready ? (pass / TOTAL * 100) + "%" : "0%";
+    document.getElementById("m-fail").style.width = ready ? (fail / TOTAL * 100) + "%" : "0%";
 
     for (const el of document.querySelectorAll("[data-gcount]"))
     {
         const g = per[el.dataset.gcount];
-        if (g) { el.textContent = g.done + "/" + g.all; }
+        if (g) { el.textContent = ready ? g.done + "/" + g.all : "-"; }
     }
 
     for (const sec of document.querySelectorAll("section.group"))
@@ -652,12 +664,22 @@ async function save(key)
     }
 }
 
+/// The results are in hand, or will never arrive. Either way the page may be used now and
+/// what it shows is the truth.
+function setReady(label)
+{
+    ready = true;
+    document.body.classList.add("ready");
+    document.getElementById("sync").textContent = label;
+    paint();
+}
+
 function wire()
 {
     document.getElementById("groups").addEventListener("click", (ev) =>
     {
         const b = ev.target.closest(".state button");
-        if (!b) { return; }
+        if (!b || !ready) { return; }
         const key = b.closest(".row").dataset.key;
         const rec = state.get(key) || { status: "open", note: "" };
         rec.status = rec.status === b.dataset.set ? "open" : b.dataset.set;
@@ -669,7 +691,7 @@ function wire()
     document.getElementById("groups").addEventListener("change", (ev) =>
     {
         const t = ev.target.closest(".note");
-        if (!t) { return; }
+        if (!t || !ready) { return; }
         const key = t.closest(".row").dataset.key;
         const rec = state.get(key) || { status: "open", note: "" };
         rec.note = t.value.trim();
@@ -694,9 +716,14 @@ function wire()
 async function connect()
 {
     const sync = document.getElementById("sync");
+
+    // "not saved" rather than "local only": nothing is kept locally. There is no
+    // localStorage fallback here on purpose - a private copy that only one browser can see
+    // would disagree with the shared one and there would be no telling which was right -
+    // so if the database cannot be reached, a tick goes nowhere at all. Say so.
     const timer = setTimeout(() =>
     {
-        if (!store) { sync.textContent = "local only"; }
+        if (!ready) { setReady("not saved - results are not being stored"); }
     }, 10000);
 
     let db = null;
@@ -706,13 +733,11 @@ async function connect()
     if (!db)
     {
         clearTimeout(timer);
-        sync.textContent = "local only";
+        setReady("not saved - results are not being stored");
         return;
     }
 
     store = db.collection("results");
-    clearTimeout(timer);
-    sync.textContent = "saving";
 
     try
     {
@@ -726,13 +751,14 @@ async function connect()
                 if (/^[0-9]+$/.test(d.id)) { continue; }
                 state.set(d.id, { status: d.data?.status, note: d.data?.note || "" });
             }
-            paint();
-            sync.textContent = "saved";
+            clearTimeout(timer);
+            setReady("saved");
         });
     }
     catch (err)
     {
-        sync.textContent = "not saved";
+        clearTimeout(timer);
+        setReady("not saved - results are not being stored");
     }
 }
 

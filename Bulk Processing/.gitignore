@@ -13,6 +13,10 @@ tools/validate/obj/
 # this is the rendering of it, rebuilt by tools/testbench/build_bench.py.
 tools/testbench/bench.html
 
+# The same page with a fake database wired in, written by tools/testbench/harness.py
+# to test what it does before the saved results arrive. Disposable.
+tools/testbench/*.harness.html
+
 # The Content Patcher era notebook. Kept on disk, deliberately out of the repository:
 # it is 2,400 lines about a build that was never released, it cites scripts that live
 # only in that retired pack, and a reader of this repo would be following it into a
