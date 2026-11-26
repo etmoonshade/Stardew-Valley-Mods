@@ -131,6 +131,18 @@ namespace BulkProcessing.Framework
             this.GetDefinitions = getDefinitions;
         }
 
+        /// <summary>
+        /// The built list if there is one, or null - never builds.
+        /// </summary>
+        /// <remarks>
+        /// For looking at what the capacities were before a rebuild. Machines() would build
+        /// them to answer, which is the opposite of what a before-and-after wants.
+        /// </remarks>
+        public IReadOnlyList<BulkMachine> Peek()
+        {
+            return this.Built;
+        }
+
         /// <summary>Throw away the built list, so the next read recomputes it.</summary>
         public void Invalidate()
         {

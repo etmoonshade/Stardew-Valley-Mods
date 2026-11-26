@@ -141,7 +141,18 @@ namespace BulkProcessing
             AgingOutput.Config = this.Config;
 
             this.Rebuild();
-            this.Monitor.Log("Settings changed; machines rebuilt.", LogLevel.Debug);
+
+            // The limits in force, not just "rebuilt". Asked in game on 2026-11-26 whether
+            // a batch-limit change rebuilds at all, and the old line could not answer it:
+            // at a raised stack size Detect and No limit give identical ladders, so a
+            // correct rebuild looks exactly like no rebuild. Printing the figures, and the
+            // ladders that moved, makes the two tellable apart.
+            int output = StackLimit.Current(this.Config);
+            this.Monitor.Log(
+                $"Settings changed; machines rebuilt. Batch limit {this.Config.BatchLimit}: "
+                + $"loading capped at {StackLimit.LoadLimit(this.Config)}, "
+                + $"output at {(output == int.MaxValue ? "no limit" : output.ToString())}.",
+                LogLevel.Debug);
         }
 
         /// <summary>Throw the machine list away and reload everything built from it.</summary>
@@ -152,6 +163,8 @@ namespace BulkProcessing
         /// </remarks>
         private void Rebuild()
         {
+            Dictionary<string, string> before = this.Ladders();
+
             this.Registry.Invalidate();
 
             foreach (string name in this.Injector.AssetNames())
@@ -159,6 +172,37 @@ namespace BulkProcessing
 
             foreach (BulkMachine machine in this.Registry.Machines())
                 this.Helper.GameContent.InvalidateCache(machine.TextureAssetName);
+
+            if (before == null)
+                return;
+
+            foreach (KeyValuePair<string, string> pair in this.Ladders())
+            {
+                if (before.TryGetValue(pair.Key, out string was) && was != pair.Value)
+                    this.Monitor.Log($"  {pair.Key}: {was} -> {pair.Value}", LogLevel.Debug);
+            }
+        }
+
+        /// <summary>Each machine's capacity ladder as text, or null if none is built yet.</summary>
+        /// <remarks>
+        /// Peek rather than Machines, so asking what the ladders were does not build them.
+        /// </remarks>
+        private Dictionary<string, string> Ladders()
+        {
+            IReadOnlyList<BulkMachine> built = this.Registry.Peek();
+            if (built == null)
+                return null;
+
+            var ladders = new Dictionary<string, string>();
+            foreach (BulkMachine machine in built)
+            {
+                ladders.TryGetValue(machine.Definition.Id, out string far);
+                ladders[machine.Definition.Id] = far == null
+                    ? machine.Capacity.ToString()
+                    : far + " / " + machine.Capacity;
+            }
+
+            return ladders;
         }
 
         /// <summary>Put every setting back to its default.</summary>

@@ -84,8 +84,8 @@
                         "Id": "AgedRoe",
                         "Input": "(O)447",
                         "DaysPerStep": 7.0,
-                        "EnabledByDefault": false,
-                        "Notes": "Off by default: the only product whose vanilla counterpart is already an aging product of another machine, so turning it on is a balance decision."
+                        "EnabledByDefault": true,
+                        "Notes": "On by default, like the other nine. It was off, on the grounds that Aged Roe is already the output of another machine - the Preserves Jar - so letting a cask climb its quality was a balance decision rather than a gap being filled. That argument applies just as well to Jelly, Pickles and Juice, all of which are on, so singling this one out was inconsistent. The reason it was ever singled out is older than that note: in the Content Patcher build roe could not be made to age at all, and off-by-default was the shape that left behind."
                     }
                 ]
             },
