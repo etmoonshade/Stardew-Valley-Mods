@@ -256,11 +256,28 @@ namespace BulkProcessing.Framework
             ModConfig config = this.GetConfig();
             Dictionary<string, ObjectData> objects = this.LoadObjectData();
 
+            // Counted and reported at the end. A silent pass here was the one thing that
+            // made "nothing is in the shop" hard to tell apart from "the gate is doing its
+            // job" - and the gate doing its job is the normal case, since every machine is
+            // conditioned on the player already knowing the vanilla recipe.
+            int items = 0;
+            int recipes = 0;
+            var missingShops = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
             foreach (BulkMachine machine in this.Registry.Machines())
             {
                 VendorDefinition vendor = machine.Definition.Vendor;
-                if (vendor?.Shop == null || !shops.TryGetValue(vendor.Shop, out ShopData shop))
+                if (vendor?.Shop == null)
                     continue;
+
+                if (!shops.TryGetValue(vendor.Shop, out ShopData shop))
+                {
+                    // A definition naming a shop this install does not have. Worth a
+                    // warning rather than a shrug: it is unreachable stock, and the only
+                    // symptom otherwise is an empty shop.
+                    missingShops.Add($"{vendor.Shop} (wanted by {machine.Definition.Id})");
+                    continue;
+                }
 
                 shop.Items ??= new List<ShopItemData>();
 
@@ -274,6 +291,7 @@ namespace BulkProcessing.Framework
                     Price = price,
                     ApplyProfitMargins = false
                 });
+                items++;
 
                 if (vendor.SellsRecipe && machine.Definition.Recipe != null && machine.Definition.Recipe.Count > 0)
                 {
@@ -286,8 +304,22 @@ namespace BulkProcessing.Framework
                         Price = Math.Max(1, price / RecipePriceDivisor),
                         ApplyProfitMargins = false
                     });
+                    recipes++;
                 }
             }
+
+            if (missingShops.Count > 0)
+            {
+                this.Monitor.LogOnce(
+                    "These shops do not exist in this install, so the machines wanting them cannot be bought: "
+                    + string.Join("; ", missingShops.OrderBy(name => name, StringComparer.OrdinalIgnoreCase)) + ".",
+                    LogLevel.Warn);
+            }
+
+            this.Monitor.LogOnce(
+                $"Stocked {items} machines and {recipes} recipes across the shops. Each is gated on the player "
+                + "already knowing the ordinary version's recipe, so an empty shop is expected until then.",
+                LogLevel.Debug);
         }
 
         /// <summary>

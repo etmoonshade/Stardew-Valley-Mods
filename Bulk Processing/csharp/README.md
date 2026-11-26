@@ -160,7 +160,10 @@ much rides on them:
 3. **The sprite composition.** Two 16x32 frames are stacked into one 16x64 texture in code,
    where the data version does it with `EditImage` patches.
 4. **SVE's winery** is assumed to set the `CanCaskHere` map property, which is what makes
-   the `VanillaRules` cask location setting cover it. SVE is not installed here.
+   the `VanillaRules` cask location setting cover it. SVE is not installed on the build
+   machine, but it IS installed on the test machine - its content pack shows up editing
+   Data/Shops in the logs - so this is now checkable rather than merely assumed. Switch
+   `CaskLocations` to `VanillaRules` and put a cask in the winery.
 5. **Shop prices** are recomputed from `Data/Objects` rather than from Content Patcher's
    token arithmetic. They should land on the same numbers; they have not been compared
    against the data version's output.
