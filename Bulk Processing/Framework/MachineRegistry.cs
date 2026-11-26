@@ -191,36 +191,19 @@ namespace BulkProcessing.Framework
                     ? 1
                     : MachineBuilder.LargestPerOperation(vanilla);
 
-                // Trimming a tier is normal and fine. What is not fine is a trim deep
-                // enough to COLLAPSE the ladder - gold and iridium landing on the same
-                // number, so two tiers cost different amounts and do the same work. Only
-                // then is the declared fallback worth reaching for.
-                //
-                // The difference matters in the middle. A 1,500 stack gives the heavy
-                // furnace 10 / 25 / 50 / 60, which is a perfectly good ladder with a
-                // trimmed top; falling back to 2 / 5 / 10 / 20 there would take capacity
-                // away for no reason.
+                // Shaved to fit where that still leaves a ladder, scaled in fifths where
+                // it does not. See StackLimit.Ladder.
                 int[] wanted = Tiers.All.Select(tier => Tiers.RequestedCapacity(definition, tier)).ToArray();
-                int[] trimmed = wanted.Select(want => StackLimit.Clamp(want, perOperation, limit)).ToArray();
-
-                bool collapsed = trimmed.Zip(trimmed.Skip(1), (lower, higher) => lower >= higher).Any(bad => bad);
-                bool useFallback = collapsed && definition.CapacityWhenClamped != null;
+                int[] ladder = StackLimit.Ladder(wanted, perOperation, limit, out bool reduced, out bool trimmed);
 
                 for (int i = 0; i < Tiers.All.Count; i++)
                 {
-                    Tier tier = Tiers.All[i];
-                    int requested = useFallback
-                        ? Tiers.CapacityFrom(definition.CapacityWhenClamped, tier, wanted[i])
-                        : wanted[i];
+                    int capacity = ladder[i];
 
-                    // Clamped even on the fallback, so a declared ladder that still does
-                    // not fit cannot overflow a stack.
-                    int capacity = StackLimit.Clamp(requested, perOperation, limit);
-
-                    built.Add(new BulkMachine(definition, tier, capacity, capacity < requested, this.ModId)
+                    built.Add(new BulkMachine(definition, Tiers.All[i], capacity, trimmed && capacity < wanted[i], this.ModId)
                     {
                         Operation = Measure(vanilla, capacity),
-                        OnReducedLadder = useFallback
+                        OnReducedLadder = reduced
                     });
                 }
             }

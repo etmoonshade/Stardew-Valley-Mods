@@ -39,7 +39,6 @@ namespace BulkProcessing.Framework
 
             // Merged per key: a pack retuning one tier leaves the others alone.
             target.Capacity = MergeMap(target.Capacity, incoming.Capacity);
-            target.CapacityWhenClamped = MergeMap(target.CapacityWhenClamped, incoming.CapacityWhenClamped);
             target.Recipe = MergeMap(target.Recipe, incoming.Recipe);
             target.DescriptionTokens = MergeMap(target.DescriptionTokens, incoming.DescriptionTokens);
 
@@ -124,12 +123,9 @@ namespace BulkProcessing.Framework
             if (string.IsNullOrWhiteSpace(definition.DeriveFrom))
                 return "no DeriveFrom, so there is no vanilla machine to scale.";
 
-            foreach (Dictionary<string, int> ladder in new[] { definition.Capacity, definition.CapacityWhenClamped })
+            if (definition.Capacity != null)
             {
-                if (ladder == null)
-                    continue;
-
-                foreach (KeyValuePair<string, int> pair in ladder)
+                foreach (KeyValuePair<string, int> pair in definition.Capacity)
                 {
                     if (!Tiers.IsKnown(pair.Key))
                         return $"capacity names an unknown tier '{pair.Key}'.";

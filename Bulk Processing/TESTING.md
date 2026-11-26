@@ -89,11 +89,14 @@ For each: the tooltip's number is what it actually accepts, and the output is th
       money. In between it keeps the normal ladder with a trimmed top - a 1,500 stack
       gives 10 / 25 / 50 / 60. The full ladder needs 2,500, which is the point of it.
       (The key still reads `-2` from the old wording. Keys do not change once assigned.)
-- [ ] **20.** ^ladder-collapse-threshold The fallback triggers on the ladder COLLAPSING,
-      not on any trimming. Check three stack sizes if you can: **2,500 or more** gives
-      10 / 25 / 50 / 100 and no note; **1,500** gives 10 / 25 / 50 / 60 with the trimmed
-      note; **999** gives 2 / 5 / 10 / 20 with the reduced-ladder note. The two notes are
-      different sentences and the wrong one is worse than none.
+- [ ] **20.** ^ladder-collapse-threshold Two different answers to a stack limit, and
+      which one you get depends on whether shaving the top tier leaves a ladder.
+      **Shaved** while it still climbs: at 999 the Bait Maker, Mayonnaise Machine and
+      Charcoal Kiln run 10 / 25 / 50 / **99**, and at 1,500 the Heavy Furnace runs
+      10 / 25 / 50 / **60**. **Scaled in fifths** when it does not: at 999 the Heavy
+      Furnace runs 2 / 5 / 10 / 20 and the Wood Chipper 4 / 10 / 20 / 40, because shaving
+      would give 39 / 39 and 49 / 49 - two tiers charging different money for identical
+      work. The two cases show different notes and the wrong one is worse than none.
 - [ ] **21.** ^furnace-tooltips-measured The furnace, heavy furnace and fish smoker
       tooltips name the ore, the **coal** and the output range, and all three match what
       the machine does. They are measured off the machine's rules rather than written

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using StardewValley;
 
 namespace BulkProcessing.Framework
@@ -62,6 +63,89 @@ namespace BulkProcessing.Framework
                 default:
                     return Detect();
             }
+        }
+
+        /// <summary>
+        /// The whole ladder, scaled down in fifths until it fits the stack limit.
+        /// </summary>
+        /// <remarks>
+        /// Two cases, and they want different answers.
+        ///
+        /// A machine that wanted 100 and can have 99 should just take 99 - the ladder is
+        /// still the ladder, and scaling it to 8 / 20 / 40 / 80 would throw away a fifth
+        /// of its capacity to tidy a number nobody minds. Three machines are in exactly
+        /// that position at a vanilla stack.
+        ///
+        /// A machine whose shaved ladder COLLAPSES is different. The heavy furnace at a
+        /// 999 stack can have 39 per tier, so gold and iridium both land on 39: two tiers
+        /// that cost different money and do identical work. There the whole ladder is
+        /// scaled instead, which keeps 1 : 2.5 : 5 : 10 so a tier is worth what it looks
+        /// worth.
+        ///
+        /// Fifths is not a taste: it is the complete set. For all of 10, 25, 50 and 100 to
+        /// stay whole under a factor p/q in lowest terms, q must divide both 10 and 25, so
+        /// q is 1 or 5. There is nothing between 8 / 20 / 40 / 80 and the full ladder to
+        /// derive, which is also why 2 / 5 / 10 / 20 was the hand-picked fallback - it is
+        /// simply one fifth.
+        ///
+        /// A ladder that does not divide into fifths - one a content pack might declare -
+        /// falls through to trimming each tier, which is the old behaviour.
+        /// </remarks>
+        public static int[] Ladder(int[] wanted, int largestPerOperation, int limit, out bool reduced, out bool trimmed)
+        {
+            reduced = false;
+            trimmed = false;
+            if (wanted == null || wanted.Length == 0)
+                return wanted;
+
+            int per = Math.Max(1, largestPerOperation);
+
+            // Shaving the top tier is the cheap answer and usually the right one: a
+            // machine that wanted 100 and got 99 is still the ladder everyone expects.
+            // Scaling is reserved for the case where shaving does real damage.
+            int[] shaved = wanted.Select(want => Clamp(want, per, limit)).ToArray();
+            if (StrictlyIncreasing(shaved))
+            {
+                trimmed = !shaved.SequenceEqual(wanted);
+                return shaved;
+            }
+
+            for (int fifths = 5; fifths >= 1; fifths--)
+            {
+                if (wanted.Any(want => want * fifths % 5 != 0))
+                    continue;
+
+                int[] scaled = wanted.Select(want => want * fifths / 5).ToArray();
+
+                if (scaled.Any(value => value < 1))
+                    continue;
+
+                // long, because the Unlimited setting is int.MaxValue and the product
+                // would otherwise wrap round to something that looks like it fits.
+                if ((long)scaled.Max() * per > limit)
+                    continue;
+
+                if (!StrictlyIncreasing(scaled))
+                    continue;
+
+                reduced = fifths < 5;
+                return scaled;
+            }
+
+            // No whole fifth fits. Trim each tier instead and accept whatever shape that
+            // leaves - it is better than refusing to build the machine.
+            return wanted.Select(want => Clamp(want, per, limit)).ToArray();
+        }
+
+        private static bool StrictlyIncreasing(int[] values)
+        {
+            for (int i = 1; i < values.Length; i++)
+            {
+                if (values[i] <= values[i - 1])
+                    return false;
+            }
+
+            return true;
         }
 
         /// <summary>
