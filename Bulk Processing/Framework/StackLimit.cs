@@ -153,8 +153,12 @@ namespace BulkProcessing.Framework
                 return scaled;
             }
 
-            // No whole fifth fits. Trim each tier instead and accept whatever shape that
-            // leaves - it is better than refusing to build the machine.
+            // No whole fifth fits, which needs a stack below 500 for the heavy furnace
+            // and 400 for the wood chipper. Nothing can report that - the vanilla floor
+            // is 999 and the Vanilla setting pins it there - so this is unreachable
+            // rather than handled, and it returns a collapsed ladder if it is ever
+            // reached. Trimming each tier is still better than refusing to build the
+            // machine at all.
             return wanted.Select(want => Clamp(want, per, limit)).ToArray();
         }
 

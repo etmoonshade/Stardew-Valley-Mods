@@ -90,21 +90,29 @@ For each: the tooltip's number is what it actually accepts, and the output is th
       gives 10 / 25 / 50 / 60. The full ladder needs 2,500, which is the point of it.
       (The key still reads `-2` from the old wording. Keys do not change once assigned.)
 - [ ] **20.** ^ladder-collapse-threshold Two answers to a stack limit, chosen by how
-      much the top tier loses. A nick off the top is **shaved** - at 999 the Bait Maker,
-      Charcoal Kiln and Mayonnaise Machine run 10 / 25 / 50 / **99**. Anything more is
-      **scaled in fifths**, so the tiers keep their 1 : 2.5 : 5 : 10 shape:
+      much the top tier loses. A nick off the top is **shaved**; anything more **scales
+      the whole ladder in fifths**, so the tiers keep their 1 : 2.5 : 5 : 10 shape. Only
+      two machines ever scale, and these are the exact bands rather than samples:
 
-      | stack | Heavy Furnace | Wood Chipper |
+      | stack | Heavy Furnace (25 an operation) | Wood Chipper (20 an operation) |
       |---|---|---|
-      | 999 | 2 / 5 / 10 / 20 | 4 / 10 / 20 / 40 |
-      | 1,200 | 4 / 10 / 20 / 40 | 6 / 15 / 30 / 60 |
-      | 1,500 | 6 / 15 / 30 / 60 | 6 / 15 / 30 / 60 |
-      | 2,000 | 8 / 20 / 40 / 80 | 10 / 25 / 50 / 100 |
-      | 2,500 | 10 / 25 / 50 / 100 | 10 / 25 / 50 / 100 |
+      | 999 and under | 2 / 5 / 10 / 20 | 4 / 10 / 20 / 40 |
+      | 1,000 - 1,199 | 4 / 10 / 20 / 40 | 4 / 10 / 20 / 40 |
+      | 1,200 - 1,499 | 4 / 10 / 20 / 40 | 6 / 15 / 30 / 60 |
+      | 1,500 - 1,599 | 6 / 15 / 30 / 60 | 6 / 15 / 30 / 60 |
+      | 1,600 - 1,799 | 6 / 15 / 30 / 60 | 8 / 20 / 40 / 80 |
+      | 1,800 - 1,999 | 6 / 15 / 30 / 60 | shaved, 10 / 25 / 50 / 90 up to 99 |
+      | 2,000 - 2,249 | 8 / 20 / 40 / 80 | 10 / 25 / 50 / 100 |
+      | 2,250 - 2,499 | shaved, 10 / 25 / 50 / 90 up to 99 | 10 / 25 / 50 / 100 |
+      | 2,500 and over | 10 / 25 / 50 / 100 | 10 / 25 / 50 / 100 |
 
-      The two cases show different notes and the wrong one is worse than none. The wood
-      chipper reaches its full ladder at 2,000 rather than 2,500 because it moves 20 items
-      an operation where the heavy furnace moves 25.
+      The Bait Maker, Charcoal Kiln and Mayonnaise Machine only ever shave - at 999 they
+      run 10 / 25 / 50 / **99**, and from 1,000 they are full. Everything else is full at
+      any stack size the game can report.
+
+      The two cases show different notes in the tooltip and the wrong one is worse than
+      none. **1,600 is the interesting one to test** if you only test one: the two
+      machines are on different ladders there, where at 1,500 they coincide.
 - [ ] **21.** ^furnace-tooltips-measured The furnace, heavy furnace and fish smoker
       tooltips name the ore, the **coal** and the output range, and all three match what
       the machine does. They are measured off the machine's rules rather than written
