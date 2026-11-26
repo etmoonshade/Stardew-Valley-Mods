@@ -41,7 +41,7 @@ default art style, and three machines with alternative artwork.
       13 x 4 recipes because the Wood Chipper is purchase-only in vanilla.
       *Confirmed 2026-11-25: appeared as soon as a shop was opened.*
 - [x] **5.** ^gmcm-shows-five-clickable GMCM shows five clickable sub-pages rather than one scroll: Machine Toggles,
-      Appearance, Difficulty, Machine Speed, Cask Products.
+      Appearance, Difficulty, Machine Options, Cask Products.
       *Confirmed 2026-11-25.*
 - [ ] **6.** ^every-gmcm-label-description Every GMCM label and description reads as English prose, not a raw i18n key.
 - [ ] **7.** ^nothing-about-vanilla-machines Nothing about vanilla machines changed: an ordinary Furnace still takes 5

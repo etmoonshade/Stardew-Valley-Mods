@@ -44,7 +44,7 @@ namespace BulkProcessing.Framework
         private const string PageMachines = "machines";
         private const string PageAppearance = "appearance";
         private const string PageDifficulty = "difficulty";
-        private const string PageSpeed = "speed";
+        private const string PageMachineOptions = "machineOptions";
         private const string PageProducts = "products";
 
         /// <summary>The speed slider's range. The top end is deliberately generous: these
@@ -97,7 +97,7 @@ namespace BulkProcessing.Framework
             this.BuildMachinesPage(api);
             this.BuildAppearancePage(api);
             this.BuildDifficultyPage(api);
-            this.BuildSpeedPage(api);
+            this.BuildMachineOptionsPage(api);
             this.BuildProductsPage(api);
         }
 
@@ -119,8 +119,8 @@ namespace BulkProcessing.Framework
             api.AddPageLink(this.Manifest, PageDifficulty, () => this.Line("config.page.difficulty", "Difficulty"),
                 () => this.Line("config.page.difficulty.tooltip", "Costs, prices and batch sizes."));
 
-            api.AddPageLink(this.Manifest, PageSpeed, () => this.Line("config.page.speed", "Machine speed"),
-                () => this.Line("config.page.speed.tooltip", "How fast machines work, and what quality they return."));
+            api.AddPageLink(this.Manifest, PageMachineOptions, () => this.Line("config.page.machineOptions", "Machine options"),
+                () => this.Line("config.page.machineOptions.tooltip", "How fast machines work, what quality they return, and where casks work."));
 
             if (this.AgingDefinitions().Any())
             {
@@ -236,9 +236,9 @@ namespace BulkProcessing.Framework
             api.AddParagraph(this.Manifest, this.DetectedStackNote);
         }
 
-        private void BuildSpeedPage(IGenericModConfigMenuApi api)
+        private void BuildMachineOptionsPage(IGenericModConfigMenuApi api)
         {
-            api.AddPage(this.Manifest, PageSpeed, () => this.Line("config.page.speed", "Machine speed"));
+            api.AddPage(this.Manifest, PageMachineOptions, () => this.Line("config.page.machineOptions", "Machine options"));
 
             api.AddNumberOption(
                 this.Manifest,

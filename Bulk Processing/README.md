@@ -155,7 +155,7 @@ about it.
 ### 5. The config menu has pages
 
 `AddPage` and `AddPageLink`, which Content Patcher's GMCM bridge does not call - so
-Machine Toggles, Appearance, Difficulty, Machine Speed and Cask Products are clickable
+Machine Toggles, Appearance, Difficulty, Machine Options and Cask Products are clickable
 sub-pages rather than headers in one scroll. `AddParagraph` works too, so the free
 explanatory text that had nowhere to live in the data version is now just text.
 
