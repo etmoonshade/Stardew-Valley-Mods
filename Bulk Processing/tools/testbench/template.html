@@ -715,51 +715,96 @@ function wire()
 
 async function connect()
 {
-    const sync = document.getElementById("sync");
-
-    // "not saved" rather than "local only": nothing is kept locally. There is no
-    // localStorage fallback here on purpose - a private copy that only one browser can see
-    // would disagree with the shared one and there would be no telling which was right -
-    // so if the database cannot be reached, a tick goes nowhere at all. Say so.
-    const timer = setTimeout(() =>
-    {
-        if (!ready) { setReady("not saved - results are not being stored"); }
-    }, 10000);
-
     let db = null;
     try { db = await window.claude?.use("db"); }
     catch (err) { db = null; }
 
     if (!db)
     {
-        clearTimeout(timer);
-        setReady("not saved - results are not being stored");
+        // No artifact runtime at all - the file opened straight off disk, or in a browser
+        // that is not signed in. The page is still a usable checklist and still shows what
+        // TESTING.md already records; nothing new is kept. There is no localStorage
+        // fallback on purpose: a private copy only one browser can see would disagree with
+        // the shared one and there would be no telling which was right.
+        setReady("offline copy - new ticks are not saved");
         return;
     }
 
     store = db.collection("results");
 
+    // The listener can sit silent indefinitely when the store cannot be reached - no
+    // snapshot and no error - so time-limit the wait. Per the capability contract this
+    // means "cannot reach it YET", not "nothing is being stored": the listener keeps
+    // retrying and must be left alone to do it.
+    const timer = setTimeout(() =>
+    {
+        if (!ready) { setReady("cannot reach the saved results yet - still trying"); }
+    }, 10000);
+
+    function absorb(snap)
+    {
+        for (const d of snap.docs)
+        {
+            // Rows keyed by a number are from before results were keyed by name. They are
+            // left alone rather than guessed at: the numbers they used no longer mean what
+            // they meant.
+            if (/^[0-9]+$/.test(d.id)) { continue; }
+
+            const body = d.data() || {};
+            state.set(d.id, { status: body.status, note: body.note || "" });
+        }
+
+        // A cached snapshot is last visit's copy, so it is worth painting but does not
+        // prove the store answered.
+        if (!snap.metadata || !snap.metadata.fromCache) { clearTimeout(timer); }
+        setReady(snap.metadata && snap.metadata.fromCache ? "saved (from this browser's cache)" : "saved");
+    }
+
     try
     {
-        store.onSnapshot((docs) =>
-        {
-            for (const d of docs)
+        store.onSnapshot(
+            absorb,
+            (err) =>
             {
-                // Rows keyed by a number are from before results were keyed by name.
-                // They are left alone rather than guessed at: the numbers they used no
-                // longer mean what they meant.
-                if (/^[0-9]+$/.test(d.id)) { continue; }
-                state.set(d.id, { status: d.data?.status, note: d.data?.note || "" });
-            }
-            clearTimeout(timer);
-            setReady("saved");
-        });
+                // Terminal: the subscription is dead and must not be reopened.
+                clearTimeout(timer);
+                store = null;
+                setReady("not saved - " + ((err && err.code) || "the connection ended"));
+            });
     }
     catch (err)
     {
         clearTimeout(timer);
-        setReady("not saved - results are not being stored");
+        store = null;
+        setReady("not saved - " + ((err && err.code) || "could not subscribe"));
+        return;
     }
+
+    // A one-shot read beside the subscription, for one reason: when the store cannot be
+    // reached, the listener says nothing at all, while this rejects with a code worth
+    // putting on screen. Whichever arrives first wins; the listener stays either way.
+    try
+    {
+        const snap = await store.get();
+        if (!ready) { absorb(snap); }
+    }
+    catch (err)
+    {
+        if (!ready)
+        {
+            clearTimeout(timer);
+            setReady("cannot reach the saved results - " + ((err && err.code) || "unavailable"));
+        }
+    }
+}
+
+// What TESTING.md already records, before the store is asked and whether or not it ever
+// answers. Without this the page opens with every box empty while its own "confirmed"
+// flags say otherwise, which is how it looked like nothing had ever been saved. Anything
+// the store delivers overwrites these, including turning one back off.
+for (const key of CONFIRMED)
+{
+    state.set(key, { status: "pass", note: "" });
 }
 
 build();
