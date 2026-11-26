@@ -207,10 +207,10 @@ For each: the tooltip's number is what it actually accepts, and the output is th
       or any map setting `CanCaskHere` - so the winery should work without this mod naming
       it. SVE is installed on the test machine. If it fails, the fix is one more clause.
 - [x] **64.** ^changing-any-option-mid Changing any option mid-save takes effect without a restart.
-      *Confirmed 2026-11-26, with one caveat: the stack-size setting appeared not to rebuild
-      the machines. That is item 80, and it is probably not a missed rebuild - at a raised
-      stack size Detect and No limit give identical ladders, so there is nothing to see.
-      The log now prints the limits and any ladder that moved, which settles it either way.*
+      *Confirmed 2026-11-26. A caveat was raised here that the stack-size setting appeared
+      not to rebuild the machines; that was item 80, and it is settled. The rebuild does
+      happen - what looked like a stale machine was Lookup Anything's own once-a-day recipe
+      cache. Item 80 has the detail.*
 - [ ] **65.** ^save-nothing-changed-does A save with nothing changed does NOT rebuild. The log should stay quiet
       rather than printing `Settings changed; machines rebuilt.`
 - [x] **66.** ^options-survive-restart Options survive a restart.
@@ -264,9 +264,22 @@ For each: the tooltip's number is what it actually accepts, and the output is th
       fed at all - not by hand, and not by Automate, however much ore was in the chest.
       Check both machines, and check that switching to `No limit` does not change either
       ladder at a vanilla stack.
-- [!] **80.** ^switching-between-three-modes Switching between the three modes mid-save re-tunes the ladders and the
-      tooltips together. **Reported failing 2026-11-26**, with the caveat on item 64 that
-      changing the stack-size setting does not appear to rebuild the machines.
+- [x] **80.** ^switching-between-three-modes Switching between the three modes mid-save re-tunes the ladders and the
+      tooltips together. *Confirmed 2026-11-26. The mod itself rebuilds correctly - the
+      tooltip and the amount the machine actually takes both follow the new ladder at once.
+      Lookup Anything goes on showing the old recipe until the next day, which is Lookup
+      Anything's own cache and not a missed rebuild. See the note below.*
+
+      LOOKUP ANYTHING SHOWS A STALE RECIPE UNTIL THE NEXT DAY, and it is worth knowing
+      before you read an F1 page as evidence. Lookup Anything builds every recipe once per
+      game day - `GameHelper.Recipes` is a `Lazy<RecipeModel[]>`, and the only thing that
+      resets it is `ModEntry.OnDayStarted`. Nothing in it watches for an invalidated
+      `Data/Machines` or `Data/CraftingRecipes`. So after a mid-day settings change its
+      Recipes field still reads the old capacity while the item description, which it reads
+      live, already reads the new one, and the page disagrees with itself. Sleeping clears
+      it; so does reloading the save, because SMAPI raises `DayStarted` on a save load too.
+      There is no API and no documented way to ask it to refresh - checked against
+      Pathoschild/StardewMods on 2026-11-26.
 
       READ THIS BEFORE RETESTING. Most mode switches are *supposed* to change nothing, so
       "nothing changed" is not evidence either way. Which machine moves, and when:

@@ -194,6 +194,19 @@ want a bulk-processing mod in the first place, and handling it would mean invent
 ladders nobody asked for. If a reason to support it ever turns up, the place to do it is
 StackLimit.Ladder.
 
+**Lookup Anything shows the old recipe until the next day.** Change a setting that moves
+a capacity ladder and the machine retunes immediately - the tooltip and the amount it
+actually takes are both correct - but Lookup Anything's F1 page goes on listing the old
+ingredient and output counts. It builds every recipe once per game day and resets that
+only on `DayStarted`, so nothing tells it that `Data/Machines` and `Data/CraftingRecipes`
+have changed under it. The same page shows the new description, read live, so it ends up
+disagreeing with itself. Sleeping clears it, and so does reloading the save.
+
+Nothing to fix on this side, and nothing to fix it with: Lookup Anything has no mod API
+and no documented way to drop its cache, and reaching into it with Harmony to invalidate
+a display cache would be well out of proportion to a figure that is right again after one
+night's sleep.
+
 ## Untested assumptions
 
 These are the places where something is believed rather than known, in rough order of how
