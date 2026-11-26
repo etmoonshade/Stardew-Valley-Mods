@@ -43,8 +43,8 @@ default art style, and three machines with alternative artwork.
 - [x] **5.** ^gmcm-shows-five-clickable GMCM shows five clickable sub-pages rather than one scroll: Machine Toggles,
       Appearance, Difficulty, Machine Options, Cask Products.
       *Confirmed 2026-11-25.*
-- [ ] **6.** ^every-gmcm-label-description Every GMCM label and description reads as English prose, not a raw i18n key.
-- [ ] **7.** ^nothing-about-vanilla-machines Nothing about vanilla machines changed: an ordinary Furnace still takes 5
+- [x] **6.** ^every-gmcm-label-description Every GMCM label and description reads as English prose, not a raw i18n key.
+- [x] **7.** ^nothing-about-vanilla-machines Nothing about vanilla machines changed: an ordinary Furnace still takes 5
       copper ore and 1 coal for 1 bar in 30 minutes.
 
 ## B. Buying and crafting
@@ -55,21 +55,21 @@ default art style, and three machines with alternative artwork.
 - [x] **9.** ^vanilla-recipe-known-bulk With the vanilla recipe known, the bulk versions appear.
       *Confirmed 2026-11-25: Robin's and Clint's stock both correct for what was
       unlocked.*
-- [ ] **10.** ^each-machine-appears-twice Each machine appears TWICE - the machine and its recipe - except the Wood
+- [x] **10.** ^each-machine-appears-twice Each machine appears TWICE - the machine and its recipe - except the Wood
       Chipper, which has no recipe entry.
-- [ ] **11.** ^prices-across-tiers-exact Prices across tiers are in exact ratio **1 : 2.5 : 5 : 10**, matching the
+- [x] **11.** ^prices-across-tiers-exact Prices across tiers are in exact ratio **1 : 2.5 : 5 : 10**, matching the
       capacity ladder.
-- [ ] **12.** ^each-recipe-costs-exactly Each recipe costs exactly 1/50th of its machine.
+- [x] **12.** ^each-recipe-costs-exactly Each recipe costs exactly 1/50th of its machine.
 - [ ] **13.** ^wood-chipper-prices-exactly Wood Chipper prices are exactly **10,000 / 25,000 / 50,000 / 100,000**. It
       is priced at a flat 1,000g per unit of capacity rather than from materials, so these
       are checkable without knowing any item values.
 - [ ] **14.** ^wood-chipper-gated-any The Wood Chipper is gated on `ANY "YEAR 2" "SEASON winter"` - absent before
       winter of year one, present from then on.
-- [ ] **15.** ^crafting-machine-consumes-exactly Crafting a machine consumes exactly what the recipe lists.
-- [ ] **16.** ^keg-recipe-shows-copper The Keg recipe shows copper and iron bars folded into single entries, not
+- [x] **15.** ^crafting-machine-consumes-exactly Crafting a machine consumes exactly what the recipe lists.
+- [x] **16.** ^keg-recipe-shows-copper The Keg recipe shows copper and iron bars folded into single entries, not
       listed twice. Vanilla's keg recipe already contains both, and the tier bar is added
       to the existing count.
-- [ ] **17.** ^vendors-clint-furnace-heavy Vendors are: Clint (Furnace, Heavy Furnace, Charcoal Kiln), Robin (Cask,
+- [x] **17.** ^vendors-clint-furnace-heavy Vendors are: Clint (Furnace, Heavy Furnace, Charcoal Kiln), Robin (Cask,
       Loom, Wood Chipper), Gus (Keg, Preserves Jar, Oil Maker), Pierre (Cheese Press,
       Mayonnaise Machine, Dehydrator), Willy (Bait Maker, Fish Smoker).
 
@@ -78,8 +78,8 @@ default art style, and three machines with alternative artwork.
 One tier of each kind is enough; the other three differ only by the capacity multiplier.
 For each: the tooltip's number is what it actually accepts, and the output is that number.
 
-- [ ] **18.** ^furnace-ore-bars-out Furnace: ore in, bars out, one coal per unit of capacity.
-- [ ] **19.** ^heavy-furnace-ladder-2 Heavy Furnace: the **same 10 / 25 / 50 / 100 ladder** as everything else.
+- [x] **18.** ^furnace-ore-bars-out Furnace: ore in, bars out, one coal per unit of capacity.
+- [x] **19.** ^heavy-furnace-ladder-2 Heavy Furnace: the **same 10 / 25 / 50 / 100 ladder** as everything else.
       Vanilla's rule is 25 ore to 5 bars, so that means **250 / 625 / 1,250 / 2,500 ore
       in** and **50 / 125 / 250 / 500 bars out** - up to 60 / 150 / 300 / 600, which is
       vanilla's own MinStack 5 / MaxStack 6 spread rolled once per batch. Its tooltip
@@ -90,7 +90,7 @@ For each: the tooltip's number is what it actually accepts, and the output is th
       The full ladder needs 2,500, which is the point of it, and `No limit` does NOT buy it:
       2,500 ore cannot be handed over in one stack. See item **79**.
       (The key still reads `-2` from the old wording. Keys do not change once assigned.)
-- [ ] **20.** ^ladder-collapse-threshold Two answers to a stack limit, chosen by how
+- [x] **20.** ^ladder-collapse-threshold Two answers to a stack limit, chosen by how
       much the top tier loses. A nick off the top is **shaved**; anything more **scales
       the whole ladder in fifths**, so the tiers keep their 1 : 2.5 : 5 : 10 shape. Only
       two machines ever scale, and these are the exact bands rather than samples:
@@ -114,11 +114,11 @@ For each: the tooltip's number is what it actually accepts, and the output is th
       The two cases show different notes in the tooltip and the wrong one is worse than
       none. **1,600 is the interesting one to test** if you only test one: the two
       machines are on different ladders there, where at 1,500 they coincide.
-- [ ] **21.** ^furnace-tooltips-measured The furnace, heavy furnace and fish smoker
+- [x] **21.** ^furnace-tooltips-measured The furnace, heavy furnace and fish smoker
       tooltips name the ore, the **coal** and the output range, and all three match what
       the machine does. They are measured off the machine's rules rather than written
       down, so a mismatch means the measurement is wrong, not the text.
-- [ ] **22.** ^charcoal-kiln-ten-wood Charcoal Kiln: ten wood per coal, so ten times capacity goes in.
+- [x] **22.** ^charcoal-kiln-ten-wood Charcoal Kiln: ten wood per coal, so ten times capacity goes in.
 - [ ] **23.** ^bait-maker Bait Maker.
 - [ ] **24.** ^cheese-press-increments-both Cheese Press, and it increments both CheeseMade and GoatCheeseMade (those
       come from vanilla's own entry, inherited rather than restated).
@@ -138,12 +138,12 @@ For each: the tooltip's number is what it actually accepts, and the output is th
 
 ## D. Quality in, quality out (`PreserveQuality` on, the default)
 
-- [ ] **34.** ^gold-input-gives-gold Gold input gives gold output on an ordinary machine.
-- [ ] **35.** ^mixed-quality-stacks-behave Mixed-quality stacks behave sanely rather than erroring.
-- [ ] **36.** ^large-egg-gives-two **Large Egg** gives TWO mayonnaise at the input's own quality, where vanilla
+- [x] **34.** ^gold-input-gives-gold Gold input gives gold output on an ordinary machine.
+- [x] **35.** ^mixed-quality-stacks-behave Mixed-quality stacks behave sanely rather than erroring.
+- [x] **36.** ^large-egg-gives-two **Large Egg** gives TWO mayonnaise at the input's own quality, where vanilla
       gives one gold one. The reward became quantity so that it stops fighting quality.
-- [ ] **37.** ^large-milk-likewise-two **Large Milk** likewise, two cheese at input quality.
-- [ ] **38.** ^golden-egg-gives-three **Golden Egg** gives THREE at the input's own quality - vanilla's own data
+- [x] **37.** ^large-milk-likewise-two **Large Milk** likewise, two cheese at input quality.
+- [x] **38.** ^golden-egg-gives-three **Golden Egg** gives THREE at the input's own quality - vanilla's own data
       already says `MinStack: 3`, so only the fixed gold quality changed. Note the
       crossover: at gold input this matches vanilla, below it you trade quality for
       quantity, above it you gain.
