@@ -9,6 +9,12 @@ Rewritten for the C# build. The Content Patcher version's list is in git history
 - `[ ]` not tested
 - `[x]` confirmed, with a note saying when and how
 - `[!]` tested and FAILED, with the finding
+- `[-]` CANNOT be checked here, with a note saying what would be needed
+
+The last one is not a quiet failure and must not be counted as one. An item that needs a
+mod nobody has installed, or that describes a limitation rather than a behaviour, has no
+answer to give - and recording it as a failure makes the list claim something is broken
+when nothing is. The page has an N/A button for the same reason.
 
 Everything is at default config unless an item says otherwise. Numbers are continuous so
 they can be quoted; section letters are just for navigation.
@@ -402,14 +408,19 @@ but only if that mod's edit has already landed. That is why all four of our edit
       an Ostrich Egg. Read the machine, not the list.
 - [ ] **101.** ^vanilla-mayonnaise-machine-unchanged The vanilla Mayonnaise Machine is unchanged - SVE's goose egg still works in
       the one-at-a-time machine. Running late must not disturb what we do not own.
-- [ ] **102.** ^any-other-mod-added Any other mod-added rule on the fourteen behaves the same way. SVE is only
+- [-] **102.** ^any-other-mod-added Any other mod-added rule on the fourteen behaves the same way. SVE is only
       the case to hand; a pack adding a fruit to the Keg or an ore to the Furnace is the
-      same mechanism and needs no work here. Worth trying one more if a second such mod is
-      installed anyway.
-- [ ] **103.** ^rule-whose-output-comes A rule whose output comes from a C# `OutputMethod` is the one thing that
+      same mechanism and needs no work here. *Cannot be checked on this install: SVE is
+      the only mod here that adds a rule to one of the fourteen, and item 100 already
+      covers it. Becomes testable the day a second such mod is installed for its own
+      sake - do not install one just for this.*
+- [-] **103.** ^rule-whose-output-comes A rule whose output comes from a C# `OutputMethod` is the one thing that
       cannot be scaled: the called method decides the stack itself, so a full batch would
-      produce one operation's worth. No vanilla rule on the fourteen does this, but a mod
-      could. If one turns up, this is the symptom to recognise.
+      produce one operation's worth. *Not a test - there is nothing to run. No vanilla
+      rule among the fourteen does this (the cask's six do, which is why the cask has its
+      own builder and never reaches MachineBuilder), and no mod is known to. It is here
+      so the symptom is recognisable if it ever turns up: a full batch handing back one
+      operation's worth.*
 
 ## O. Presentation is vanilla's
 

@@ -30,8 +30,10 @@ import os
 import re
 import sys
 
-MARKER = {'pass': 'x', 'fail': '!', 'open': ' '}
-ITEM = re.compile(r'^(- \[)([ x!])(\] \*\*\d+\.\*\* \^)([a-z0-9][a-z0-9-]*)(.*)$')
+# "skip" is the page's N/A button: an item that cannot be checked here at all, which is
+# not the same answer as a failure and must not be counted as one.
+MARKER = {'pass': 'x', 'fail': '!', 'skip': '-', 'open': ' '}
+ITEM = re.compile(r'^(- \[)([ x!-])(\] \*\*\d+\.\*\* \^)([a-z0-9][a-z0-9-]*)(.*)$')
 
 
 def read_results(source):

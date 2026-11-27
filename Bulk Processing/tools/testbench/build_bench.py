@@ -12,6 +12,7 @@ markdown:
     - [ ] **1.** ^some-key text         -> an item
     - [x] **2.** ^some-key text         -> an item already confirmed
     - [!] **3.** ^some-key text         -> an item that failed
+    - [-] **4.** ^some-key text         -> an item that cannot be checked here
 
 About the "^some-key" markers
 -----------------------------
@@ -60,7 +61,10 @@ SMOKE = [
 ]
 
 GROUP_RE = re.compile(r'^##\s+([A-Z]\d?)\.\s+(.*)$')
-ITEM_RE = re.compile(r'^-\s+\[([ x!])\]\s+\*\*(\d+)\.\*\*\s+(.*)$')
+ITEM_RE = re.compile(r'^-\s+\[([ x!-])\]\s+\*\*(\d+)\.\*\*\s+(.*)$')
+
+# The tick-box characters, and the only place the set is written down.
+STATUS = {' ': 'open', 'x': 'pass', '!': 'fail', '-': 'skip'}
 KEY_RE = re.compile(r'^\^([a-z0-9][a-z0-9-]*)\s+(.*)$')
 
 # Words too generic to identify a test, dropped when inventing a key from its opening
@@ -129,7 +133,7 @@ def parse(path):
             keyed = KEY_RE.match(text)
             item = {
                 'id': int(found.group(2)),
-                'status': {' ': 'open', 'x': 'pass', '!': 'fail'}[found.group(1)],
+                'status': STATUS[found.group(1)],
                 'text': keyed.group(2).strip() if keyed else text,
                 'key': keyed.group(1) if keyed else None,
                 'line': len(lines) - 1,
@@ -157,6 +161,38 @@ def parse(path):
 
     flush()
     return [g for g in groups if g['items']], lines
+
+
+def read_gaps(lines):
+    """The bullets under "## Known gaps", as list items.
+
+    Generated rather than written into the template, because the template's hand-kept copy
+    had already drifted: TESTING.md dropped the line about another mod's items once
+    section N started covering them, and the page went on claiming it was untested. Two
+    copies of anything in this file disagree eventually - that is the reason the page is
+    generated at all.
+    """
+    bullets = []
+    inside = False
+
+    for line in lines:
+        if line.startswith('#'):
+            inside = line.strip().lower() == '## known gaps'
+            continue
+        if not inside:
+            continue
+        if line.startswith('- '):
+            bullets.append(line[2:].strip())
+        elif line.startswith('  ') and line.strip() and bullets:
+            bullets[-1] += ' ' + line.strip()
+
+    def markup(text):
+        out = text.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+        out = re.sub(r'`([^`]+)`', r'<code>\1</code>', out)
+        out = re.sub(r'\*\*([^*]+)\*\*', r'<strong>\1</strong>', out)
+        return out
+
+    return ''.join('<li>%s</li>' % markup(b) for b in bullets)
 
 
 def assign_keys(groups, lines, path):
@@ -216,8 +252,17 @@ def main():
     # The template works in numbers, so look them up here rather than teaching it keys.
     smoke_ids = sorted(item['id'] for g in groups for item in g['items'] if item['key'] in SMOKE)
 
-    confirmed = [item['key'] for g in groups for item in g['items'] if item['status'] == 'pass']
-    failed = [item['key'] for g in groups for item in g['items'] if item['status'] == 'fail']
+    # Every already-answered item, so the page opens showing what the file records. This
+    # used to be the passing ones only: a failed or unanswerable item was computed here,
+    # printed to the console and then never put in the page, so it opened as untouched.
+    seeded = {
+        item['key']: item['status']
+        for g in groups for item in g['items'] if item['status'] != 'open'
+    }
+    by_status = {
+        name: [k for k, v in seeded.items() if v == name]
+        for name in ('pass', 'fail', 'skip')
+    }
 
     payload = [
         {
@@ -229,25 +274,32 @@ def main():
     ]
 
     template = io.open(TEMPLATE, encoding='utf-8').read()
-    for name, value in (('GROUPS', payload), ('KEY', smoke_ids), ('CONFIRMED', confirmed)):
-        marker = '/*__%s__*/[]/*__END__*/' % name
+    for name, value, empty in (('GROUPS', payload, '[]'), ('KEY', smoke_ids, '[]'), ('SEEDED', seeded, '{}')):
+        marker = '/*__%s__*/%s/*__END__*/' % (name, empty)
         if marker not in template:
             raise SystemExit('template is missing the %s marker' % name)
-        template = template.replace(marker, json.dumps(value, ensure_ascii=True, indent=None))
+        template = template.replace(marker, json.dumps(value, ensure_ascii=True, indent=None, sort_keys=True))
+
+    gaps = read_gaps(lines)
+    if not gaps:
+        raise SystemExit('no bullets found under "## Known gaps" in TESTING.md')
+    marker = '/*__GAPS__*/<li>none</li>/*__END__*/'
+    if marker not in template:
+        raise SystemExit('template is missing the GAPS marker')
+    template = template.replace(marker, gaps)
 
     template = template.replace('<!--__SHORTCUTS__-->', '')
 
     io.open(OUT, 'w', encoding='utf-8', newline='\n').write(template)
 
     print('%d items in %d groups -> %s' % (len(ids), len(groups), OUT))
-    print('  confirmed: %s' % (', '.join(confirmed) or 'none'))
-    print('  failed:    %s' % (', '.join(failed) or 'none'))
+    print('  confirmed: %d' % len(by_status['pass']))
+    print('  failed:    %s' % (', '.join(by_status['fail']) or 'none'))
+    print('  cannot be tested: %s' % (', '.join(by_status['skip']) or 'none'))
+    print('  not yet run: %d' % (len(ids) - len(seeded)))
     print()
     print('seed for the artifact database (ArtifactData batch):')
-    print(json.dumps(
-        [{'id': k, 'status': 'pass'} for k in confirmed]
-        + [{'id': k, 'status': 'fail'} for k in failed],
-        indent=None))
+    print(json.dumps([{'id': k, 'status': v} for k, v in sorted(seeded.items())], indent=None))
 
 
 if __name__ == '__main__':

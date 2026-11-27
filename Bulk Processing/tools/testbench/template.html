@@ -21,6 +21,7 @@
     --iridium: #7b5ea7;
     --pass: #3f7d44;
     --fail: #ac3b32;
+    --skip: #5a6b78;
     --font-head: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
     --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
@@ -40,6 +41,7 @@
         --iridium: #a98bd4;
         --pass: #6fb376;
         --fail: #e0776c;
+        --skip: #8fa3b0;
         color-scheme: dark;
     }
 }
@@ -57,6 +59,7 @@
     --iridium: #a98bd4;
     --pass: #6fb376;
     --fail: #e0776c;
+    --skip: #8fa3b0;
     color-scheme: dark;
 }
 
@@ -125,6 +128,7 @@ h1 {
 .tally b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .t-pass b { color: var(--pass); }
 .t-fail b { color: var(--fail); }
+.t-skip b { color: var(--skip); }
 .t-left b { color: var(--fg-dim); }
 
 .meter {
@@ -138,6 +142,7 @@ h1 {
 .meter i { display: block; height: 100%; transition: width 0.25s ease; }
 .meter .m-pass { background: var(--pass); }
 .meter .m-fail { background: var(--fail); }
+.meter .m-skip { background: var(--skip); }
 
 .filters {
     display: flex;
@@ -277,6 +282,7 @@ section.group { margin-block: 2.2rem; }
 }
 .row[data-status="pass"] { background: linear-gradient(90deg, color-mix(in srgb, var(--pass) 9%, transparent), transparent 40%); }
 .row[data-status="fail"] { background: linear-gradient(90deg, color-mix(in srgb, var(--fail) 12%, transparent), transparent 40%); }
+.row[data-status="skip"] { background: linear-gradient(90deg, color-mix(in srgb, var(--skip) 10%, transparent), transparent 40%); }
 .row.hidden { display: none; }
 
 .rnum {
@@ -289,6 +295,7 @@ section.group { margin-block: 2.2rem; }
 }
 .row[data-status="pass"] .rnum { color: var(--pass); }
 .row[data-status="fail"] .rnum { color: var(--fail); }
+.row[data-status="skip"] .rnum { color: var(--skip); }
 
 .rtext { min-width: 0; }
 .rtext strong { font-weight: 600; }
@@ -321,7 +328,9 @@ section.group { margin-block: 2.2rem; }
     color: var(--fg-dim);
 }
 .rtext .flag.key { background: var(--copper); color: #fff; }
-.rtext .flag.done { background: var(--pass); color: #fff; }
+.rtext .flag.s-pass { background: var(--pass); color: #fff; }
+.rtext .flag.s-fail { background: var(--fail); color: #fff; }
+.rtext .flag.s-skip { background: var(--skip); color: #fff; }
 
 .state { display: flex; gap: 0.25rem; }
 .state button {
@@ -344,6 +353,12 @@ section.group { margin-block: 2.2rem; }
 .state button[aria-pressed="true"][data-set="fail"] {
     background: var(--fail); border-color: var(--fail); color: #fff;
 }
+.state button[aria-pressed="true"][data-set="skip"] {
+    background: var(--skip); border-color: var(--skip); color: #fff;
+}
+/* Wider than OK and X, because "N/A" is three characters and the button is
+   the only place the state is named. */
+.state button[data-set="skip"] { width: 2.4rem; }
 
 .note {
     grid-column: 2 / -1;
@@ -416,17 +431,20 @@ body:not(.ready) .note { pointer-events: none; opacity: 0.45; }
         <div class="tally">
             <span class="t-pass">pass <b id="n-pass">0</b></span>
             <span class="t-fail">fail <b id="n-fail">0</b></span>
+            <span class="t-skip">n/a <b id="n-skip">0</b></span>
             <span class="t-left">left <b id="n-left">0</b></span>
         </div>
     </div>
     <div class="meter">
         <i class="m-pass" id="m-pass" style="width:0%"></i>
         <i class="m-fail" id="m-fail" style="width:0%"></i>
+        <i class="m-skip" id="m-skip" style="width:0%"></i>
     </div>
     <div class="filters">
         <button type="button" data-filter="all" aria-pressed="true">All <span id="n-all">0</span></button>
         <button type="button" data-filter="open" aria-pressed="false">Not yet run</button>
         <button type="button" data-filter="fail" aria-pressed="false">Failed</button>
+        <button type="button" data-filter="skip" aria-pressed="false">Can't test</button>
         <button type="button" data-filter="key" aria-pressed="false">The ten</button>
     </div>
 </header>
@@ -471,16 +489,12 @@ body:not(.ready) .note { pointer-events: none; opacity: 0.45; }
 
 <main id="groups"></main>
 
+<!-- Generated from the "Known gaps" bullets in TESTING.md. It used to be written out
+     here by hand, and had already drifted: the file dropped the line about another mod's
+     items once section N started covering them, and the page went on saying it. -->
 <div class="gaps">
     <h2>Not covered here</h2>
-    <ul>
-        <li>The 56 machines are not exercised one by one. Group C covers one tier of each
-            kind; the others differ only by the capacity multiplier.</li>
-        <li>Multiplayer.</li>
-        <li>Another mod's custom items flowing through these machines.</li>
-        <li>Several items need a save further along than the test save, or a particular day
-            or season.</li>
-    </ul>
+    <ul>/*__GAPS__*/<li>none</li>/*__END__*/</ul>
 </div>
 
 </div>
@@ -490,7 +504,18 @@ body:not(.ready) .note { pointer-events: none; opacity: 0.45; }
 <script>
 const GROUPS = /*__GROUPS__*/[]/*__END__*/;
 const SMOKE = /*__KEY__*/[]/*__END__*/;
-const CONFIRMED = /*__CONFIRMED__*/[]/*__END__*/;
+// key -> "pass" | "fail" | "skip", from the tick boxes in TESTING.md. The page starts
+// in this state before the database has a say, so a checklist that is already filled in
+// does not open looking empty.
+const SEEDED = /*__SEEDED__*/{}/*__END__*/;
+
+// Every status a row can hold besides "open". A third one, "skip", was added on
+// 2026-11-27: two items in section N are not failures, they are things that cannot be
+// checked on this machine, and recording them as failures made the page lie about the
+// build. "Not applicable" is a real answer and deserves its own button.
+const STATES = ["pass", "fail", "skip"];
+
+const BADGE = { pass: "confirmed", fail: "failed", skip: "n/a" };
 
 const TOTAL = GROUPS.reduce((n, g) => n + g.items.length, 0);
 const state = new Map();          // id -> {status, note}
@@ -558,7 +583,7 @@ function build()
             if (SMOKE.includes(id)) { row.dataset.smoke = "1"; }
 
             let flag = "";
-            if (CONFIRMED.includes(item.key)) { flag = '<span class="flag done">confirmed</span>'; }
+            if (SEEDED[item.key]) { flag = '<span class="flag s-' + SEEDED[item.key] + '">' + BADGE[SEEDED[item.key]] + '</span>'; }
             else if (SMOKE.includes(id)) { flag = '<span class="flag key">smoke test</span>'; }
 
             row.innerHTML =
@@ -569,6 +594,8 @@ function build()
                 + 'title="Passed" aria-label="Test ' + id + ' passed">OK</button>'
                 + '<button type="button" data-set="fail" aria-pressed="false" '
                 + 'title="Failed" aria-label="Test ' + id + ' failed">X</button>'
+                + '<button type="button" data-set="skip" aria-pressed="false" '
+                + 'title="Cannot be tested here" aria-label="Test ' + id + ' cannot be tested">N/A</button>'
                 + '</div>'
                 + '<textarea class="note" rows="1" placeholder="note..." '
                 + 'id="note-' + id + '" aria-label="Note for test ' + id + '"></textarea>';
@@ -595,13 +622,14 @@ function paint()
 {
     let pass = 0;
     let fail = 0;
+    let skip = 0;
     const per = {};
 
     for (const row of document.querySelectorAll(".row"))
     {
         const key = row.dataset.key;
         const rec = state.get(key) || {};
-        const st = rec.status === "pass" || rec.status === "fail" ? rec.status : "open";
+        const st = STATES.includes(rec.status) ? rec.status : "open";
         row.dataset.status = st;
 
         for (const b of row.querySelectorAll(".state button"))
@@ -614,6 +642,7 @@ function paint()
 
         if (st === "pass") { pass++; }
         if (st === "fail") { fail++; }
+        if (st === "skip") { skip++; }
 
         const g = row.dataset.group;
         per[g] = per[g] || { done: 0, all: 0 };
@@ -623,15 +652,18 @@ function paint()
         const show = filter === "all"
             || (filter === "open" && st === "open")
             || (filter === "fail" && st === "fail")
+            || (filter === "skip" && st === "skip")
             || (filter === "key" && row.dataset.smoke === "1");
         row.classList.toggle("hidden", !show);
     }
 
     document.getElementById("n-pass").textContent = ready ? pass : "-";
     document.getElementById("n-fail").textContent = ready ? fail : "-";
-    document.getElementById("n-left").textContent = ready ? TOTAL - pass - fail : "-";
+    document.getElementById("n-skip").textContent = ready ? skip : "-";
+    document.getElementById("n-left").textContent = ready ? TOTAL - pass - fail - skip : "-";
     document.getElementById("m-pass").style.width = ready ? (pass / TOTAL * 100) + "%" : "0%";
     document.getElementById("m-fail").style.width = ready ? (fail / TOTAL * 100) + "%" : "0%";
+    document.getElementById("m-skip").style.width = ready ? (skip / TOTAL * 100) + "%" : "0%";
 
     for (const el of document.querySelectorAll("[data-gcount]"))
     {
@@ -802,9 +834,9 @@ async function connect()
 // answers. Without this the page opens with every box empty while its own "confirmed"
 // flags say otherwise, which is how it looked like nothing had ever been saved. Anything
 // the store delivers overwrites these, including turning one back off.
-for (const key of CONFIRMED)
+for (const key of Object.keys(SEEDED))
 {
-    state.set(key, { status: "pass", note: "" });
+    state.set(key, { status: SEEDED[key], note: "" });
 }
 
 build();
