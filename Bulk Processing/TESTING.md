@@ -199,8 +199,9 @@ For each: the tooltip's number is what it actually accepts, and the output is th
       Pickles, Vinegar.
 - [x] **50.** ^aged-roe-off-default Aged Roe is ON by default, like the other nine added products, and ages
       properly. It used to be off; the note in `machines/cask.json` says why that was
-      inconsistent. (The key still reads `-off-default` from the old wording. Keys do not
-      change once assigned.)
+      inconsistent. *Confirmed 2026-11-26, re-checked after the default was flipped: on
+      without being switched on, and it ages.* (The key still reads `-off-default` from
+      the old wording. Keys do not change once assigned.)
 - [x] **51.** ^turning-product-off-removes Turning a product off removes it from the machine without affecting the rest.
 - [x] **52.** ^output-stack-equals-capacity Output stack equals capacity: a Copper Cask returns 10.
 
