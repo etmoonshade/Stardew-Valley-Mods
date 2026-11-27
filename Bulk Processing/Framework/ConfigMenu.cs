@@ -181,8 +181,15 @@ namespace BulkProcessing.Framework
             // Only machines that actually have a choice. A dropdown holding one value is
             // not a setting, and fourteen of them with three worth opening is worse than
             // saying nothing: it invites clicking through all of them to find out which.
+            //
+            // "A choice" includes a machine set to a style that is no longer installed,
+            // which is why this counts OptionsFor rather than StylesFor. Removing an art
+            // pack used to strand the setting: the machine quietly wore Stock, and the row
+            // that would have let the player say so had vanished with the pack, because
+            // one installed style is not more than one. The config outlived the artwork
+            // and there was no way back.
             List<MachineDefinition> choosable = this.Definitions()
-                .Where(definition => this.StylesFor(definition).Length > 1)
+                .Where(definition => this.OptionsFor(definition).Length > 1)
                 .ToList();
 
             if (choosable.Count == 0)
@@ -195,12 +202,12 @@ namespace BulkProcessing.Framework
 
             api.AddParagraph(this.Manifest, () => this.Line(
                 "config.appearance.intro",
-                "Stock is this pack's own artwork. Other entries are folders under assets, here or in any art pack you have installed. Only machines with more than one option are listed."));
+                "Stock is this pack's own artwork. Other entries are folders under assets, here or in any art pack you have installed. Machines with only one option are left out, except where the style you chose is no longer installed - those stay so you can change them back."));
 
             foreach (MachineDefinition definition in choosable)
             {
                 MachineDefinition captured = definition;
-                string[] styles = this.StylesFor(captured);
+                string[] installed = this.StylesFor(captured);
 
                 api.AddTextOption(
                     this.Manifest,
@@ -208,8 +215,37 @@ namespace BulkProcessing.Framework
                     value => this.GetConfig().ArtStyles[captured.Id] = value,
                     () => captured.Name ?? captured.Id,
                     null,
-                    styles);
+                    this.OptionsFor(captured),
+                    value => installed.Contains(value, StringComparer.OrdinalIgnoreCase)
+                        ? value
+                        : this.Strings.NotInstalled(value));
             }
+        }
+
+        /// <summary>
+        /// The styles to offer for one machine: those installed, plus the one it is set to
+        /// if that has gone away.
+        /// </summary>
+        /// <remarks>
+        /// The stale value is offered rather than erased. Writing Stock into the config
+        /// the moment a style goes missing would self-heal the menu and throw the player's
+        /// choice away with it - and the commonest reason a folder is missing for one
+        /// startup is that an art pack is being updated. Showing it, marked, lets them
+        /// change it if they meant to and costs them nothing if they did not.
+        ///
+        /// Read at page-build time, which is once, at GameLaunched. That matches
+        /// ArtStyles, which scans the folders in its own constructor: neither notices a
+        /// folder appearing or vanishing mid-session, and both agree about it.
+        /// </remarks>
+        private string[] OptionsFor(MachineDefinition definition)
+        {
+            string[] installed = this.StylesFor(definition);
+            string chosen = this.GetConfig().ArtStyleFor(definition.Id);
+
+            if (installed.Contains(chosen, StringComparer.OrdinalIgnoreCase))
+                return installed;
+
+            return installed.Append(chosen).ToArray();
         }
 
         /// <summary>The art styles offered for one machine, default first.</summary>

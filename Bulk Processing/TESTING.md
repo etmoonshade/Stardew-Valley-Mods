@@ -537,6 +537,26 @@ nothing else with it.
       second line means a game update gave another machine a roll that this mod is now
       silently taking away, and the code needs a look rather than the log.
 
+
+## P. An art pack coming and going
+
+Removing an art pack a machine was set to used to strand the setting. The machine quietly
+wore Stock - correct - but the row that would have let the player say so had gone with the
+pack, because the Appearance page lists only machines with more than one option and there
+was now one. The config outlived the artwork and there was no way back to it.
+
+- [ ] **107.** ^art-pack-removed-still Set a machine to an art style, then remove that style's folder entirely.
+      The machine must STILL appear on the Appearance page, with its dropdown showing
+      `<style> (not installed)`, and picking Stock must work. The log should carry the
+      WARN naming the style asked for, the style used and the file it wanted.
+- [ ] **108.** ^art-pack-put-back-setting Put the folder back without touching the setting. The machine should return
+      to that style on its own. This is the point of marking the stale value rather than
+      quietly rewriting it to Stock: the commonest reason a folder is missing for one
+      startup is an art pack being updated, and a mod that erases the choice would make
+      that a silent loss.
+- [ ] **109.** ^machine-one-style-still A machine with exactly one style and no stale setting is still LEFT OUT of
+      the page. The fix must not turn the Appearance page into fourteen dropdowns holding
+      one value each.
 ---
 
 ## Known gaps

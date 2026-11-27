@@ -130,6 +130,17 @@ namespace BulkProcessing.Framework
             return translation.HasValue() ? translation.ToString() : $"Needs {count} coal.";
         }
 
+        /// <summary>An art style a machine is set to that is no longer on disk.</summary>
+        /// <remarks>
+        /// Marked rather than hidden, so the dropdown shows the player what their setting
+        /// actually says instead of a value that silently is not being used.
+        /// </remarks>
+        public string NotInstalled(string style)
+        {
+            Translation translation = this.Mine.Get("config.appearance.notInstalled", new { style });
+            return translation.HasValue() ? translation.ToString() : $"{style} (not installed)";
+        }
+
         /// <summary>The name of a tier, e.g. "Copper".</summary>
         public string TierName(Tier tier)
         {
