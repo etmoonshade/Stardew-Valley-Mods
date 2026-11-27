@@ -415,6 +415,13 @@ For each: the tooltip's number is what it actually accepts, and the output is th
       explained - it was intermittent and would not reproduce on the previous build
       either. Tick it when satisfied the doubling belongs to another mod; several in that
       install replace menus wholesale.
+
+      Say the conclusion honestly: this mod SHOULD NOT be able to cause this, and no
+      mechanism was found on two separate readings. But since it cannot be reproduced in
+      any context, it cannot be ruled out 100%. "We looked and found nothing" is weaker
+      than it sounds. The same note is on `ConfigMenu.Register`, which is where someone
+      chasing it next would look first. If it returns, the first useful fact is whether
+      it survives removing this mod.
 - [ ] **89.** ^ships-no-artwork-so It ships no artwork, so it should log an ERROR per tier and wear the vanilla
       Slime Egg-Press sprite. That is the intended lesson, not a defect.
 - [ ] **90.** ^pack-s-mead2-product The pack's `Mead2` product appears alongside vanilla's Mead; its `Beer`

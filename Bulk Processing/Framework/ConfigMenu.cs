@@ -80,6 +80,31 @@ namespace BulkProcessing.Framework
         }
 
         /// <summary>Build the menu, if Generic Mod Config Menu is installed.</summary>
+        /// <remarks>
+        /// Called once, from GameLaunched. If it is ever called twice, every page and
+        /// every option below appears twice, so keep it that way.
+        ///
+        /// ABOUT THE DOUBLED "Mod Options" BUTTON. On 2026-11-26 the vanilla Options page
+        /// was seen with two of GMCM's own "Mod Options" buttons stacked on each other,
+        /// while this mod was installed. It has not reproduced since, on that build or on
+        /// the one before it, and there are no steps that bring it back.
+        ///
+        /// The known cause is a mod stashing and replacing GameMenu, which makes GMCM
+        /// insert its button a second time. This mod should not be able to do that:
+        ///
+        ///   - it contains no menu code at all. No activeClickableMenu, no GameMenu, no
+        ///     IClickableMenu, no MenuChanged handler, no Harmony. Three SMAPI events
+        ///     and the api.Register below.
+        ///   - the one moment it does anything unusual with a menu open is Rebuild, which
+        ///     fires about sixty InvalidateCache calls from inside GMCM's Save callback.
+        ///     SMAPI's CoreAssetPropagator contains the word "menu" zero times, so
+        ///     propagating an invalidated asset cannot construct or replace one.
+        ///
+        /// That is as far as reading the code goes, and it is not a proof. A bug that
+        /// cannot be reproduced in any context cannot be ruled out 100%, and "we looked
+        /// and found no mechanism" is a weaker statement than it sounds. If it turns up
+        /// again, the first thing worth knowing is whether it survives removing this mod.
+        /// </remarks>
         public void Register()
         {
             IGenericModConfigMenuApi api = this.Helper.ModRegistry
