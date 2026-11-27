@@ -213,9 +213,26 @@ For each: the tooltip's number is what it actually accepts, and the output is th
       Furnace at 0.5 leaves the Furnace at vanilla speed while everything else is doubled.
       Each machine's tooltip shows the effective figure.
 - [x] **58.** ^slider-range-reaches-16 The slider range reaches **16**, not 8.
-- [ ] **59.** ^dehydrator-unaffected-any-speed The Dehydrator is unaffected by any speed setting, even at 16. Vanilla uses
-      a whole-day timer, so there is nothing for the multiplier to divide. Confirm it
-      still finishes next morning rather than doing something strange.
+- [x] **59.** ^dehydrator-unaffected-any-speed The Dehydrator DOES respond to the speed setting. The key says otherwise
+      because keys never change once assigned, and this item used to claim the opposite.
+      *Confirmed 2026-11-26.* At speed 1 a vanilla Dehydrator and all four bulk ones
+      loaded at 4:30pm showed the same remaining time; at 16 the bulk ones showed one
+      hour.
+
+      Those are the figures the game's own arithmetic gives. Vanilla sets the timer from
+      `DaysUntilReady: 1` through `Utility.CalculateMinutesUntilMorning`, which is
+      `(minutes from now until 2:00am) + 400` - at 4:30pm, 970 minutes. The day has only
+      570 minutes of play left in it, and the extra 400 is the overnight catch-up that
+      lands the machine at 6am, so an unmodified Dehydrator can never finish on the day it
+      was loaded whatever time that is. Then `Object.OutputMachine` runs the result
+      through `ApplyQuantityModifiers` with the machine's `ReadyTimeModifiers` - which is
+      where the speed option lives - unconditionally, day-based rules included. 970 / 16
+      is 60.625, truncated to 60.
+
+      What this is NOT is a machine that waits for the next morning. The timer is a plain
+      minute count assigned once at load, so anything that moves the clock runs it down.
+      Advancing and rewinding the clock will finish a vanilla Dehydrator the same day, and
+      that is the game, not this mod.
 - [ ] **60.** ^cask-speed-works-goes Cask speed works - it goes through the same per-machine setting, applied
       inside the output method rather than as a rule modifier.
 - [ ] **61.** ^each-machine-toggle-set Each machine toggle set off removes all four tiers from shops and crafting,

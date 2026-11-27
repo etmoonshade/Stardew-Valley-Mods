@@ -245,7 +245,7 @@ namespace BulkProcessing.Framework
                 () => this.GetConfig().ProcessingSpeed,
                 value => this.GetConfig().ProcessingSpeed = value,
                 () => this.Line("config.ProcessingSpeed.name", "All machines"),
-                () => this.Line("config.ProcessingSpeed.description", "2 means twice as fast. The dehydrator is unaffected, because it finishes next morning however much is in it."),
+                () => this.Line("config.ProcessingSpeed.description", "2 means twice as fast. Every machine, the dehydrator included - at 16 that one is ready in about an hour instead of next morning."),
                 MinSpeed, MaxSpeed, SpeedStep);
 
             api.AddBoolOption(

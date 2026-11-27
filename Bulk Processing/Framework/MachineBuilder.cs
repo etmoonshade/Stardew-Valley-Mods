@@ -170,9 +170,15 @@ namespace BulkProcessing.Framework
         /// <summary>Add the player-facing speed setting as a ready-time modifier.</summary>
         /// <remarks>
         /// A modifier rather than a rewritten MinutesUntilReady, so the untouched figure
-        /// stays visible in the data, and a machine using DaysUntilReady - the dehydrator -
-        /// is left alone, as it should be: a dehydrator finishes next morning however much
-        /// is in it, which is the point of the thing.
+        /// stays visible in the data.
+        ///
+        /// This reaches the dehydrator too, which the comment here used to deny. A rule
+        /// with DaysUntilReady is not exempt: Object.OutputMachine turns the day count
+        /// into minutes - (minutes from now until 2:00am) + 400 - and then runs THAT
+        /// through ApplyQuantityModifiers with these modifiers, in the same line either
+        /// kind of rule arrives at. So a dehydrator at speed 16 is ready in an hour rather
+        /// than next morning. Measured in game on 2026-11-26 and left as it is: a player
+        /// who moves the slider means the dehydrator too.
         /// </remarks>
         private static void ApplySpeed(MachineData machine, string modId, float speed)
         {

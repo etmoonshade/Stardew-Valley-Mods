@@ -73,7 +73,7 @@
     "config.BatchLimit.values.unlimited": "No output limit (may lose items)",
     "config.difficulty.stackNote": "The game currently reports a maximum stack of {{size}}.",
     "config.ProcessingSpeed.name": "All machines",
-    "config.ProcessingSpeed.description": "2 means twice as fast. The dehydrator is unaffected, because it finishes next morning however much is in it.",
+    "config.ProcessingSpeed.description": "2 means twice as fast. Every machine, the dehydrator included - at 16 that one is ready in about an hour instead of next morning.",
     "config.speed.perMachine": "Per Machine",
     "config.speed.perMachine.intro": "These multiply the figure above, so 1 means no change. An overall speed of 2 with a furnace at 0.5 leaves the furnace at vanilla speed while everything else is doubled.",
     "config.PreserveQuality.name": "Keep input quality",

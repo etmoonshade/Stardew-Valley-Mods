@@ -14,7 +14,7 @@
                 "Shop": "SeedShop",
                 "Condition": "PLAYER_HAS_CRAFTING_RECIPE Current Dehydrator"
             },
-            "Notes": "Vanilla uses DaysUntilReady rather than MinutesUntilReady on all three rules, so a dehydrator always finishes next morning however much is in it. That is a flat once-per-day timer rather than a duration, so the speed option below has nothing to divide and will not affect this machine. Left as vanilla has it rather than converted to minutes, since the once-a-day rhythm is the point of the thing. Already a 5-to-1 machine in vanilla, so five times capacity goes in."
+            "Notes": "Vanilla uses DaysUntilReady rather than MinutesUntilReady on all three rules. That is not a flat once-a-day timer: the game turns it into a minute count at the moment the machine is loaded, (minutes from now until 2:00am) + 400, so an unmodified dehydrator always lands at 6am the next morning but is running an ordinary countdown while it does. Left as vanilla has it rather than converted to minutes, since the once-a-day rhythm is the point of the thing. The speed option DOES still apply - Object.OutputMachine runs the figure through ApplyQuantityModifiers whether it came from days or from minutes - so at 16 a dehydrator loaded at 4:30pm is ready in an hour. This note used to claim the opposite, which was true of the Content Patcher build, where there was no ready-time modifier at all. Already a 5-to-1 machine in vanilla, so five times capacity goes in."
         }
     ]
 }
