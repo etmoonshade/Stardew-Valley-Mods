@@ -454,9 +454,25 @@ nothing else with it.
       version does not - in particular none of them should play `Ship` unless vanilla
       does, which the Cask, Keg, Cheese Press, Loom, Mayonnaise Machine and Preserves Jar
       all do.
-- [ ] **105.** ^bulk-wood-chipper-does The bulk Wood Chipper does NOT wobble while working. Vanilla sets
+- [x] **105.** ^bulk-wood-chipper-does The bulk Wood Chipper does NOT wobble while working. Vanilla sets
       `WobbleWhileWorking: false` on it alone, and this mod used to force it true on
-      everything. The other thirteen do wobble, because vanilla says so.
+      everything. The other thirteen do wobble, because vanilla says so. *Confirmed
+      2026-11-26.*
+
+      It does look wrong, and it is not just the wobble. The Wood Chipper has no
+      `WobbleWhileWorking`, no `ShowNextIndexWhileWorking` and no `WorkingEffects` - so a
+      chipper grinding away for 180 minutes is pixel-for-pixel a chipper doing nothing.
+      Seven other entries in `Data/Machines` also have no working feedback, and every one
+      of them has a reason: the Soda Machine and Coffee Maker finish instantly, the Bee
+      House, Tapper and Heavy Tapper are multi-day outdoor things nobody watches, and the
+      Solar Panel has no timer at all. The Wood Chipper is the only machine in the game
+      that runs a real intra-day timer and shows nothing for it, which makes it look like
+      an oversight rather than a decision.
+
+      Left alone regardless. Giving it a wobble would be this mod changing a vanilla
+      machine's presentation to suit an opinion, which is the thing the whole of section
+      O exists to stop. If it is ever worth fixing it is worth fixing for the vanilla
+      chipper too, and that is a one-line content pack, not this.
 - [ ] **106.** ^exactly-one-debug-line Exactly ONE debug line appears saying a stack roll was dropped, and it names
       the **Loom**. Quality pass-through replaces the Loom's random double, and across all
       fourteen vanilla bases that is the only output with a `StackModifiers` at all. A
