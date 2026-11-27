@@ -559,6 +559,24 @@ was now one. The config outlived the artwork and there was no way back to it.
       one value each.
 ---
 
+## Q. Text the player reads
+
+Three config tooltips used to be hard-coded English with no translation key: the pack a
+machine came from, a cask product's days per quality step, and a machine's effective
+speed. Each now has a key with the live value as a token. The failure mode if a token name
+is wrong is that the player reads a literal `{{days}}`, so the point of this item is to
+look at the words.
+
+- [ ] **110.** ^three-config-tooltips-read Open the config menu and read three tooltips. On **Cask Products**, every
+      row's tooltip should read a number followed by "days per quality step, doubled for
+      the last one." - a number, not `{{days}}`. On **Machine Options -> Per Machine**,
+      every row's tooltip should read "Currently 1x overall." and should change when the
+      overall speed above it moves. With the example content pack installed, the
+      Slime Egg-Press row on **Machine Toggles** should have the tooltip "From Bulk
+      Processing - Example Extension".
+
+---
+
 ## Known gaps
 
 - The 56 machines are not individually exercised. Section C covers one tier of each kind;

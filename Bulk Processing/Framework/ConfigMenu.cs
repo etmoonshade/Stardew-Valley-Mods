@@ -170,7 +170,12 @@ namespace BulkProcessing.Framework
                     () => this.GetConfig().IsMachineEnabled(captured.Id),
                     value => this.GetConfig().EnabledMachines[captured.Id] = value,
                     () => captured.Name ?? captured.Id,
-                    () => captured.SourceLabel == null ? null : this.Line("config.machine.from", "From " + captured.SourceLabel));
+                    () => captured.SourceLabel == null
+                        ? null
+                        : this.Line(
+                            "config.machine.from",
+                            new { source = captured.SourceLabel },
+                            $"From {captured.SourceLabel}"));
             }
         }
 
@@ -353,7 +358,11 @@ namespace BulkProcessing.Framework
         {
             float effective = this.GetConfig().SpeedFor(id);
             string shown = effective.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture);
-            return $"Currently {shown}x overall.";
+
+            return this.Line(
+                "config.speed.effective",
+                new { speed = shown },
+                $"Currently {shown}x overall.");
         }
 
         private void BuildProductsPage(IGenericModConfigMenuApi api)
@@ -389,7 +398,8 @@ namespace BulkProcessing.Framework
                         () => this.Strings.ProductName(owner, captured),
                         () => this.Line(
                             "config.product.days",
-                            FormatDays(captured.DaysPerStep)));
+                            new { days = FormatDays(captured.DaysPerStep) },
+                            $"{FormatDays(captured.DaysPerStep)} days per quality step, doubled for the last one."));
                 }
             }
         }
@@ -431,13 +441,10 @@ namespace BulkProcessing.Framework
         {
             int size = StackLimit.Detect();
 
-            Translation translation = this.Helper.Translation.Get(
+            return this.Line(
                 "config.difficulty.stackNote",
-                new { size });
-
-            return translation.HasValue()
-                ? translation.ToString()
-                : $"The game currently reports a maximum stack of {size}.";
+                new { size },
+                $"The game currently reports a maximum stack of {size}.");
         }
 
         /// <summary>A translated line, or the English fallback when the key is missing.</summary>
@@ -451,10 +458,29 @@ namespace BulkProcessing.Framework
             return translation.HasValue() ? translation.ToString() : fallback;
         }
 
+        /// <summary>A translated line with live values in it, or the English fallback.</summary>
+        /// <remarks>
+        /// Every live value goes in as a TOKEN. Baking one into the English fallback and
+        /// leaving the key tokenless means a translator who adds that key silently replaces
+        /// a live figure with a fixed sentence - their text would read "4 days per quality
+        /// step" forever, whatever the definition says. Three lines had that shape before
+        /// this overload existed: the pack a machine came from, a product's days per step,
+        /// and a machine's effective speed.
+        /// </remarks>
+        private string Line(string key, object tokens, string fallback)
+        {
+            Translation translation = this.Helper.Translation.Get(key, tokens);
+            return translation.HasValue() ? translation.ToString() : fallback;
+        }
+
+        /// <summary>A product's days-per-step as a number, for the tooltip to put in a sentence.</summary>
+        /// <remarks>
+        /// The NUMBER only. The sentence around it is a translation, so this must not
+        /// contain one - see the token note on <see cref="Line(string, object, string)"/>.
+        /// </remarks>
         private static string FormatDays(double days)
         {
-            string rounded = days.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture);
-            return $"{rounded} days per quality step, doubled for the last one.";
+            return days.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture);
         }
 
         private static TEnum Parse<TEnum>(string value, TEnum fallback) where TEnum : struct
