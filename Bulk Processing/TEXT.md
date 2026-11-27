@@ -13,6 +13,12 @@ A `{{token}}` is filled in at runtime. Tokens may be moved or repeated within a
 string but must not be deleted: a token dropped from a string takes a live
 number out of the game and replaces it with nothing.
 
+`tools/validate` enforces the structure - that every key the code asks for exists,
+that nothing here is unreachable, and that every `{{token}}` a string quotes is one
+its call site actually supplies. It has no opinion whatever about the wording.
+
+Regenerate this file after editing: `python tools/text_review.py`.
+
 ## The machines themselves
 
 Item names and tooltips, written into `Data/BigCraftables` and

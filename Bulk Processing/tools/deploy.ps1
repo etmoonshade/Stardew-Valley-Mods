@@ -1,4 +1,4 @@
-# Build a release copy into the test builds folder, and prove what landed there.
+﻿# Build a release copy into the test builds folder, and prove what landed there.
 #
 # Always a CLEAN build. An incremental build of unchanged sources was observed to produce
 # a different binary from a clean one on 2026-11-25, which makes a hash comparison
@@ -78,7 +78,23 @@ if ($LASTEXITCODE -ne 0)
 $validator = Join-Path $project "tools\validate\bin\Debug\net10.0\validate.dll"
 if (Test-Path -LiteralPath $validator)
 {
+    # Twice, because neither run is a superset of the other. The deployed folder has the
+    # DLL, so the API visibility check can read it; the source tree has Framework/, so the
+    # translation checks can read the lookups out of it. Running only the deployed folder
+    # would leave the translation checks never firing on a deploy, which is the same as
+    # not having them.
     dotnet $validator $target
+    if ($LASTEXITCODE -ne 0)
+    {
+        throw "validation failed against the deployed folder"
+    }
+
+    Write-Output ""
+    dotnet $validator $project
+    if ($LASTEXITCODE -ne 0)
+    {
+        throw "validation failed against the source tree"
+    }
 }
 else
 {

@@ -96,6 +96,15 @@ namespace BulkProcessing.Tools
             CheckApiIsPublic(Path.Combine(root, "BulkProcessing.dll"));
             CheckCapacityLadder();
 
+            // Structure only: which keys exist and which tokens they are given. Never the
+            // wording, which is the author's to rewrite whenever they like.
+            if (!I18nCheck.TryRun(root, Check, Warn))
+            {
+                Console.WriteLine();
+                Console.WriteLine("skip  no Framework/ beside the definitions, so the translation checks did not run");
+                Console.WriteLine("      (point this at the source tree to include them)");
+            }
+
             Console.WriteLine();
             Console.WriteLine($"{merged.Count} definitions, {Checks} checks, {Failures} failures, {Warnings} warnings.");
             return Failures == 0 ? 0 : 1;

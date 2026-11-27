@@ -59,7 +59,7 @@ machines/       the 14 machine definitions - the data
 assets/         sprite styles, one folder each
 i18n/           translations, maintained by hand
 examples/       a worked content pack
-tools/          deploy.ps1, validate, testbench, ilpeek
+tools/          deploy.ps1, validate, testbench, text_review.py, ilpeek
 TESTING.md      the in-game checklist; tools/testbench renders it as a tickable page
 TEXT.md         every string a player can see, and where they see it
 ```
@@ -74,17 +74,23 @@ is patched - cannot occur, because no count is ever copied.
 
 What is left to check is the definitions themselves, and `tools/validate` does that against
 the mod's **own** classes and validator rather than a copy of them, so it cannot drift from
-what the mod will accept. It is 256 checks over the 14 definitions, and it was
-mutation-tested: days written as minutes, a sprite name that no longer matches the files,
-an unqualified `DeriveFrom`, a tooltip token nothing supplies, a machine that animates but
-ships only one frame, and a duplicate id are each caught.
+what the mod will accept. Every check was mutation-tested: days written as minutes, a
+sprite name that no longer matches the files, an unqualified `DeriveFrom`, a tooltip token
+nothing supplies, a machine that animates but ships only one frame, a duplicate id, a
+translation key the code looks up and the file does not have, an entry in the file nothing
+looks up, and a string asking for a token nothing supplies are each caught.
+
+It wants running **twice**, because neither run is a superset of the other:
 
 ```
 dotnet tools/validate/bin/Debug/net10.0/validate.dll bin/Debug/net6.0
+dotnet tools/validate/bin/Debug/net10.0/validate.dll .
 ```
 
-Point it at a built mod folder rather than the source tree: two of the checks read the DLL,
-and it says so and skips them if there is no DLL beside the definitions.
+The first is 256 checks. A built mod folder has the DLL, so the two checks that read it for
+API visibility can run. The second is 425, because the source tree has `Framework/`, so the
+translation checks can read the key lookups out of it. Each run says which checks it had to
+skip and why. `tools/deploy.ps1` does both and fails on either.
 
 ### Other people can add machines
 
@@ -262,6 +268,12 @@ line listed twice.
 
 Every string a player can read is in `i18n/default.json`, and `TEXT.md` lists all of them
 grouped by where they appear, so the wording can be reviewed without reading the code.
+
+The validator checks that file against the lookups in the source: a key the code asks for
+and the file does not have, an entry nothing looks up, and a string quoting a `{{token}}`
+that its call site does not supply are all failures. It checks **structure only** and never
+wording - the text is there to be rewritten, and nothing in the build has an opinion about
+what it says.
 
 Three kinds of player-visible text deliberately come from somewhere else: the machine row
 labels in the config menu, which come from each definition's `Name` so that a content
