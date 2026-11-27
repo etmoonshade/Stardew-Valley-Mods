@@ -142,9 +142,46 @@ namespace BulkProcessing.Framework
                         this.Monitor);
 
                 this.ApplyMessages(built, machine);
+                this.WarnMissingSecondFrame(machine, vanilla, config.ArtStyleFor(machine.Definition.Id));
 
                 machines[machine.MachineKey] = built;
             }
+        }
+
+        /// <summary>
+        /// Say so when a machine the game animates has no second frame to animate with.
+        /// </summary>
+        /// <remarks>
+        /// ArtStyles.Load repeats the first frame when a style has no "(working)" or
+        /// "(ready)" file, which is correct for the nine machines that never draw index 1
+        /// and silently wrong for the five that do: the machine then looks the same busy
+        /// as idle, and nothing says why.
+        ///
+        /// Whether the game draws index 1 is not this mod's decision - it is
+        /// ShowNextIndexWhileWorking and ShowNextIndexWhenReady on the machine being
+        /// scaled, which the clone brings along - so the two are asked together here
+        /// rather than a list of five machines being kept by hand.
+        ///
+        /// Silent when there is NO art at all: that is a louder fault and EditBigCraftables
+        /// already reports it, including the path it wanted.
+        /// </remarks>
+        private void WarnMissingSecondFrame(BulkMachine machine, MachineData vanilla, string style)
+        {
+            if (!vanilla.ShowNextIndexWhileWorking && !vanilla.ShowNextIndexWhenReady)
+                return;
+
+            if (!this.Art.Has(style, machine.Tier, machine.SpriteName)
+                || this.Art.HasSecondFrame(style, machine.Tier, machine.SpriteName))
+            {
+                return;
+            }
+
+            string when = vanilla.ShowNextIndexWhenReady ? "ready" : "working";
+            this.Monitor.LogOnce(
+                $"{machine.InternalName} has no second animation frame, so it will look the same {when} as idle. "
+                + $"Expected assets/<style>/{machine.Tier.Key} {machine.SpriteName} ({when}).png beside the sprite it did find. "
+                + $"The game draws the second frame for this machine because {machine.Definition.DeriveFrom} does.",
+                LogLevel.Error);
         }
 
         /// <summary>Replace vanilla's "needs one" messages with the bulk counts.</summary>

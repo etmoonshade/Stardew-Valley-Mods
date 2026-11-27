@@ -30,15 +30,6 @@ namespace BulkProcessing.Framework
         /// holding this pack's own artwork.</summary>
         public const string Default = "Stock";
 
-        /// <summary>Suffixes for the second animation frame, in the order they are tried.</summary>
-        /// <remarks>
-        /// A machine entry can show a different sprite while it works or once it is ready,
-        /// and both are the same thing to the game: index 1 of a two-frame texture. The
-        /// pack names them for what they mean rather than for the index, so both spellings
-        /// are accepted.
-        /// </remarks>
-        private static readonly string[] SecondFrameSuffixes = { " (working)", " (ready)" };
-
         /// <summary>Each style, and the sources offering art for it, in load order.</summary>
         private readonly Dictionary<string, List<ArtSource>> Styles =
             new(StringComparer.OrdinalIgnoreCase);
@@ -86,6 +77,20 @@ namespace BulkProcessing.Framework
         public bool Has(string style, Tier tier, string spriteName)
         {
             return this.ResolveStyle(style, tier, spriteName) != null;
+        }
+
+        /// <summary>Whether a second animation frame exists, in the style that will be used.</summary>
+        /// <remarks>
+        /// Asked so a MISSING second frame can be reported. <see cref="Load"/> repeats the
+        /// first frame when there is none, which is right for a machine that never draws
+        /// index 1 and silently wrong for one that does: the machine then looks identical
+        /// working and idle. Deleting a "(working)" file used to produce exactly that with
+        /// nothing in the log, which is how it was found.
+        /// </remarks>
+        public bool HasSecondFrame(string style, Tier tier, string spriteName)
+        {
+            string resolved = this.ResolveStyle(style, tier, spriteName);
+            return resolved != null && this.FindSecond(resolved, tier, spriteName) != null;
         }
 
         /// <summary>
@@ -216,14 +221,14 @@ namespace BulkProcessing.Framework
 
         private Located FindBase(string style, Tier tier, string spriteName)
         {
-            return this.Find(style, $"{tier.Key} {spriteName}.png");
+            return this.Find(style, SpriteNaming.BaseFile(tier.Key, spriteName));
         }
 
         private Located FindSecond(string style, Tier tier, string spriteName)
         {
-            foreach (string suffix in SecondFrameSuffixes)
+            foreach (string file in SpriteNaming.SecondFrameFiles(tier.Key, spriteName))
             {
-                Located found = this.Find(style, $"{tier.Key} {spriteName}{suffix}.png");
+                Located found = this.Find(style, file);
                 if (found != null)
                     return found;
             }

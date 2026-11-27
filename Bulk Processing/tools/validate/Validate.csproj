@@ -33,6 +33,7 @@
     <Compile Include="..\..\Framework\DefinitionMerger.cs" />
     <Compile Include="..\..\Framework\Tiers.cs" />
     <Compile Include="..\..\Framework\CapacityLadder.cs" />
+    <Compile Include="..\..\Framework\SpriteNaming.cs" />
   </ItemGroup>
 
   <ItemGroup>

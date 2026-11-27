@@ -170,8 +170,51 @@ namespace BulkProcessing.Tools
             // machine needs telling the same thing.
             foreach (Tier tier in Tiers.All)
             {
-                string expected = $"Stock/{tier.Key} {spriteName}.png";
+                string expected = $"Stock/{SpriteNaming.BaseFile(tier.Key, spriteName)}";
                 Check(sprites.Contains(expected), $"{definition.Id}: no sprite at assets/{expected}");
+            }
+
+            CheckSecondFrames(definition, spriteName, sprites);
+        }
+
+        /// <summary>Within one style, a machine's second frames are all-or-nothing.</summary>
+        /// <remarks>
+        /// This cannot ask whether the game animates a given machine: that is
+        /// ShowNextIndexWhileWorking in Data/Machines, and this tool deliberately does not
+        /// load the game. The mod checks that at runtime and logs an ERROR naming the file
+        /// it wanted.
+        ///
+        /// What it CAN catch is the slip that actually happens - three tiers with a
+        /// "(working)" file and the fourth without - which produces one machine in a set
+        /// that stops animating, and which nothing else notices. A style with no second
+        /// frames at all is left alone: most machines never draw one.
+        /// </remarks>
+        private static void CheckSecondFrames(MachineDefinition definition, string spriteName, HashSet<string> sprites)
+        {
+            var styles = sprites
+                .Select(path => path.Substring(0, Math.Max(0, path.IndexOf('/'))))
+                .Where(style => style.Length > 0)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(style => style, StringComparer.OrdinalIgnoreCase);
+
+            foreach (string style in styles)
+            {
+                var have = new List<string>();
+                var missing = new List<string>();
+
+                foreach (Tier tier in Tiers.All)
+                {
+                    bool found = SpriteNaming
+                        .SecondFrameFiles(tier.Key, spriteName)
+                        .Any(file => sprites.Contains($"{style}/{file}"));
+
+                    (found ? have : missing).Add(tier.Key);
+                }
+
+                Check(
+                    have.Count == 0 || missing.Count == 0,
+                    $"{definition.Id}: style '{style}' has a second animation frame for "
+                    + $"{string.Join(", ", have)} but not {string.Join(", ", missing)}");
             }
         }
 

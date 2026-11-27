@@ -224,6 +224,14 @@ want a bulk-processing mod in the first place, and handling it would mean invent
 ladders nobody asked for. If a reason to support it ever turns up, the place to do it is
 StackLimit.Ladder.
 
+The same arithmetic bites from the other end, and a content pack can walk into it at a
+perfectly ordinary stack size. A machine's ceiling is the stack size divided by what one
+operation needs, so a machine wanting 100 items per operation - the Slime Egg-Press, in
+the example pack - tops out at 9 with vanilla's 999, and all four of its tiers collapse
+onto 9. Nothing is wrong and nothing is lost; the upgrades just stop meaning anything,
+and the only ways out are a bigger stack or a smaller ladder. Worth knowing before
+writing a definition for a hungry machine.
+
 **A mod-added rule whose output comes from a C# `OutputMethod`.** Everything else about
 another mod's rule scales, because scaling a rule means multiplying numbers in data. A
 rule that hands the decision to a C# method does not: the method decides the output stack

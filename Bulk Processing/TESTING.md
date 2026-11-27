@@ -276,8 +276,28 @@ For each: the tooltip's number is what it actually accepts, and the output is th
       entries setting `ShowNextIndexWhileWorking` or `ShowNextIndexWhenReady`, which are
       plain fields on the machine data and come through the clone. Nothing to do with
       `LoadEffects` or `WorkingEffects` - see section O.
-- [ ] **73.** ^both-frames-come-same Both frames come from the SAME style when a fallback happens - never one
-      style's idle frame with another's working frame.
+- [!] **73.** ^both-frames-come-same Both frames come from the SAME style when a fallback happens - never one
+      style's idle frame with another's working frame. **Reported half-failing
+      2026-11-26.** Removing the base sprite fell back to vanilla for BOTH frames, which
+      is the thing this item actually claims and it held. Removing only the `(working)`
+      sprite repeated the base frame, so the machine looked the same busy as idle - and
+      nothing said so in the log.
+
+      Repeating the frame is deliberate and stays: nine of the fourteen never draw index
+      1, and a content pack that ships one frame for one of those is complete, not broken.
+      What was missing was knowing WHICH machines that is safe for, and the answer is not
+      a list - it is `ShowNextIndexWhileWorking` and `ShowNextIndexWhenReady` on the
+      machine being scaled, which the clone brings along. Two checks now exist:
+
+      - the mod logs an ERROR naming the file it wanted, but only for a machine whose
+        vanilla entry says the game will draw the second frame
+      - `tools/validate` fails the build when a style has a second frame for some tiers of
+        a machine and not others, which is the slip that actually happens
+
+      RETEST BOTH HALVES. Remove `assets/Stock/Copper Furnace (working).png` and expect an
+      ERROR naming it on load; remove `assets/Stock/Copper Keg (working).png` and expect
+      silence, because a keg never draws it. Then run the validator and expect it to fail
+      on the first and pass on the second, for the same reason.
 
 ## I. The stack limit
 
