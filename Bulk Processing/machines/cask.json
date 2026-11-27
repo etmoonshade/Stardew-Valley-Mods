@@ -13,7 +13,6 @@
                 "Shop": "Carpenter",
                 "Condition": "PLAYER_HAS_CRAFTING_RECIPE Current Cask"
             },
-            "BubbleColor": "#bfbf00bf",
             "Aging": {
                 "InheritVanilla": true,
                 "Products": [

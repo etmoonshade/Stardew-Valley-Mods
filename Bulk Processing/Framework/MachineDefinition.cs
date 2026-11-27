@@ -106,21 +106,25 @@ namespace BulkProcessing.Framework
         /// </remarks>
         public Dictionary<string, double> DescriptionTokens { get; set; }
 
-        /// <summary>
-        /// A tint for the bubbles shown while the machine is loaded and working, as
-        /// "#rrggbbaa". Omit for no bubbles.
-        /// </summary>
-        /// <remarks>
-        /// The one piece of presentation that is declared rather than derived. Everything
-        /// else about how a machine looks and sounds comes from the clone of vanilla's
-        /// entry, including its own effects, so a bulk furnace still roars; this is the
-        /// pack's own signal that the thing in front of you is a bulk machine. The sprite
-        /// is not here either - it is read from vanilla's Data/BigCraftables entry, so a
-        /// machine with no art of its own looks like the machine it scales.
-        /// </remarks>
-        public string BubbleColor { get; set; }
+        // Note what is NOT here: presentation. There was a BubbleColor, a tint for an
+        // extra particle effect laid over the machine's own, and it was removed in favour
+        // of inheriting vanilla's presentation untouched. Two reasons, in order of weight.
+        //
+        // The game plays ONE entry from LoadEffects and ONE from WorkingEffects - the
+        // first whose condition passes, then it stops. Every machine here derives from a
+        // vanilla entry that already has a LoadEffects, so an appended second one could
+        // never run, and five of the fourteen already have a WorkingEffects too. The
+        // effect was therefore dead on all 56 machines on load and on 20 of them while
+        // working, and nobody noticed in testing, which is its own verdict.
+        //
+        // And the marker for "this is a bulk machine" is the artwork. It does not need a
+        // second one. A pack that wants its own effects can still have them: they come
+        // through the clone, so they belong on the machine this one derives from.
+        //
+        // A leftover BubbleColor in a content pack is ignored rather than an error, so
+        // nothing breaks by leaving one in.
 
-        // Note what is NOT here: the stats a machine increments. Vanilla keeps those in
+        // Also not here: the stats a machine increments. Vanilla keeps those in
         // StatsToIncrementWhenHarvested on the machine entry, and the clone brings them
         // along, so a bulk cheese press counts towards CheeseMade and GoatCheeseMade
         // without anything saying so. The data version has to restate them, because it

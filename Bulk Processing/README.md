@@ -175,8 +175,15 @@ explanatory text that had nowhere to live in the data version is now just text.
 ## What is unchanged, and what is worse
 
 - **Automate.** Automate 1.6+ drives everything through `Data/Machines`, so it sees the
-  same rules either way. `HasInput`/`HasOutput` are forced rather than inferred, which is
-  what its generic handler needs, but that is true of the data version too.
+  same rules either way. Nothing special is done for it: its `AutomationFactory` takes any
+  object with a `Data/Machines` entry, and it never reads `HasInput` or `HasOutput`.
+- **Presentation is inherited and nothing is added to it.** A bulk furnace roars and
+  shows its fire, a bulk keg bubbles in the colour of what is in it, and a bulk wood
+  chipper does not wobble - because that is what vanilla says for each of them. An extra
+  particle effect used to be laid over the top; it was removed once it turned out the
+  game plays only the FIRST matching entry in `LoadEffects` and `WorkingEffects`, so a
+  second one appended to vanilla's could never run on load and ran on only nine of the
+  fourteen while working. The marker for a bulk machine is its artwork.
 - **A DLL to recompile** when the game breaks binary compatibility. A content pack usually
   survives a game update because Content Patcher absorbs it.
 - **Save migration**, from first release onwards. The item ids are built by
@@ -187,6 +194,22 @@ explanatory text that had nowhere to live in the data version is now just text.
   released, so no save outside this machine contains these ids.
 - **The assets are duplicated.** `assets/` here is a copy of the Content Patcher pack's.
   That pack is now retired, so the copy beside it can go whenever you are sure.
+
+## What this mod will not do
+
+**It does not patch game code.** There is no Harmony anywhere in it; every machine is
+data written into `Data/Machines`, `Data/BigCraftables`, `Data/CraftingRecipes` and
+`Data/Shops`, and nothing else is touched. That is worth saying out loud because it is
+the difference between a mod that can be ruled out of a crash report at a glance and one
+that cannot. SMAPI marks a mod that patches code, and people reading a log work down that
+list first.
+
+The one place it costs something is the cask. Setting Cask Locations to Anywhere frees
+the four bulk casks, and the vanilla cask standing beside them still insists on a cellar,
+which looks like an oversight and is not: lifting that restriction means patching
+`Cask.IsValidCaskLocation`, and that one convenience is not worth what it does to the
+paragraph above. The Casks Anywhere mod already does exactly this and does it well. Use
+that.
 
 ## Known incompatibilities
 

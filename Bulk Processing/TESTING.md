@@ -19,6 +19,10 @@ Fourteen machine kinds x four tiers = 56 machines. 52 recipes (the Wood Chipper 
 purchase-only in vanilla, so it has none), 108 shop entries, 76 sprite files in the
 default art style, and three machines with alternative artwork.
 
+No Harmony. Everything is data written into `Data/Machines`, `Data/BigCraftables`,
+`Data/CraftingRecipes` and `Data/Shops`; nothing patches game code, and nothing else in
+the game is modified.
+
 ---
 
 ## A. Loading
@@ -241,7 +245,10 @@ For each: the tooltip's number is what it actually accepts, and the output is th
 - [x] **72.** ^second-frame-animates-while The second frame animates while working on the Furnace, Heavy Furnace,
       Charcoal Kiln and Fish Smoker, and while READY on the Loom. The two frames are
       stacked into one 16x64 texture in code, so a mismatch shows as a machine drawing the
-      wrong half.
+      wrong half. That list is not a choice this mod made: it is exactly the five vanilla
+      entries setting `ShowNextIndexWhileWorking` or `ShowNextIndexWhenReady`, which are
+      plain fields on the machine data and come through the clone. Nothing to do with
+      `LoadEffects` or `WorkingEffects` - see section O.
 - [ ] **73.** ^both-frames-come-same Both frames come from the SAME style when a fallback happens - never one
       style's idle frame with another's working frame.
 
@@ -403,6 +410,30 @@ but only if that mod's edit has already landed. That is why all four of our edit
       cannot be scaled: the called method decides the stack itself, so a full batch would
       produce one operation's worth. No vanilla rule on the fourteen does this, but a mod
       could. If one turns up, this is the symptom to recognise.
+
+## O. Presentation is vanilla's
+
+Nothing is added to how a machine looks or sounds. An extra bubble effect used to be, and
+was removed on 2026-11-26 after a review: the game plays only the FIRST entry in
+`LoadEffects` and in `WorkingEffects` whose condition passes, and all fourteen bases
+already have a `LoadEffects`, so an appended second one was unreachable on all 56 machines
+and reachable on only 36 while working. These items are the check that removing it took
+nothing else with it.
+
+- [ ] **104.** ^each-machine-looks-and Each machine looks and sounds exactly like the one it derives from. A bulk
+      Furnace roars and shows its fire; a bulk Keg bubbles in the colour of what is in it;
+      a bulk Preserves Jar does its own thing. No machine plays a sound its vanilla
+      version does not - in particular none of them should play `Ship` unless vanilla
+      does, which the Cask, Keg, Cheese Press, Loom, Mayonnaise Machine and Preserves Jar
+      all do.
+- [ ] **105.** ^bulk-wood-chipper-does The bulk Wood Chipper does NOT wobble while working. Vanilla sets
+      `WobbleWhileWorking: false` on it alone, and this mod used to force it true on
+      everything. The other thirteen do wobble, because vanilla says so.
+- [ ] **106.** ^exactly-one-debug-line Exactly ONE debug line appears saying a stack roll was dropped, and it names
+      the **Loom**. Quality pass-through replaces the Loom's random double, and across all
+      fourteen vanilla bases that is the only output with a `StackModifiers` at all. A
+      second line means a game update gave another machine a roll that this mod is now
+      silently taking away, and the code needs a look rather than the log.
 
 ---
 

@@ -13,7 +13,6 @@
                 "Shop": "Blacksmith",
                 "Condition": "PLAYER_HAS_CRAFTING_RECIPE Current Furnace"
             },
-            "BubbleColor": "#ff7f00bf",
             "Notes": "Vanilla charges one coal per operation through machine-level AdditionalConsumedItems rather than anything on the rule, so that is scaled by capacity here too - ten bars costs ten coal."
         }
     ]

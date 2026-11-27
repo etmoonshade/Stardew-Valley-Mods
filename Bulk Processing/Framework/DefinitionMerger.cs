@@ -35,8 +35,6 @@ namespace BulkProcessing.Framework
             target.Vendor = incoming.Vendor ?? target.Vendor;
             target.FlatPrice = incoming.FlatPrice ?? target.FlatPrice;
 
-            target.BubbleColor = Pick(incoming.BubbleColor, target.BubbleColor);
-
             // Merged per key: a pack retuning one tier leaves the others alone.
             target.Capacity = MergeMap(target.Capacity, incoming.Capacity);
             target.Recipe = MergeMap(target.Recipe, incoming.Recipe);

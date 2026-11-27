@@ -14,8 +14,7 @@
             "Vendor": {
                 "Shop": "SeedShop",
                 "Condition": "PLAYER_HAS_CRAFTING_RECIPE Current Mayonnaise Machine"
-            },
-            "BubbleColor": "#fffacdbf"
+            }
         }
     ]
 }

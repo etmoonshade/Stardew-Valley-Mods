@@ -167,10 +167,17 @@ namespace BulkProcessing.Framework
         /// from inside an edit of Data/Machines - that is a re-entrant load. The
         /// Data/Machines handler calls <see cref="Build"/> with the dictionary it was
         /// already handed instead.
+        ///
+        /// Recomputes rather than returning a cached list, for the same reason Build does.
+        /// Caching here left a hole the Build fix did not close: the other three assets
+        /// are edited through this method, and if one of them reloaded before
+        /// Data/Machines did after another mod's invalidation, it would have been built
+        /// from capacities measured before that mod's edits. The content manager caches
+        /// the asset itself, so the load below is a dictionary lookup after the first.
         /// </remarks>
         public IReadOnlyList<BulkMachine> Machines()
         {
-            return this.Built ??= this.Compute(Game1.content.Load<Dictionary<string, MachineData>>("Data/Machines"));
+            return this.Built = this.Compute(Game1.content.Load<Dictionary<string, MachineData>>("Data/Machines"));
         }
 
         /// <summary>Build the list from a Data/Machines dictionary already in hand.</summary>

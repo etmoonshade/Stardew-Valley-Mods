@@ -13,8 +13,7 @@
             "Vendor": {
                 "Shop": "Saloon",
                 "Condition": "PLAYER_HAS_CRAFTING_RECIPE Current Oil Maker"
-            },
-            "BubbleColor": "#daa520bf"
+            }
         }
     ]
 }

@@ -14,8 +14,7 @@
             "Vendor": {
                 "Shop": "Saloon",
                 "Condition": "PLAYER_HAS_CRAFTING_RECIPE Current Preserves Jar"
-            },
-            "BubbleColor": "#81a2acbf"
+            }
         }
     ]
 }

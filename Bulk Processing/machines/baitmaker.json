@@ -13,8 +13,7 @@
             "Vendor": {
                 "Shop": "FishShop",
                 "Condition": "PLAYER_HAS_CRAFTING_RECIPE Current Bait Maker"
-            },
-            "BubbleColor": "#5f9ea0bf"
+            }
         }
     ]
 }

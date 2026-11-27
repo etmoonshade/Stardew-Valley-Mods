@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Newtonsoft.Json;
+using StardewModdingAPI;
 using StardewValley.GameData;
 using StardewValley.GameData.Machines;
 
@@ -19,8 +20,13 @@ namespace BulkProcessing.Framework
     /// update that retunes the furnace is picked up without anyone noticing it happened -
     /// and so is another mod's edit, as long as it ran first.
     ///
-    /// The one thing this cannot scale is a rule that calls into C#, since the called
-    /// method decides the stack itself. No vanilla rule on any of the fourteen does that.
+    /// The one thing this cannot scale is a rule that calls into C# through OutputMethod,
+    /// since the called method decides the output stack itself. One of the fourteen is
+    /// built entirely out of those - all six of the vanilla cask's rules call
+    /// Cask.OutputCask - and that is exactly why the cask never reaches this class and
+    /// has its own builder. Of the rules that DO arrive here, none calls into C#. A
+    /// mod-added one could, and the symptom would be a full batch handing back one
+    /// operation's worth.
     /// </remarks>
     internal static class MachineBuilder
     {
@@ -33,16 +39,20 @@ namespace BulkProcessing.Framework
         /// <param name="capacity">Items per operation, already trimmed to fit a stack.</param>
         /// <param name="preserveQuality">Whether outputs inherit the input's quality.</param>
         /// <param name="speed">A player-facing multiplier; 2 means twice as fast.</param>
-        public static MachineData Build(MachineData vanilla, string modId, int capacity, bool preserveQuality, float speed)
+        /// <param name="machineName">The machine's name, for the one thing worth logging.</param>
+        /// <param name="monitor">Where that goes. May be null.</param>
+        /// <remarks>
+        /// HasInput and HasOutput are deliberately NOT forced here. They were, on the
+        /// grounds that Automate's generic handler needs the machine_input context tag;
+        /// both halves of that were wrong. The game sets those tags from the OutputRules
+        /// field and these two only FORCE them, which is why all fourteen vanilla bases
+        /// leave both false. And Automate's AutomationFactory takes any object with a
+        /// Data/Machines entry - neither it nor DataBasedObjectMachine reads either field.
+        /// Every machine built here has rules, so the tags arrive on their own.
+        /// </remarks>
+        public static MachineData Build(MachineData vanilla, string modId, int capacity, bool preserveQuality, float speed, string machineName, IMonitor monitor)
         {
             MachineData machine = Clone(vanilla);
-
-            // Automate's generic machine handler refuses a machine without the
-            // machine_input context tag, which the game derives from these two. Vanilla
-            // sets them on some machines and leaves them inferred on others, so they are
-            // forced rather than trusted.
-            machine.HasInput = true;
-            machine.HasOutput = true;
 
             ScaleAdditionalConsumedItems(machine, capacity);
             ApplySpeed(machine, modId, speed);
@@ -50,7 +60,14 @@ namespace BulkProcessing.Framework
             if (machine.OutputRules != null)
             {
                 foreach (MachineOutputRule rule in machine.OutputRules)
+                {
+                    // Before ScaleRule, so the rule still has vanilla's id to name, and
+                    // under the same condition that does the removing - see ScaleOutput.
+                    if (preserveQuality)
+                        ReportDroppedRolls(rule, machineName, monitor);
+
                     ScaleRule(rule, modId, capacity, preserveQuality);
+                }
             }
 
             return machine;
@@ -230,8 +247,38 @@ namespace BulkProcessing.Framework
             // through. Its chances per quality step work out to the same multipliers the
             // quality tiers give, so passing quality through instead is value-neutral and
             // drops the all-or-nothing roll a bulk batch would otherwise make.
+            //
+            // Written for every rule rather than for the loom by name, because naming it
+            // would only move the brittleness: a rule id can be renamed. Across all
+            // fourteen vanilla bases the loom's is the only output with a StackModifiers
+            // at all, so today this is a one-machine change written generally. If a game
+            // update gives another machine a roll, this takes it away too - which is why
+            // ReportDroppedRolls says so in the log rather than letting it happen quietly.
             if (preserveQuality)
                 output.StackModifiers = null;
+        }
+
+        /// <summary>Say in the log that a vanilla stack roll is about to be removed.</summary>
+        /// <remarks>
+        /// One line per machine and rule, so the expected one is visible and an unexpected
+        /// one is a second line rather than silence. As of 1.6.15 exactly one should ever
+        /// appear, naming the Loom - see TESTING.
+        /// </remarks>
+        private static void ReportDroppedRolls(MachineOutputRule rule, string machineName, IMonitor monitor)
+        {
+            if (monitor == null || rule.OutputItem == null)
+                return;
+
+            foreach (MachineItemOutput output in rule.OutputItem)
+            {
+                if (output.StackModifiers == null || output.StackModifiers.Count == 0)
+                    continue;
+
+                monitor.LogOnce(
+                    $"{machineName}: dropping the stack roll on rule '{rule.Id}' because quality pass-through replaces it. "
+                    + "Expected on the Loom and nowhere else; anywhere else means the game added a roll this mod has not considered.",
+                    LogLevel.Debug);
+            }
         }
 
         /// <summary>Whether a rule is vanilla's large-variant pairing, named as such.</summary>

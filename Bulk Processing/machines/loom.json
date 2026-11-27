@@ -13,8 +13,7 @@
             "Vendor": {
                 "Shop": "Carpenter",
                 "Condition": "PLAYER_HAS_CRAFTING_RECIPE Current Loom"
-            },
-            "BubbleColor": "#f5f5dcbf"
+            }
         }
     ]
 }

@@ -59,9 +59,10 @@ namespace BulkProcessing.Framework
             // the light - and then emptied of rules, because none of them apply: every one
             // of them calls Cask.OutputCask, which returns null for anything that is not a
             // Cask instance.
+            // HasInput and HasOutput are left as vanilla has them, which is false. They
+            // only force the machine_input / machine_output context tags, and the game
+            // sets those from OutputRules anyway - see MachineBuilder.Build.
             MachineData machine = MachineBuilder.Clone(vanilla);
-            machine.HasInput = true;
-            machine.HasOutput = true;
             machine.OutputRules = new List<MachineOutputRule>();
             machine.AdditionalConsumedItems = null;
 

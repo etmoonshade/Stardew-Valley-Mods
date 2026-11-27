@@ -31,9 +31,8 @@
             "Vendor": {
                 "Shop": "Blacksmith",
                 "Condition": "PLAYER_HAS_CRAFTING_RECIPE Current Slime Egg-Press"
-            },
+            }
 
-            "BubbleColor": "#7fff7fbf"
         }
     ]
 }
