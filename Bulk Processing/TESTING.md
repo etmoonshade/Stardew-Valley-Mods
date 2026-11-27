@@ -387,6 +387,12 @@ but only if that mod's edit has already landed. That is why all four of our edit
       `Content Patcher edited Data/Machines (for the 'Stardew Valley Expanded' content
       pack)` BEFORE `Bulk Processing edited Data/Machines`. Before the fix it showed them
       the other way round, and we copied a Mayonnaise Machine that had no goose rule yet.
+      *Partly confirmed 2026-11-26: Lookup Anything now lists Goose Mayonnaise on all four
+      tiers, which it can only do if the rule reached our copy. The output itself is still
+      to check.* Looking a Goose Egg up will show TWO recipes per machine - the goose rule
+      and the generic `any egg` one - because Lookup Anything lists every rule an item's
+      tags satisfy, not the one that will actually fire. Unmodded vanilla does the same for
+      an Ostrich Egg. Read the machine, not the list.
 - [ ] **101.** ^vanilla-mayonnaise-machine-unchanged The vanilla Mayonnaise Machine is unchanged - SVE's goose egg still works in
       the one-at-a-time machine. Running late must not disturb what we do not own.
 - [ ] **102.** ^any-other-mod-added Any other mod-added rule on the fourteen behaves the same way. SVE is only

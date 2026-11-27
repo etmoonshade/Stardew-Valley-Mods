@@ -216,10 +216,22 @@ only on `DayStarted`, so nothing tells it that `Data/Machines` and `Data/Craftin
 have changed under it. The same page shows the new description, read live, so it ends up
 disagreeing with itself. Sleeping clears it, and so does reloading the save.
 
-Nothing to fix on this side, and nothing to fix it with: Lookup Anything has no mod API
-and no documented way to drop its cache, and reaching into it with Harmony to invalidate
-a display cache would be well out of proportion to a figure that is right again after one
-night's sleep.
+The same page also lists a machine twice where two rules both match the item - an SVE
+Goose Egg shows the goose rule and the generic `any egg` rule, one above the other. Only
+the first matching rule can ever fire, but Lookup Anything lists every rule whose trigger
+the item satisfies. Its one de-duplication pass covers a numeric category shadowed by an
+exact item id and nothing else, so a context tag like `egg_item` slips through. Unmodded
+vanilla does it too: look up an Ostrich Egg and the Mayonnaise Machine appears twice.
+
+Nothing to fix on this side, and nothing to fix either with: Lookup Anything has no mod
+API and no documented way to drop its cache, and reaching into it with Harmony to
+invalidate a display cache would be well out of proportion to a figure that is right again
+after one night's sleep. The duplicate listing could in principle be suppressed by adding
+negated context tags to the generic rules, so that `egg_item` became `egg_item` and NOT
+every item a more specific rule already claims - but that means editing real machine
+behaviour to tidy another mod's window, recomputing it for every rule any other mod adds,
+and failing closed if a tag is ever wrong. A machine that silently refuses an egg is a far
+worse bug than a line listed twice.
 
 ## Untested assumptions
 
