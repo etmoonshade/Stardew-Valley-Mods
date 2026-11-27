@@ -394,8 +394,27 @@ For each: the tooltip's number is what it actually accepts, and the output is th
       Slime Egg-Press and extend the Cask with two products, with no change to this mod.
 - [ ] **87.** ^log-reports-name-bulk The log reports it by name: `Bulk Processing - Example Extension 1.0.0 added
       1 machine: SlimeEggPress; extended Cask.`
-- [ ] **88.** ^slime-egg-press-gets The Slime Egg-Press gets an enable toggle in GMCM without anything being
-      added to this mod.
+- [!] **88.** ^slime-egg-press-gets The Slime Egg-Press gets an enable toggle in GMCM without anything being
+      added to this mod. *The toggle itself works. Marked failing 2026-11-26 for a
+      SEPARATE thing seen at the same time: two "Mod Options" buttons stacked on the
+      vanilla Options page.*
+
+      That button is GMCM's, not ours, and the known cause is a mod stashing and replacing
+      GameMenu, which makes GMCM insert its button a second time. Checked that it cannot
+      be us, two ways:
+
+      - the mod contains no menu symbol at all - no `activeClickableMenu`, no `GameMenu`,
+        no `IClickableMenu`, no `MenuChanged` handler and no Harmony. Three SMAPI events
+        (`AssetRequested`, `GameLaunched`, `SaveLoaded`) and one `api.Register`.
+      - the only indirect route would be the ~60 `InvalidateCache` calls `Rebuild` fires
+        from inside GMCM's own Save callback, with a menu open. SMAPI's
+        `CoreAssetPropagator` contains the word "menu" zero times, so propagation cannot
+        construct or replace one.
+
+      Left marked failing rather than ticked, because the observation was real and is not
+      explained - it was intermittent and would not reproduce on the previous build
+      either. Tick it when satisfied the doubling belongs to another mod; several in that
+      install replace menus wholesale.
 - [ ] **89.** ^ships-no-artwork-so It ships no artwork, so it should log an ERROR per tier and wear the vanilla
       Slime Egg-Press sprite. That is the intended lesson, not a defect.
 - [ ] **90.** ^pack-s-mead2-product The pack's `Mead2` product appears alongside vanilla's Mead; its `Beer`
