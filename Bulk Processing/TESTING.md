@@ -387,18 +387,18 @@ For each: the tooltip's number is what it actually accepts, and the output is th
 
 ## L. Error paths
 
-- [ ] **93.** ^rename-one-assets-stock Rename one `assets/Stock/*.png` and confirm an ERROR naming the expected
+- [x] **93.** ^rename-one-assets-stock Rename one `assets/Stock/*.png` and confirm an ERROR naming the expected
       path, with the machine falling back to the vanilla sprite rather than breaking.
-- [ ] **94.** ^corrupt-one-machines-json Corrupt one `machines/*.json` and confirm the mod logs it and carries on
+- [x] **94.** ^corrupt-one-machines-json Corrupt one `machines/*.json` and confirm the mod logs it and carries on
       with the other thirteen rather than failing to load.
-- [ ] **95.** ^definition-naming-shop-does A definition naming a shop that does not exist logs a WARN about unreachable
+- [x] **95.** ^definition-naming-shop-does A definition naming a shop that does not exist logs a WARN about unreachable
       stock.
 
 ## M. Save and reload
 
-- [ ] **96.** ^machine-mid-operation-survives A machine mid-operation survives a save and reload with its remaining time
+- [x] **96.** ^machine-mid-operation-survives A machine mid-operation survives a save and reload with its remaining time
       and held item intact.
-- [ ] **97.** ^placed-machines-survive-config Placed machines survive a config change that re-tunes capacity. A machine
+- [x] **97.** ^placed-machines-survive-config Placed machines survive a config change that re-tunes capacity. A machine
       already holding a batch should not lose it.
 - [-] **98.** ^item-ids-match-content Item ids match the Content Patcher build
       (`Epsilon.BulkProcessing_CopperFurnace` and so on), so swapping the two over one
