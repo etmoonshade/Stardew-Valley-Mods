@@ -276,28 +276,36 @@ For each: the tooltip's number is what it actually accepts, and the output is th
       entries setting `ShowNextIndexWhileWorking` or `ShowNextIndexWhenReady`, which are
       plain fields on the machine data and come through the clone. Nothing to do with
       `LoadEffects` or `WorkingEffects` - see section O.
-- [!] **73.** ^both-frames-come-same Both frames come from the SAME style when a fallback happens - never one
-      style's idle frame with another's working frame. **Reported half-failing
-      2026-11-26.** Removing the base sprite fell back to vanilla for BOTH frames, which
-      is the thing this item actually claims and it held. Removing only the `(working)`
-      sprite repeated the base frame, so the machine looked the same busy as idle - and
-      nothing said so in the log.
+- [ ] **73.** ^both-frames-come-same Artwork falls back one rung at a time, and every rung says so. Reworded
+      2026-11-26: the old wording only claimed both frames come from the same style, which
+      was always true and was never what failed.
 
-      Repeating the frame is deliberate and stays: nine of the fourteen never draw index
-      1, and a content pack that ships one frame for one of those is complete, not broken.
-      What was missing was knowing WHICH machines that is safe for, and the answer is not
-      a list - it is `ShowNextIndexWhileWorking` and `ShowNextIndexWhenReady` on the
-      machine being scaled, which the clone brings along. Two checks now exist:
+      The rule, in order. The style the player chose is used if it has a base sprite for
+      this machine and tier; otherwise `Stock`; otherwise the machine wears the vanilla
+      sprite of the thing it scales. Whichever wins supplies BOTH frames - a fallback can
+      never pair one style's idle frame with another's working frame. Where the winner has
+      no `(working)` or `(ready)` file the first frame is repeated, which is correct: nine
+      of the fourteen never draw the second frame at all.
 
-      - the mod logs an ERROR naming the file it wanted, but only for a machine whose
-        vanilla entry says the game will draw the second frame
-      - `tools/validate` fails the build when a style has a second frame for some tiers of
-        a machine and not others, which is the slip that actually happens
+      Deliberately NOT falling back further on a missing second frame. Preferring a style
+      that has both would mean swapping which artwork the player sees because one file is
+      missing, which is stranger than a machine that does not animate - and the author is
+      being told either way. The art is what marks a machine as a bulk machine, so keeping
+      it beats animating something that looks vanilla.
 
-      RETEST BOTH HALVES. Remove `assets/Stock/Copper Furnace (working).png` and expect an
-      ERROR naming it on load; remove `assets/Stock/Copper Keg (working).png` and expect
-      silence, because a keg never draws it. Then run the validator and expect it to fail
-      on the first and pass on the second, for the same reason.
+      Four things to see, three of them new:
+
+      - remove `assets/Stock/Copper Furnace (working).png` -> ERROR naming it, because the
+        Furnace sets `ShowNextIndexWhileWorking` and the game will draw a second frame
+      - remove `assets/Stock/Copper Keg (working).png` -> SILENCE, because a keg never
+        draws one. The validator should agree with both, failing the first and passing the
+        second
+      - pick a style for a machine it does not cover, or remove an art pack after choosing
+        it -> WARN naming the style asked for, the style used, and the file it wanted
+      - make a `(working)` file a different size from its base -> WARN with both sizes.
+        The smaller is left-aligned and the rest left transparent rather than stretched
+      - remove a base sprite from every style -> ERROR, and the machine wears the vanilla
+        sprite rather than breaking
 
 ## I. The stack limit
 

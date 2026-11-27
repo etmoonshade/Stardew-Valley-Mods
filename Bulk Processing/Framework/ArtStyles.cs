@@ -143,6 +143,17 @@ namespace BulkProcessing.Framework
             if (baseFrame == null)
                 return null;
 
+            // Falling back used to be silent, which made a half-covered art pack look
+            // like a working one: the player gets a sprite, just not the one they chose.
+            // Anything that reads as missing art should say so.
+            if (!string.Equals(resolved, style, StringComparison.OrdinalIgnoreCase))
+            {
+                this.Monitor.LogOnce(
+                    $"The '{style}' art style has nothing for {tier.Key} {spriteName}, so it is wearing {resolved} instead. "
+                    + $"Expected assets/{style}/{SpriteNaming.BaseFile(tier.Key, spriteName)}.",
+                    LogLevel.Warn);
+            }
+
             try
             {
                 Texture2D first = baseFrame.Source.Content.Load<Texture2D>(baseFrame.RelativePath);
@@ -150,6 +161,17 @@ namespace BulkProcessing.Framework
                 Texture2D second = secondFrame != null
                     ? secondFrame.Source.Content.Load<Texture2D>(secondFrame.RelativePath)
                     : first;
+
+                // Stack left-aligns a narrower frame rather than stretching it, so a
+                // mismatch is visible but not obviously a file problem. Name the file.
+                if (secondFrame != null && (second.Width != first.Width || second.Height != first.Height))
+                {
+                    this.Monitor.LogOnce(
+                        $"'{secondFrame.RelativePath}' is {second.Width}x{second.Height} but the frame above it is "
+                        + $"{first.Width}x{first.Height}. The smaller one is left-aligned and the rest left transparent "
+                        + "rather than stretched, so the machine will look wrong in one half.",
+                        LogLevel.Warn);
+                }
 
                 return Stack(first, second);
             }
