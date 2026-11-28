@@ -54,6 +54,17 @@ namespace BulkProcessing.Tools
 
             foreach (string folder in args)
             {
+                // A content pack may add machines, art, or both, so a pack with an assets
+                // folder and no machines folder is an ART PACK rather than a mistake -
+                // examples/[BP] Example Art Pack is exactly that. The FIRST folder is the
+                // mod itself and still has to have its definitions.
+                bool isArtOnly = folder != root
+                    && !Directory.Exists(Path.Combine(folder, "machines"))
+                    && Directory.Exists(Path.Combine(folder, "assets"));
+
+                if (isArtOnly)
+                    continue;
+
                 List<MachineDefinition> read = ReadDefinitions(Path.Combine(folder, "machines"));
                 if (read == null)
                     return 2;
@@ -94,6 +105,7 @@ namespace BulkProcessing.Tools
             }
 
             CheckApiIsPublic(Path.Combine(root, "BulkProcessing.dll"));
+            CheckStyleCollisions(args);
             CheckCapacityLadder();
             CheckSpriteNaming();
 
@@ -506,6 +518,50 @@ namespace BulkProcessing.Tools
                 "an unlimited limit should give an unlimited ceiling");
             Check(CapacityLadder.Ladder(wanted, int.MaxValue, out _, out _, out _).SequenceEqual(wanted),
                 "an unlimited ceiling should leave the ladder alone");
+        }
+
+        /// <summary>No two sources may offer a style of the same name.</summary>
+        /// <remarks>
+        /// The mod is scanned before any content pack and the FIRST source offering a file
+        /// wins, so a pack folder sharing a style name with one shipped here is shadowed
+        /// completely: every sprite in it is ignored and nothing is logged, because from
+        /// the mod's side the file was found. The pack author sees their art simply not
+        /// appear, with the style still in the dropdown because the shadowing source put
+        /// it there.
+        ///
+        /// Checked here because the likeliest way to hit it is copying the example art
+        /// pack and renaming its folder to the style it was copied from, and because
+        /// `examples/[BP] Example Art Pack/README.md` tells authors the rule - a rule with
+        /// no check behind it is the kind that drifts.
+        ///
+        /// Only fires on a multi-folder run. One folder cannot collide with itself: a
+        /// style IS a folder, so the names are distinct by the filesystem's doing.
+        /// </remarks>
+        private static void CheckStyleCollisions(string[] folders)
+        {
+            var sources = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (string folder in folders)
+            {
+                string assets = Path.Combine(folder, "assets");
+                if (!Directory.Exists(assets))
+                    continue;
+
+                foreach (string style in Directory.EnumerateDirectories(assets).Select(Path.GetFileName))
+                {
+                    if (!sources.TryGetValue(style, out List<string> offering))
+                        sources[style] = offering = new List<string>();
+
+                    offering.Add(folder);
+                }
+            }
+
+            foreach ((string style, List<string> offering) in sources.OrderBy(pair => pair.Key, StringComparer.OrdinalIgnoreCase))
+            {
+                Check(offering.Count == 1,
+                    $"the '{style}' art style is offered by {offering.Count} sources, so all but the first are "
+                    + $"silently ignored: {string.Join(", ", offering)}");
+            }
         }
 
         /// <summary>The sprite-name fall-through, which nothing in this pack exercises.</summary>

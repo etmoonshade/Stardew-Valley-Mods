@@ -1,0 +1,11 @@
+{
+    "Name": "Bulk Processing - Example Art Pack",
+    "Author": "nobody",
+    "Version": "1.0.0",
+    "Description": "A worked example: ships an art style for the Cask, Keg and Preserves Jar as a separate content pack, with no C# and no changes to Bulk Processing.",
+    "UniqueID": "nobody.BulkProcessingArtExample",
+    "ContentPackFor": {
+        "UniqueID": "Epsilon.BulkProcessing",
+        "MinimumVersion": "0.1.0"
+    }
+}

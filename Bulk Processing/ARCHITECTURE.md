@@ -58,7 +58,7 @@ Api/            what other C# mods can call
 machines/       the 14 machine definitions - the data
 assets/         sprite styles, one folder each
 i18n/           translations, maintained by hand
-examples/       a worked content pack
+examples/       two worked content packs - one adds machines, one adds art
 tools/          deploy.ps1, validate, testbench, text_review.py, ilpeek
 TESTING.md      the in-game checklist; tools/testbench renders it as a tickable page
 TEXT.md         every string a player can see, and where they see it
@@ -100,17 +100,22 @@ definitions sharing an `Id` are merged under one rule: a value that is present r
 collection is added to.
 
 `examples/[BP] Example Extension` is a worked example that adds a cask product, replaces
-one of vanilla's, and adds a whole new machine, in 77 lines of JSON and no code. Validate
-the pair together:
+one of vanilla's, and adds a whole new machine, in 77 lines of JSON and no code.
+`examples/[BP] Example Art Pack` is its companion and adds an art style instead, with no
+JSON at all. Validate the three together:
 
 ```
-dotnet tools/validate/bin/Debug/net10.0/validate.dll . "examples/[BP] Example Extension"
+dotnet tools/validate/bin/Debug/net10.0/validate.dll . "examples/[BP] Example Extension" "examples/[BP] Example Art Pack"
 ```
 
-That run reports **four failures on purpose**: the example ships no artwork, and a machine
-without Stock art at all four tiers wears the face of the machine it scales, which is the
-one case where a player cannot tell a bulk machine from an ordinary one. The mod logs an
-error per tier at startup for the same reason. Add the four PNGs and it passes.
+That run reports **four failures on purpose**: the extension example ships no artwork, and
+a machine without Stock art at all four tiers wears the face of the machine it scales,
+which is the one case where a player cannot tell a bulk machine from an ordinary one. The
+mod logs an error per tier at startup for the same reason. Add the four PNGs and it passes.
+
+A pack may add machines, art, or both, so the validator takes a folder with `assets/` and
+no `machines/` as an art pack rather than an error. The first folder is the mod itself and
+still has to have its definitions.
 
 The config menu follows along. A machine that showed up in a content pack gets its enable
 toggle, its speed row and its artwork dropdown, because the menu is drawn from whatever
@@ -124,12 +129,20 @@ one set of sprites, and nothing in this pack does: the preserves jar was the las
 the files were renamed instead so that the rule an art pack author has to learn is one
 sentence long. `SpriteNaming.NameFor` is the single place that resolves it, and
 `tools/validate` pins the fall-through because no shipped definition exercises it any
-more. The appearance page lists **only machines with
-more than one style to choose between** - a dropdown holding one value is not a setting,
-and fourteen of them with three worth opening invites clicking through all of them to find
-out which. A machine set to a style that is no longer installed keeps its row anyway,
-marked `(not installed)`, because otherwise removing an art pack strands the setting with
-no way back.
+more.
+
+The appearance page lists **only machines with more than one style to choose between** - a
+dropdown holding one value is not a setting, and fourteen of them with three worth opening
+invites clicking through all of them to find out which. A machine set to a style that is no
+longer installed keeps its row anyway, marked `(not installed)`, because otherwise removing
+an art pack strands the setting with no way back.
+
+`examples/[BP] Example Art Pack` is the worked example, and it is a manifest plus twelve
+PNGs - no JSON, since an art pack has no data to declare. Its style is called **Vivid
+Example** rather than `Vivid` on purpose: this mod is scanned before any content pack and
+the first source offering a file wins, so a pack folder sharing a name with one shipped
+here is shadowed completely and silently. The pack's own README says so, because it is the
+one rule in the art system that costs an afternoon to rediscover.
 
 Every rung of the art fallback says something in the log. A chosen style that has nothing
 for one machine falls back to Stock with a warning naming the file it looked for; a machine

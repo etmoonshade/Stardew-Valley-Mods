@@ -940,6 +940,53 @@ covered here rather than by re-walking 56 machines.
 
 ---
 
+## X. The example art pack
+
+`examples/[BP] Example Art Pack` is the companion to `[BP] Example Extension`: the same
+content-pack mechanism, used for artwork instead of machines. A manifest, a folder under
+`assets/`, and twelve PNGs copied from this mod's own `Vivid` - no JSON, since an art pack
+has no data to declare. Its own README is the teaching document.
+
+Its style is named **Vivid Example** rather than `Vivid` deliberately, and that is the
+point of items **135** and **136**. Validate the three together:
+
+```
+dotnet tools/validate/bin/Debug/net10.0/validate.dll . "examples/[BP] Example Extension" "examples/[BP] Example Art Pack"
+```
+
+- [ ] **133.** ^art-pack-drops-in Drop it into Mods beside this mod. "Vivid Example" appears in the Appearance
+      dropdown for the **Cask, Keg and Preserves Jar**, and the art is the same as Vivid's
+      because it is a copy of it. Pick it on all three and check placed machines repaint.
+- [ ] **134.** ^art-pack-only-three The other eleven machines are **unaffected**: no "Vivid Example" in their
+      dropdowns, and the nine with no alternatives at all still have no dropdown. A style
+      is offered only for the machines it has sprites for, and this one covers three.
+- [ ] **135.** ^art-pack-collides-when-renamed Rename the pack's style folder from `Vivid Example` to
+      `Vivid` and the pack goes **completely dead, in silence**. This mod is scanned before
+      any content pack and the first source offering a file wins, so every sprite in the
+      pack is ignored while `Vivid` stays in the dropdown, put there by this mod. Nothing
+      is logged, because from the mod's side the file WAS found.
+
+      That is the documented behaviour rather than a bug - a pack replacing a sprite should
+      have to name its own style, so the player makes a visible choice - but it is the one
+      rule in the art system that costs an afternoon to rediscover, which is why the pack's
+      README leads with it and `tools/validate` now fails on it. Confirm both halves: that
+      the art does not appear, and that the validator catches it when pointed at both
+      folders. Rename it back afterwards.
+- [ ] **136.** ^art-pack-second-frames Nothing here exercises a second frame, because the Cask, Keg and Preserves
+      Jar do not animate. An art pack covering the Furnace, Heavy Furnace, Charcoal Kiln,
+      Fish Smoker or Loom needs the `(working)` or `(ready)` file too, and leaving it out
+      is an ERROR in the log with the filename it wanted - section H item **73** covers
+      that path from this mod's own assets. Worth doing once from a PACK rather than from
+      the mod: copy a Furnace set into the pack's style, delete the `(working)` file, and
+      check the error still names the pack's path.
+- [ ] **137.** ^art-pack-removed-cleanly Remove the pack with a machine still set to "Vivid Example". The row must
+      stay on the Appearance page marked `(not installed)` and the machine must wear Stock
+      rather than vanilla's sprite. Put the pack back and the setting should take effect
+      again untouched. Same rule as items **107** and **108**, from a content pack instead
+      of a folder inside this mod.
+
+---
+
 ## Known gaps
 
 - The 56 machines are not individually exercised. Section C covers one tier of each kind;

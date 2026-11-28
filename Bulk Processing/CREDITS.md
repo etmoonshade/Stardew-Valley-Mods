@@ -21,6 +21,10 @@ translations and the artwork.
   and nothing here grants any rights to it.
 - `assets/Taiyokun/` - Taiyokun, who agreed to release their cask art under these same
   license terms.
+- `examples/[BP] Example Art Pack/assets/Vivid Example/` - the same twelve files as
+  `assets/Vivid/`, copied so the example pack runs without new art being drawn for it. The
+  pack's own README says as much, and says to replace them before publishing anything
+  built from it.
 
 ## Prior versions
 
