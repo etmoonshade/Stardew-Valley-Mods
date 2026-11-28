@@ -12,9 +12,11 @@ What does "doesn't suck" mean? I'm not slamming out untested mods that I have no
 * The art: **Never**. I'm either going to do recolors myself, or get art from others. And maybe try the occasional pixel art-y thing myself.
 
 ## Licensing
-Overall, the license for my mods is CC BY-NC-SA 4.0. Note that individual mods *may have other licenses applied* - any license applied to an individual mod takes precedence over this one. See LICENSE here for the actual license, and see LICENSE under individual mods for that mod's own license information.
+Overall, the license for my mods is CC BY-NC-SA 4.0. Note that individual mods *may have other licenses applied* - any license applied to an individual mod takes precedence over this one.
 
-In general, my main point is the NC part. Don't make money off my mods - I'm not going to. Keep 'em away from paywalls.
+Note that the root directory for a mod *always* contains a LICENSE file. Subdirectories *may* contain a LICENSE file as well (for example, for art where the artist asked for a different license), but a CREDITS.md at the mod root (if it exists) will also point to any differences in licensing. You're responsible for license compliance, but I promise I'm not going to *try* and hide stuff, heh.
+
+Regarding my licensing philosophy overall: my main point is the NC part. Don't make money off my mods - I'm not going to. Keep 'em away from paywalls. But I'd be pleased if anyone finds themselves able to use any part of my mods in their own projects - mod because you want to solve a problem, not because you want to make donation points.
 
 ## The Mods
 ### Bulk Processing
