@@ -60,7 +60,7 @@ namespace BulkProcessing.Framework
             this.ItemId = Tiers.ItemId(modId, definition, tier);
             this.TextureAssetName = $"Mods/{modId}/{definition.Id}_{tier.Key}";
             this.InternalName = $"{tier.Key} {definition.Name ?? definition.Id}";
-            this.SpriteName = definition.SpriteName ?? definition.Name ?? definition.Id;
+            this.SpriteName = SpriteNaming.NameFor(definition);
         }
     }
 

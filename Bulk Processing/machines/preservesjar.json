@@ -4,7 +4,6 @@
         {
             "Id": "PreservesJar",
             "Name": "Preserves Jar",
-            "SpriteName": "Jar",
             "DeriveFrom": "(BC)15",
             "Recipe": {
                 "(O)388": 50,

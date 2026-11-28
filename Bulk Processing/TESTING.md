@@ -796,9 +796,12 @@ anything this change introduced.
       has read "Preserves Jar" the whole time. Deleting that key settled the disagreement
       in favour of what the game and the definition both already said.
 
-      The sprites are unaffected: they are filed as "Copper Jar.png" through `SpriteName`,
-      which exists for exactly this split. `machine.PreservesJar.base` would override the
-      word again if it were ever wanted; nothing sets it.
+      The sprites have since caught up. They were filed as "Copper Jar.png" through
+      `SpriteName`, which was the last thing still saying "Jar"; on 2026-11-28 the eight
+      files were renamed to "Copper Preserves Jar.png" and the override dropped, so every
+      machine's art is now named after its own `Name` with no exception.
+      `machine.PreservesJar.base` would override the displayed word again if it were ever
+      wanted - it does not touch the filenames; nothing sets it.
 
 - [ ] **121.** ^machine-names-translated The point of the change, and the only test that can really fail. Switch the
       game to another language and look at both surfaces.
@@ -904,6 +907,36 @@ first.
       stone needs four inventory slots, which is fine, since crafting counts across the
       whole inventory and only loading was ever held to a single stack. Clint's prices
       across the four tiers should stay in the ratio **4 : 10 : 20 : 39**.
+
+---
+
+## W. The Preserves Jar's art is named after the Preserves Jar
+
+Its four sprites were filed as "Copper Jar.png" through the definition's `SpriteName`, a
+leftover from when the machine itself was called a Copper Jar. The name changed and the
+files did not, so thirteen machines took their art from their own `Name` and one did not -
+an exception an art pack author had no way to guess. On 2026-11-28 the eight files, four in
+`Stock` and four in `Vivid`, were renamed to "Copper Preserves Jar.png" and the override
+dropped. `SpriteName` itself stays, as something a content pack may declare; nothing in
+this pack does.
+
+The validator proves the files exist under the names the lookup now builds, and that the
+lookup still honours a declared `SpriteName`. What it cannot prove is that the game draws
+them, which is what these two items are for. Items **68**, **69** and **70** were confirmed
+against the old filenames; nothing about those three changed except the jar, which is
+covered here rather than by re-walking 56 machines.
+
+- [ ] **131.** ^jar-art-still-loads All four Preserves Jars still wear their own art, placed and in inventory,
+      and the SMAPI log is silent about them. A missed rename shows up as the jar wearing
+      vanilla's Preserves Jar sprite with an ERROR per tier naming
+      `assets/Stock/<Tier> Preserves Jar.png` - which is the loud failure, so the log is
+      the fast check.
+- [ ] **132.** ^jar-still-on-appearance-page The Preserves Jar is **still on the Appearance page**, offering Stock and
+      Vivid. This is the half that a half-done rename would break quietly: the page lists
+      only machines with more than one style, so renaming `Stock` and forgetting `Vivid`
+      would leave the jar drawing correctly from Stock and silently dropping off the page
+      with the player's choice stranded. Switch it to Vivid and back, and check that placed
+      jars repaint both ways.
 
 ---
 

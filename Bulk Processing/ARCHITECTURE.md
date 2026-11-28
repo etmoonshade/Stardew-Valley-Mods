@@ -117,7 +117,14 @@ toggle, its speed row and its artwork dropdown, because the menu is drawn from w
 loaded rather than from a list.
 
 Art works the same way. A style is a folder under `assets/`, in this mod or in any pack,
-holding PNGs named `<Tier> <Machine>.png`. The appearance page lists **only machines with
+holding PNGs named `<Tier> <Machine>.png`, where `<Machine>` is the definition's own
+`Name` - no exceptions, which is the point. A definition may override it with
+`SpriteName`, for a display name that is awkward in a filename or for two machines sharing
+one set of sprites, and nothing in this pack does: the preserves jar was the last to, and
+the files were renamed instead so that the rule an art pack author has to learn is one
+sentence long. `SpriteNaming.NameFor` is the single place that resolves it, and
+`tools/validate` pins the fall-through because no shipped definition exercises it any
+more. The appearance page lists **only machines with
 more than one style to choose between** - a dropdown holding one value is not a setting,
 and fourteen of them with three worth opening invites clicking through all of them to find
 out which. A machine set to a style that is no longer installed keeps its row anyway,

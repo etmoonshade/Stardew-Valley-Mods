@@ -21,6 +21,37 @@ namespace BulkProcessing.Framework
         /// <summary>Suffixes for the second animation frame, in the order they are tried.</summary>
         public static readonly string[] SecondFrameSuffixes = { " (working)", " (ready)" };
 
+        /// <summary>The name a machine's sprites are filed under.</summary>
+        /// <remarks>
+        /// Normally the machine's own <see cref="MachineDefinition.Name"/>, which is the
+        /// whole rule an art pack author needs: thirteen of the fourteen always matched it
+        /// and the fourteenth stopped being an exception on 2026-11-28.
+        ///
+        /// Here rather than written out at each call site, which is what it was until the
+        /// preserves jar's override was dropped. Three copies of "SpriteName ?? Name ?? Id"
+        /// agreed only by luck, and with nothing in this pack setting SpriteName any more,
+        /// a copy that quietly lost its first term would have passed every check. The
+        /// fall-through to <see cref="MachineDefinition.Id"/> is for a content pack that
+        /// names neither.
+        ///
+        /// A BLANK falls through, where the three copies used plain ?? and only a null
+        /// did. That matches DefinitionMerger.Pick, which has always read "" as unset, so
+        /// a pack writing "SpriteName": "" got a field the merger ignored and a filename
+        /// of "Copper .png" - disagreeing with itself about the same empty string.
+        /// </remarks>
+        public static string NameFor(MachineDefinition definition)
+        {
+            if (definition == null)
+                return null;
+
+            if (!string.IsNullOrWhiteSpace(definition.SpriteName))
+                return definition.SpriteName;
+
+            return !string.IsNullOrWhiteSpace(definition.Name)
+                ? definition.Name
+                : definition.Id;
+        }
+
         /// <summary>The first frame's filename, with no folder.</summary>
         public static string BaseFile(string tierKey, string spriteName)
         {

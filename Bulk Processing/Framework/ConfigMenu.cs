@@ -256,8 +256,7 @@ namespace BulkProcessing.Framework
         /// <summary>The art styles offered for one machine, default first.</summary>
         private string[] StylesFor(MachineDefinition definition)
         {
-            string spriteName = definition.SpriteName ?? definition.Name ?? definition.Id;
-            return this.Art.NamesFor(spriteName).ToArray();
+            return this.Art.NamesFor(SpriteNaming.NameFor(definition)).ToArray();
         }
 
         private void BuildDifficultyPage(IGenericModConfigMenuApi api)

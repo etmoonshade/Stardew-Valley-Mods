@@ -88,9 +88,19 @@ namespace BulkProcessing.Framework
         /// The name used in sprite filenames, when it differs from <see cref="Name"/>.
         /// </summary>
         /// <remarks>
-        /// Only the preserves jar needs this: its art is filed as "Copper Jar.png" while
-        /// the machine is called a Preserves Jar. Keeping it separate means a rename of
-        /// the display name never silently stops finding the artwork.
+        /// NOTHING IN THIS PACK SETS IT, and that is deliberate. The preserves jar did
+        /// until 2026-11-28: its art was filed as "Copper Jar.png" back when the machine
+        /// was called a Copper Jar, and the override outlived the rename by keeping eight
+        /// files from having to move. What it actually bought was a rule with one
+        /// exception - thirteen machines whose art is named after them and one that is
+        /// not - which an art pack author has no way to guess and no reason to expect.
+        /// The files were renamed and the override dropped, so the rule is now simply
+        /// "the machine's Name", with no exception to document.
+        ///
+        /// It stays because a content pack may genuinely want the split: a machine whose
+        /// display name is long or awkward in a filename, or two definitions sharing one
+        /// set of sprites. That is a choice an author makes knowing their own art, which
+        /// is different from this pack carrying the split for a reason that expired.
         /// </remarks>
         public string SpriteName { get; set; }
 

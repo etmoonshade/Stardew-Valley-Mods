@@ -95,6 +95,7 @@ namespace BulkProcessing.Tools
 
             CheckApiIsPublic(Path.Combine(root, "BulkProcessing.dll"));
             CheckCapacityLadder();
+            CheckSpriteNaming();
 
             // Structure only: which keys exist and which tokens they are given. Never the
             // wording, which is the author's to rewrite whenever they like.
@@ -170,7 +171,7 @@ namespace BulkProcessing.Tools
 
         private static void CheckSprites(MachineDefinition definition, HashSet<string> sprites)
         {
-            string spriteName = definition.SpriteName ?? definition.Name ?? definition.Id;
+            string spriteName = SpriteNaming.NameFor(definition);
 
             // A FAILURE, not a warning. Stock is the fallback for every other style, so
             // any machine that ships should have Stock art at every tier; without it the
@@ -505,6 +506,39 @@ namespace BulkProcessing.Tools
                 "an unlimited limit should give an unlimited ceiling");
             Check(CapacityLadder.Ladder(wanted, int.MaxValue, out _, out _, out _).SequenceEqual(wanted),
                 "an unlimited ceiling should leave the ladder alone");
+        }
+
+        /// <summary>The sprite-name fall-through, which nothing in this pack exercises.</summary>
+        /// <remarks>
+        /// Pinned precisely BECAUSE nothing in the pack sets SpriteName any more - the
+        /// preserves jar was the last and gave it up on 2026-11-28. Every other check here
+        /// reads the shipped definitions, so with no definition declaring one, dropping
+        /// SpriteName support altogether would have passed the whole suite in silence while
+        /// quietly breaking any content pack that relies on it.
+        ///
+        /// Synthetic definitions rather than the shipped ones, since the case under test is
+        /// one this pack deliberately no longer has.
+        /// </remarks>
+        private static void CheckSpriteNaming()
+        {
+            Check(SpriteNaming.NameFor(new MachineDefinition { Id = "X", Name = "Preserves Jar" }) == "Preserves Jar",
+                "with no SpriteName the art is filed under the machine's Name");
+
+            Check(SpriteNaming.NameFor(new MachineDefinition { Id = "X", Name = "Preserves Jar", SpriteName = "Jar" }) == "Jar",
+                "a declared SpriteName wins over Name, which is the whole point of the field");
+
+            Check(SpriteNaming.NameFor(new MachineDefinition { Id = "SlimeEggPress" }) == "SlimeEggPress",
+                "a definition naming neither falls through to its Id");
+
+            // Blank is unset, the same way DefinitionMerger.Pick reads it.
+            Check(SpriteNaming.NameFor(new MachineDefinition { Id = "X", Name = "Loom", SpriteName = "  " }) == "Loom",
+                "a blank SpriteName is no SpriteName, not a filename with a hole in it");
+
+            // The filename shape itself, which the mod and this tool both build from.
+            Check(SpriteNaming.BaseFile("Copper", "Preserves Jar") == "Copper Preserves Jar.png",
+                "a sprite filename is tier, space, machine, .png");
+            Check(SpriteNaming.SecondFrameFiles("Iridium", "Furnace").First() == "Iridium Furnace (working).png",
+                "the second frame is tried as (working) before (ready)");
         }
 
         private static string Show(int[] values)
