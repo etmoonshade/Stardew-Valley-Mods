@@ -1,0 +1,15 @@
+# Ignore everything in this folder, then allow back only what is actually part of the
+# collection.
+#
+# This root is a working directory on the machine the mods are built on: game
+# installers, crash logs, extracted game content, downloaded mods, build output, and
+# other git repositories all live here. None of it belongs in a public repository, and
+# a blacklist would publish the first thing anybody forgot to list. So the default is
+# "nothing", and each mod is named explicitly.
+/*
+
+!/.gitattributes
+!/.gitignore
+!/LICENSE
+
+!/Bulk Processing/

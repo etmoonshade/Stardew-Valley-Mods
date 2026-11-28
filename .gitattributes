@@ -1,0 +1,9 @@
+# Normalize to LF in the repository, and let each platform have its own endings in the
+# working tree. Each mod folder may override this for its own subtree.
+* text=auto
+
+# Verbatim from Creative Commons, so it is pinned to the bytes they publish rather than
+# normalized to the platform.
+LICENSE -text
+
+*.png binary
