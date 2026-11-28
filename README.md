@@ -12,7 +12,7 @@ What does "doesn't suck" mean? I'm not slamming out untested mods that I have no
 * The art: **Never**. I'm either going to do recolors myself, or get art from others. And maybe try the occasional pixel art-y thing myself.
 
 ## Licensing
-Overall, the license for my mods is CC4.0-BY-NC-SA. Note that individual mods *may have other licenses applied* - any license applied to an individual mod take precedence over this one. See LICENSE here for the actual license, and see LICENSE under individual mods for that mod's own license information.
+Overall, the license for my mods is CC BY-NC-SA 4.0. Note that individual mods *may have other licenses applied* - any license applied to an individual mod takes precedence over this one. See LICENSE here for the actual license, and see LICENSE under individual mods for that mod's own license information.
 
 In general, my main point is the NC part. Don't make money off my mods - I'm not going to. Keep 'em away from paywalls.
 
