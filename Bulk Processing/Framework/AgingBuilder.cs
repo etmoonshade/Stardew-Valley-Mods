@@ -17,7 +17,7 @@ namespace BulkProcessing.Framework
     /// for sixteen products.
     ///
     /// An output method returns the time through overrideMinutesUntilReady, so here one
-    /// product is one rule and the ladder is a calculation. Sixteen rules, and the gate
+    /// product is one rule and the ladder is a calculation. Twenty-six rules, and the gate
     /// that used to be three quality conditions is now one range.
     ///
     /// The six products vanilla already handles are not listed anywhere in this mod: they

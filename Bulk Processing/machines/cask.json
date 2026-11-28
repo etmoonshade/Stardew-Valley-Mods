@@ -45,6 +45,27 @@
                         "Notes": "Ginger Ale, 3.5 days a step."
                     },
                     {
+                        "Id": "DriedFruit",
+                        "Input": "(O)DriedFruit",
+                        "DaysPerStep": 8.0,
+                        "EnabledByDefault": true,
+                        "Notes": "Dried Fruit, 8 days a step - Jelly's rate, on the grounds that the two are each other's closest analogue: both are a fruit turned into an artisan good whose flavour rides in preservedParentSheetIndex. Read out of the installed 1.6.15 content rather than guessed - the dehydrator's three rules all set CopyQuality false, so dried fruit always leaves that machine at normal quality and the whole ladder is available. Its two dehydrator siblings and the Fish Smoker's Smoked Fish followed it in on the same day, on the grounds that a player who ages one of them and finds the cask refuses the next reads that as a bug rather than a balance line."
+                    },
+                    {
+                        "Id": "DriedMushrooms",
+                        "Input": "(O)DriedMushrooms",
+                        "DaysPerStep": 8.0,
+                        "EnabledByDefault": true,
+                        "Notes": "Dried Mushrooms, 8 days a step - Dried Fruit's rate, because it is the same machine, the same mechanic and the same category. Flavoured the same way too, so the clone carries the mushroom. Note that the item id is plural while the dehydrator rule's preserve type is the singular DriedMushroom: that first argument to FLAVORED_ITEM is a preserve type, not an item id, so copying it here would have matched nothing."
+                    },
+                    {
+                        "Id": "Raisins",
+                        "Input": "(O)Raisins",
+                        "DaysPerStep": 8.0,
+                        "EnabledByDefault": true,
+                        "Notes": "Raisins, 8 days a step - Dried Fruit's rate, raisins being dried grapes. Unlike its two dehydrator siblings this one is not flavoured: it is a flat 600g object with no preserve id, so the clone has nothing to carry and the quality multiplier is the whole of the gain."
+                    },
+                    {
                         "Id": "Honey",
                         "Input": "(O)340",
                         "DaysPerStep": 3.5,
@@ -80,15 +101,64 @@
                         "Notes": "Vinegar, 5 days a step."
                     },
                     {
+                        "Id": "Oil",
+                        "Input": "(O)247",
+                        "DaysPerStep": 5.0,
+                        "EnabledByDefault": true,
+                        "Notes": "Oil, 5 days a step - Vinegar's rate, the other pantry liquid on this list and the one it would sit next to in a kitchen. The only product here that is not an artisan good: category 0 rather than -26. Nothing in the aging code reads the category, so that costs nothing; it is listed because the line this list follows is food, not Artisan Goods. Flat 100g, no preserve id."
+                    },
+                    {
+                        "Id": "TruffleOil",
+                        "Input": "(O)432",
+                        "DaysPerStep": 5.0,
+                        "EnabledByDefault": true,
+                        "Notes": "Truffle Oil, 5 days a step - Oil's rate, same machine and same liquid. Flat 1065g, the highest flat price on this list, so an iridium bottle comes to 2130g."
+                    },
+                    {
+                        "Id": "Mayonnaise",
+                        "Input": "(O)306",
+                        "DaysPerStep": 3.5,
+                        "EnabledByDefault": true,
+                        "Notes": "Mayonnaise, 3.5 days a step - Cheese's rate, cheese being vanilla's own case of an animal product that a single-purpose machine turns into a preserve. All four mayonnaises share that rate; the rate is in days and has nothing to do with price."
+                    },
+                    {
+                        "Id": "DuckMayonnaise",
+                        "Input": "(O)307",
+                        "DaysPerStep": 3.5,
+                        "EnabledByDefault": true,
+                        "Notes": "Duck Mayonnaise, 3.5 days a step. A separate object rather than a flavour of 306, so it needs a rule of its own; flat 375g."
+                    },
+                    {
+                        "Id": "VoidMayonnaise",
+                        "Input": "(O)308",
+                        "DaysPerStep": 3.5,
+                        "EnabledByDefault": true,
+                        "Notes": "Void Mayonnaise, 3.5 days a step. Flat 275g."
+                    },
+                    {
+                        "Id": "DinosaurMayonnaise",
+                        "Input": "(O)807",
+                        "DaysPerStep": 3.5,
+                        "EnabledByDefault": true,
+                        "Notes": "Dinosaur Mayonnaise, 3.5 days a step. Flat 800g, the most valuable of the four."
+                    },
+                    {
+                        "Id": "SmokedFish",
+                        "Input": "(O)SmokedFish",
+                        "DaysPerStep": 7.0,
+                        "EnabledByDefault": true,
+                        "Notes": "Smoked Fish, 7 days a step - the rate Caviar and Aged Roe already use, the other two fish products here. The one product on this list whose machine already passes the input's quality through: the Fish Smoker's rule ends DROP_IN_QUALITY, so an iridium fish comes out as iridium Smoked Fish. That composes rather than stacks, because the aging rule gates on ITEM_QUALITY Input 0 2 and refuses iridium input - a smoked fish reaches iridium either by the smoker or by the cask, never by both, so the ceiling is the same whichever way the player gets there."
+                    },
+                    {
                         "Id": "AgedRoe",
                         "Input": "(O)447",
                         "DaysPerStep": 7.0,
                         "EnabledByDefault": true,
-                        "Notes": "On by default, like the other nine. It was off, on the grounds that Aged Roe is already the output of another machine - the Preserves Jar - so letting a cask climb its quality was a balance decision rather than a gap being filled. That argument applies just as well to Jelly, Pickles and Juice, all of which are on, so singling this one out was inconsistent. The reason it was ever singled out is older than that note: in the Content Patcher build roe could not be made to age at all, and off-by-default was the shape that left behind."
+                        "Notes": "On by default, like the other nineteen. It was off, on the grounds that Aged Roe is already the output of another machine - the Preserves Jar - so letting a cask climb its quality was a balance decision rather than a gap being filled. That argument applies just as well to Jelly, Pickles and Juice, all of which are on, so singling this one out was inconsistent. The reason it was ever singled out is older than that note: in the Content Patcher build roe could not be made to age at all, and off-by-default was the shape that left behind."
                     }
                 ]
             },
-            "Notes": "The one machine whose rules are not a multiplication of vanilla's. Vanilla handles six products through Cask.OutputCask in code, and those six are read out of its own machine data rather than listed here - see InheritVanilla. The ten below are this mod's additions."
+            "Notes": "The one machine whose rules are not a multiplication of vanilla's. Vanilla handles six products through Cask.OutputCask in code, and those six are read out of its own machine data rather than listed here - see InheritVanilla. The twenty below are this mod's additions. The line they follow is artisan food - anything one of this pack's machines turns food into. That is a scope rule rather than a culinary one, and it is worth being honest about which: a cask does not ferment dried fruit, it raises its star rating, and that mechanic does not care what went in. Cloth is out because of the 'food' in the rule, copper bars because of the 'artisan food'. The example content pack ages a copper bar on purpose, to show that the framework itself has no such rule and that this line is editorial."
         }
     ]
 }

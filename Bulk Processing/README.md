@@ -134,8 +134,8 @@ being unusual.
 ### The cask
 
 One rule per product rather than one per quality step, because the per-step time comes back
-through `overrideMinutesUntilReady` rather than being baked into a rule. Sixteen rules
-cover what would otherwise take forty-eight.
+through `overrideMinutesUntilReady` rather than being baked into a rule. Twenty-six rules
+cover what would otherwise take seventy-eight.
 
 The six products vanilla handles are not listed anywhere here. They are read out of
 vanilla's own cask entry, where each rule carries an `AgingMultiplier` in `CustomData`, and

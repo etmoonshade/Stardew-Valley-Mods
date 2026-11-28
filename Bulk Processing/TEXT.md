@@ -25,6 +25,11 @@ Item names and tooltips, written into `Data/BigCraftables` and
 `Data/CraftingRecipes`. This is the text on the item, in the shop, in the
 crafting menu and under the cursor - the most-read text in the mod.
 
+`machine.tiered` builds all 56 item names. `{{tier}}` comes from the four
+keys above it and `{{machine}}` from the game's own name for the machine
+being scaled up, so a translation reorders the two here once rather than
+fourteen times.
+
 **`tier.copper`**
 
 ```
@@ -49,12 +54,12 @@ Gold
 Iridium
 ```
 
-**`machine.Furnace.name`**
+**`machine.tiered`**
 
-> tokens: `{{tier}}`
+> tokens: `{{tier}}`, `{{machine}}`
 
 ```
-{{tier}} Furnace
+{{tier}} {{machine}}
 ```
 
 **`machine.Furnace.description`**
@@ -65,76 +70,36 @@ Iridium
 Smelts {{input}} ore with {{fuel}} coal to produce {{output}} bars at a time.
 ```
 
-**`machine.HeavyFurnace.name`**
-
-> tokens: `{{tier}}`
-
-```
-{{tier}} Heavy Furnace
-```
-
 **`machine.HeavyFurnace.description`**
 
 > tokens: `{{input}}`, `{{fuel}}`, `{{output}}`
 
 ```
-Smelts {{input}} ore with {{fuel}} coal to produce {{output}} bars at a time. A heavy furnace is five ordinary furnaces in one, so it wants five times the ore and burns less coal for it.
-```
-
-**`machine.WoodChipper.name`**
-
-> tokens: `{{tier}}`
-
-```
-{{tier}} Wood Chipper
+Smelts {{input}} ore with {{fuel}} coal to produce {{output}} bars at a time. More coal-efficient than a normal furnace.
 ```
 
 **`machine.WoodChipper.description`**
 
-> tokens: `{{count}}`, `{{count}}`
+> tokens: `{{count}}`
 
 ```
-Chips {{count}} loads at a time - {{count}} times the capacity of a normal wood chipper.
-```
-
-**`machine.CharcoalKiln.name`**
-
-> tokens: `{{tier}}`
-
-```
-{{tier}} Charcoal Kiln
+Put in {{count}} pieces of hardwood to process it into regular wood.
 ```
 
 **`machine.CharcoalKiln.description`**
 
-> tokens: `{{count}}`, `{{count}}`
+> tokens: `{{input}}`, `{{output}}`
 
 ```
-Burns {{count}} loads at a time - {{count}} times the capacity of a normal charcoal kiln.
-```
-
-**`machine.BaitMaker.name`**
-
-> tokens: `{{tier}}`
-
-```
-{{tier}} Bait Maker
+Processes {{input}} pieces of wood into {{output}} chunks of charcoal.
 ```
 
 **`machine.BaitMaker.description`**
 
-> tokens: `{{count}}`, `{{count}}`
+> tokens: `{{count}}`
 
 ```
-Grinds {{count}} loads at a time - {{count}} times the capacity of a normal bait maker.
-```
-
-**`machine.CheesePress.name`**
-
-> tokens: `{{tier}}`
-
-```
-{{tier}} Cheese Press
+Processes {{count}} fish at a time to make bait to help catch more of that fish.
 ```
 
 **`machine.CheesePress.description`**
@@ -142,15 +107,7 @@ Grinds {{count}} loads at a time - {{count}} times the capacity of a normal bait
 > tokens: `{{count}}`, `{{count}}`
 
 ```
-Presses {{count}} loads at a time - {{count}} times the capacity of a normal cheese press.
-```
-
-**`machine.MayonnaiseMachine.name`**
-
-> tokens: `{{tier}}`
-
-```
-{{tier}} Mayonnaise Machine
+Turns {{count}} milk into {{count}} pieces of cheese.
 ```
 
 **`machine.MayonnaiseMachine.description`**
@@ -158,47 +115,23 @@ Presses {{count}} loads at a time - {{count}} times the capacity of a normal che
 > tokens: `{{count}}`, `{{count}}`
 
 ```
-Whips {{count}} loads at a time - {{count}} times the capacity of a normal mayonnaise machine.
-```
-
-**`machine.OilMaker.name`**
-
-> tokens: `{{tier}}`
-
-```
-{{tier}} Oil Maker
+Makes {{count}} mayonnaise from {{count}} eggs at a time.
 ```
 
 **`machine.OilMaker.description`**
 
-> tokens: `{{count}}`, `{{count}}`
+> tokens: `{{count}}`
 
 ```
-Presses {{count}} loads at a time - {{count}} times the capacity of a normal oil maker.
-```
-
-**`machine.Dehydrator.name`**
-
-> tokens: `{{tier}}`
-
-```
-{{tier}} Dehydrator
+Makes {{count}} bottles of oil at a time.
 ```
 
 **`machine.Dehydrator.description`**
 
-> tokens: `{{count}}`, `{{count}}`
+> tokens: `{{count}}`
 
 ```
-Dries {{count}} loads at a time - {{count}} times the capacity of a normal dehydrator.
-```
-
-**`machine.FishSmoker.name`**
-
-> tokens: `{{tier}}`
-
-```
-{{tier}} Fish Smoker
+A bulk dehydrator that dries {{count}} loads at once.
 ```
 
 **`machine.FishSmoker.description`**
@@ -206,31 +139,15 @@ Dries {{count}} loads at a time - {{count}} times the capacity of a normal dehyd
 > tokens: `{{input}}`, `{{fuel}}`
 
 ```
-Smokes {{input}} fish with {{fuel}} coal at a time, keeping the quality that went in.
-```
-
-**`machine.Loom.name`**
-
-> tokens: `{{tier}}`
-
-```
-{{tier}} Loom
+A bigger fish smoker that can handle {{input}} fish at once. Requires {{fuel}} coal.
 ```
 
 **`machine.Loom.description`**
 
-> tokens: `{{count}}`, `{{count}}`
+> tokens: `{{count}}`
 
 ```
-Weaves {{count}} loads at a time - {{count}} times the capacity of a normal loom.
-```
-
-**`machine.Cask.name`**
-
-> tokens: `{{tier}}`
-
-```
-{{tier}} Cask
+A loom with... extra wheels or something? Spins {{count}} pieces of wool at once.
 ```
 
 **`machine.Cask.description`**
@@ -241,14 +158,6 @@ Weaves {{count}} loads at a time - {{count}} times the capacity of a normal loom
 Ages {{count}} products at a time - {{count}} times the capacity of a normal cask.
 ```
 
-**`machine.Keg.name`**
-
-> tokens: `{{tier}}`
-
-```
-{{tier}} Keg
-```
-
 **`machine.Keg.description`**
 
 > tokens: `{{count}}`, `{{count}}`
@@ -257,20 +166,12 @@ Ages {{count}} products at a time - {{count}} times the capacity of a normal cas
 Brews {{count}} items at a time - {{count}} times the capacity of a normal keg.
 ```
 
-**`machine.PreservesJar.name`**
-
-> tokens: `{{tier}}`
-
-```
-{{tier}} Jar
-```
-
 **`machine.PreservesJar.description`**
 
-> tokens: `{{count}}`, `{{count}}`
+> tokens: `{{count}}`
 
 ```
-Preserves {{count}} items at a time - {{count}} times the capacity of a normal preserves jar.
+Makes pickles & jam, {{count}} at a time.
 ```
 
 ## Appended to a machine's tooltip
@@ -282,13 +183,13 @@ to most tiers.
 **`msg.stackNote`**
 
 ```
-Trimmed a little below the round number so a full load, and everything it produces, fits in a single stack.
+Trimmed slightly to allow for a full load to be processed within stack limits (input or output).
 ```
 
 **`msg.stackLadder`**
 
 ```
-On its smaller ladder, because a full load on the normal one would not fit in a single stack.
+Scaled down to allow full loads to be processed in all machines within stack limits (input or output).
 ```
 
 ## Red message over the player's head
@@ -302,7 +203,7 @@ place where length really costs something.
 > tokens: `{{count}}`
 
 ```
-This needs {{count}} of the same item at once.
+Requires {{count}} similar items.
 ```
 
 **`msg.needsFuel`**
@@ -310,7 +211,7 @@ This needs {{count}} of the same item at once.
 > tokens: `{{count}}`
 
 ```
-This needs {{count}} coal to run a full load.
+Requires {{count}} coal to process the load.
 ```
 
 ## Config menu: the front page
@@ -320,7 +221,7 @@ What you see on opening the mod's settings.
 **`config.intro`**
 
 ```
-Bulk versions of fourteen machines, in four tiers each. Everything below can be changed mid-save.
+Options below. Headers are clickable.
 ```
 
 **`config.page.machines`**
@@ -332,7 +233,7 @@ Machine Toggles
 **`config.page.machines.tooltip`**
 
 ```
-Which machines this mod adds.
+Allows turning individual bulk machine types on and off. Doesn't affect vanilla.
 ```
 
 **`config.page.appearance`**
@@ -344,7 +245,7 @@ Appearance
 **`config.page.appearance.tooltip`**
 
 ```
-The artwork each machine uses.
+Allows you to choose art packs.
 ```
 
 **`config.page.difficulty`**
@@ -356,7 +257,7 @@ Difficulty
 **`config.page.difficulty.tooltip`**
 
 ```
-Costs, prices and batch sizes.
+Change recipe requirements, overall prices, and batch sizes.
 ```
 
 **`config.page.machineOptions`**
@@ -368,7 +269,7 @@ Machine Options
 **`config.page.machineOptions.tooltip`**
 
 ```
-How fast machines work, what quality they return, and where casks work.
+Options, of course. Per-machine speeds, overall bulk processing speed, the keep-quality toggle, and let the casks work anywhere.
 ```
 
 **`config.page.products`**
@@ -380,18 +281,18 @@ Cask Products
 **`config.page.products.tooltip`**
 
 ```
-What a bulk cask will age.
+Allows turning individual products on and off for bulk casks. Use this if you think aging smoked fish is silly or something.
 ```
 
 ## Config menu: Machine Toggles
 
-One row per machine. The row LABEL is the machine's `Name` from
-`machines/*.json`, not from here - see the note at the end.
+One row per machine. The row LABEL is not from here either - it is the
+game's own untiered name for the machine. See the note at the end.
 
 **`config.machines.intro`**
 
 ```
-Turning a machine off removes it from shops and recipes. Any already placed stays where it is, so switch one off only if you have none out.
+Turning a machine off disables both recipes and shop purchases. Does *not* affect machines already in inventory or placed.
 ```
 
 **`config.machine.from`**
@@ -411,7 +312,7 @@ replaces the whole page when no art pack is installed at all.
 **`config.appearance.intro`**
 
 ```
-Stock is this pack's own artwork. Other entries are folders under assets, here or in any art pack you have installed. Machines with only one option are left out, except where the style you chose is no longer installed - those stay so you can change them back.
+The mod ships with a couple of options for artwork, but adding art for a machine will add it here so you can pick it.
 ```
 
 **`config.appearance.notInstalled`**
@@ -425,7 +326,7 @@ Stock is this pack's own artwork. Other entries are folders under assets, here o
 **`config.appearance.noneInstalled`**
 
 ```
-No alternative artwork is installed, so there is nothing to choose. Art packs add folders under assets, and any machine they cover will appear here.
+No alternative art is installed - either redownload the mod to get the built-in choices, or go find (or make) an art pack.
 ```
 
 ## Config menu: Difficulty
@@ -442,7 +343,7 @@ Crafting cost
 **`config.IngredientScale.description`**
 
 ```
-Multiplies every ingredient count. 0.5 is half price.
+Multiplier for every ingredient cost. 0.5x is half price, 2x is double price.
 ```
 
 **`config.PriceScale.name`**
@@ -454,19 +355,19 @@ Shop price
 **`config.PriceScale.description`**
 
 ```
-Multiplies what the shops charge.
+Multiplies what the shops charge. 0.5x is half price, 2x is double price.
 ```
 
 **`config.RequireBars.name`**
 
 ```
-Recipes need metal bars
+Recipes need metal bars?
 ```
 
 **`config.RequireBars.description`**
 
 ```
-Each tier asks for half its capacity in its own metal. Turning this off drops the bars from the recipe and from the price.
+By default, recipes also need metal bars equivalent to half the tier. Turn this off to get it closer to vanilla (where you only pay the materials you'd spend to make <x> of each machine).
 ```
 
 **`config.BatchLimit.name`**
@@ -478,7 +379,9 @@ Batch size limit
 **`config.BatchLimit.description`**
 
 ```
-Anything a batch produces beyond one stack is lost, so capacity is trimmed to fit whichever limit you pick. This governs the output only: a load is always held to one stack, because the game will not accept more than that in one go.
+Detect: Detects the stack size limit and sets machine capacity accordingly.
+Clamp to 999: Forces the vanilla input/output stack size limit, regardless of settings.
+No output limit: Ignores stack size for output - output above the max stack size is *lost*. An input limit of the detected stack size is still enforced, since you can't insert more than one stack into a machine.
 ```
 
 **`config.BatchLimit.values.detect`**
@@ -504,6 +407,8 @@ No output limit (may lose items)
 > tokens: `{{size}}`
 
 ```
+Reminder that stack sizes *below* vanilla's 999 aren't supported. If you're playing with a stack size below that, why are you using this mod?
+
 The game currently reports a maximum stack of {{size}}.
 ```
 
@@ -521,7 +426,7 @@ All machines
 **`config.ProcessingSpeed.description`**
 
 ```
-2 means twice as fast. Every machine, the dehydrator included - at 16 that one is ready in about an hour instead of next morning.
+2x doubles speed, 0.5x halves speed. Note that the calculation on the dehydrator (in-game and in the menu) can be screwy, since it calculates the time until the next morning and *then* applies the speed multiplier.
 ```
 
 **`config.PreserveQuality.name`**
@@ -533,7 +438,7 @@ Keep input quality
 **`config.PreserveQuality.description`**
 
 ```
-Outputs come out at the quality that went in. With this off, machines behave exactly as vanilla's do.
+Toggles whether the quality of the product is kept. With this on, quality in == quality out. Without it, it follows vanilla's rules.
 ```
 
 **`config.CaskLocations.name`**
@@ -545,7 +450,10 @@ Where casks work
 **`config.CaskLocations.description`**
 
 ```
-Anywhere, or the cellar and any room a mod marks as a cask room - which is what vanilla allows.
+This setting does *not* affect vanilla casks, and I'm not adding that. There's a mod out there for that if you want it.
+
+Anywhere: Place your casks where you want! Town, Ginger Island, wherever.
+Cellar only: Vanilla settings, only allows placing casks in areas marked as a cellar (e.g. your cellar, SVE's windery).
 ```
 
 **`config.CaskLocations.values.anywhere`**
@@ -569,7 +477,7 @@ Per Machine
 **`config.speed.perMachine.intro`**
 
 ```
-These multiply the figure above, so 1 means no change. An overall speed of 2 with a furnace at 0.5 leaves the furnace at vanilla speed while everything else is doubled.
+Multipliers stack multiplicatively (of course). So 4x overall speed and 4x machine speed is 16x, not 8x.
 ```
 
 **`config.speed.effective`**
@@ -583,12 +491,14 @@ Currently {{speed}}x overall.
 ## Config menu: Cask Products
 
 One row per product a bulk cask will age. `product.days` is the tooltip
-under every row; the names below it are the row labels.
+under every row. The row LABELS are not in this file at all any more -- they
+are the game's own item names, read off each product's input. See the
+section at the end.
 
 **`config.products.intro`**
 
 ```
-Each product climbs one quality step at a time. The six the game's own cask handles are read from its data rather than listed here, so a new one in a game update appears on its own.
+Hover each entry to see how long it'll take to process in the cask.
 ```
 
 **`config.product.days`**
@@ -596,67 +506,7 @@ Each product climbs one quality step at a time. The six the game's own cask hand
 > tokens: `{{days}}`
 
 ```
-{{days}} days per quality step, doubled for the last one.
-```
-
-**`product.Caviar.name`**
-
-```
-Caviar
-```
-
-**`product.Coffee.name`**
-
-```
-Coffee
-```
-
-**`product.GreenTea.name`**
-
-```
-Green Tea
-```
-
-**`product.GingerAle.name`**
-
-```
-Ginger Ale
-```
-
-**`product.Honey.name`**
-
-```
-Honey
-```
-
-**`product.Jelly.name`**
-
-```
-Jelly
-```
-
-**`product.Juice.name`**
-
-```
-Juice
-```
-
-**`product.Pickles.name`**
-
-```
-Pickles
-```
-
-**`product.Vinegar.name`**
-
-```
-Vinegar
-```
-
-**`product.AgedRoe.name`**
-
-```
-Aged Roe
+{{days}} days per quality step. Iridium takes twice the number of days.
 ```
 
 ## Text that is NOT in this file
@@ -664,23 +514,36 @@ Aged Roe
 Three kinds of player-visible text do not come from `i18n/default.json`, each
 for a different reason.
 
-**Machine row labels in the config menu.** The Machine Toggles, Appearance and
-Per Machine pages label each row with the machine's `Name` from its definition
-in `machines/*.json` -- "Heavy Furnace", "Mayonnaise Machine". That is
-deliberate: the name has to come from the definition so that a machine added by
-someone else's content pack gets a label without this mod knowing it exists.
-The consequence is that those 42 rows are English regardless of language,
-because `machine.<Id>.name` carries a tier ("{{tier}} Furnace") and a config row
-wants the machine without one. An untiered key per machine would fix it.
+**Machine row labels in the config menu.** The Machine Toggles, Appearance
+and Per Machine pages -- 42 rows -- label each row with the game's own
+untiered name for the machine the definition derives from, read through
+`ItemRegistry.GetData(DeriveFrom).DisplayName`. They used to read `Name` out
+of `machines/*.json`, which meant all 42 were English whatever the language,
+because the only name key carried a tier and a config row wants the machine
+without one.
 
-**Six of the Cask Products rows.** Vanilla's own six aged products are read out
-of the game's cask data rather than listed here, which is what lets a seventh in
-a game update appear on its own. They therefore have no `product.<Id>.name` key,
-and fall back to a spelled-out form of the rule id: Wine, Beer, Cheese, Goat
-Cheese, Mead, Pale Ale. Correct English, hard-coded. The game already has those
-six names translated as items, so reading the display name off the input item
-would translate them without adding a key -- see the open question in the
-session notes.
+That removed the fourteen `machine.<Id>.name` keys as well. Each held nothing
+but English word order -- "{{tier}} Furnace" -- so they are now one shared
+`machine.tiered`. A `machine.<Id>.name` key still WINS where one exists, which
+is how the example content pack names its own machine, and a
+`machine.<Id>.base` key overrides just the untiered part. This mod ships
+neither. `machine.PreservesJar.base` set to "Jar" is how to get "Copper Jar"
+back instead of the game's own "Copper Preserves Jar".
+
+**Every row label in Cask Products.** All twenty-six -- the twenty this mod
+adds and the six it reads out of vanilla's cask data -- name themselves from
+their own input item, through `ItemRegistry.GetData(...).DisplayName`. That is
+the same field `Object.GetObjectDisplayName` reads before it wraps a flavour
+around it, so a row says exactly what the player's inventory says, in the
+player's language, and says the base name rather than one flavour of it.
+
+This replaced twenty keys that duplicated names the game had already
+translated. It also fixed the six inherited products, which had no key to
+duplicate and so were hard-coded English -- Wine, Beer, Cheese, Goat Cheese,
+Mead, Pale Ale -- in every language. A `product.<Id>.name` key still WINS
+where one exists, which is how a content pack renames a row or names a
+product it declared by context tag instead of an item id. This mod ships
+none.
 
 **"Casks can only be placed in a cellar."** Not this mod's string at all. When
 the cask location setting is set to the vanilla rules, the refusal reuses the

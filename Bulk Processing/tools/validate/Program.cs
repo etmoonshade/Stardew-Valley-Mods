@@ -139,11 +139,15 @@ namespace BulkProcessing.Tools
             if (translations == null)
                 return;
 
-            foreach (string suffix in new[] { "name", "description" })
-            {
-                string key = $"machine.{definition.Id}.{suffix}";
-                Warn(translations.ContainsKey(key), $"{definition.Id}: no translation '{key}'; it will fall back to English built from the definition");
-            }
+            // Only the description. There is deliberately no machine.<Id>.name any more:
+            // the name is assembled from the tier and the vanilla machine the definition
+            // derives from, both of which the game has already translated, and the shared
+            // machine.tiered key is what puts those two in the right order for a language.
+            // Warning about a missing per-machine name key would be asking for fourteen
+            // keys back whose only content was English word order.
+            string descriptionKey = $"machine.{definition.Id}.description";
+            Warn(translations.ContainsKey(descriptionKey),
+                $"{definition.Id}: no translation '{descriptionKey}'; it will fall back to English built from the definition");
 
             // A description that quotes a number must take it as a token, or it goes stale
             // the moment a capacity changes - which is exactly how the heavy furnace

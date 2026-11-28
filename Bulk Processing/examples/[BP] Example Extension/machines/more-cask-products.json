@@ -16,6 +16,12 @@
                         "Notes": "A faster mead, as an example of retuning by adding."
                     },
                     {
+                        "Id": "CopperBar",
+                        "Input": "(O)334",
+                        "DaysPerStep": 2,
+                        "Notes": "The clearest 'added' example, because no other rule claims a copper bar. Mead2 above shares vanilla's mead input, so it can never win it. Bulk Processing's own list stops at artisan food; the framework has no such rule, and this is the proof. Two days a step so a tester sees it climb without waiting a season."
+                    },
+                    {
                         "Id": "Beer",
                         "Input": "(O)346",
                         "DaysPerStep": 3,

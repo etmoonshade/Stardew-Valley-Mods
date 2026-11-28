@@ -27,23 +27,29 @@ SECTIONS = [
         "The machines themselves",
         "Item names and tooltips, written into `Data/BigCraftables` and\n"
         "`Data/CraftingRecipes`. This is the text on the item, in the shop, in the\n"
-        "crafting menu and under the cursor - the most-read text in the mod.",
+        "crafting menu and under the cursor - the most-read text in the mod.\n"
+        "\n"
+        "`machine.tiered` builds all 56 item names. `{{tier}}` comes from the four\n"
+        "keys above it and `{{machine}}` from the game's own name for the machine\n"
+        "being scaled up, so a translation reorders the two here once rather than\n"
+        "fourteen times.",
         [
             "tier.copper", "tier.iron", "tier.gold", "tier.iridium",
-            "machine.Furnace.name", "machine.Furnace.description",
-            "machine.HeavyFurnace.name", "machine.HeavyFurnace.description",
-            "machine.WoodChipper.name", "machine.WoodChipper.description",
-            "machine.CharcoalKiln.name", "machine.CharcoalKiln.description",
-            "machine.BaitMaker.name", "machine.BaitMaker.description",
-            "machine.CheesePress.name", "machine.CheesePress.description",
-            "machine.MayonnaiseMachine.name", "machine.MayonnaiseMachine.description",
-            "machine.OilMaker.name", "machine.OilMaker.description",
-            "machine.Dehydrator.name", "machine.Dehydrator.description",
-            "machine.FishSmoker.name", "machine.FishSmoker.description",
-            "machine.Loom.name", "machine.Loom.description",
-            "machine.Cask.name", "machine.Cask.description",
-            "machine.Keg.name", "machine.Keg.description",
-            "machine.PreservesJar.name", "machine.PreservesJar.description",
+            "machine.tiered",
+            "machine.Furnace.description",
+            "machine.HeavyFurnace.description",
+            "machine.WoodChipper.description",
+            "machine.CharcoalKiln.description",
+            "machine.BaitMaker.description",
+            "machine.CheesePress.description",
+            "machine.MayonnaiseMachine.description",
+            "machine.OilMaker.description",
+            "machine.Dehydrator.description",
+            "machine.FishSmoker.description",
+            "machine.Loom.description",
+            "machine.Cask.description",
+            "machine.Keg.description",
+            "machine.PreservesJar.description",
         ],
     ),
     (
@@ -74,8 +80,8 @@ SECTIONS = [
     ),
     (
         "Config menu: Machine Toggles",
-        "One row per machine. The row LABEL is the machine's `Name` from\n"
-        "`machines/*.json`, not from here - see the note at the end.",
+        "One row per machine. The row LABEL is not from here either - it is the\n"
+        "game's own untiered name for the machine. See the note at the end.",
         ["config.machines.intro", "config.machine.from"],
     ),
     (
@@ -121,14 +127,12 @@ SECTIONS = [
     (
         "Config menu: Cask Products",
         "One row per product a bulk cask will age. `product.days` is the tooltip\n"
-        "under every row; the names below it are the row labels.",
+        "under every row. The row LABELS are not in this file at all any more -- they\n"
+        "are the game's own item names, read off each product's input. See the\n"
+        "section at the end.",
         [
             "config.products.intro",
             "config.product.days",
-            "product.Caviar.name", "product.Coffee.name", "product.GreenTea.name",
-            "product.GingerAle.name", "product.Honey.name", "product.Jelly.name",
-            "product.Juice.name", "product.Pickles.name", "product.Vinegar.name",
-            "product.AgedRoe.name",
         ],
     ),
 ]
@@ -212,23 +216,36 @@ lines.append("")
 lines.append("Three kinds of player-visible text do not come from `i18n/default.json`, each")
 lines.append("for a different reason.")
 lines.append("")
-lines.append("**Machine row labels in the config menu.** The Machine Toggles, Appearance and")
-lines.append("Per Machine pages label each row with the machine's `Name` from its definition")
-lines.append("in `machines/*.json` -- \"Heavy Furnace\", \"Mayonnaise Machine\". That is")
-lines.append("deliberate: the name has to come from the definition so that a machine added by")
-lines.append("someone else's content pack gets a label without this mod knowing it exists.")
-lines.append("The consequence is that those 42 rows are English regardless of language,")
-lines.append("because `machine.<Id>.name` carries a tier (\"{{tier}} Furnace\") and a config row")
-lines.append("wants the machine without one. An untiered key per machine would fix it.")
+lines.append("**Machine row labels in the config menu.** The Machine Toggles, Appearance")
+lines.append("and Per Machine pages -- 42 rows -- label each row with the game's own")
+lines.append("untiered name for the machine the definition derives from, read through")
+lines.append("`ItemRegistry.GetData(DeriveFrom).DisplayName`. They used to read `Name` out")
+lines.append("of `machines/*.json`, which meant all 42 were English whatever the language,")
+lines.append("because the only name key carried a tier and a config row wants the machine")
+lines.append("without one.")
 lines.append("")
-lines.append("**Six of the Cask Products rows.** Vanilla's own six aged products are read out")
-lines.append("of the game's cask data rather than listed here, which is what lets a seventh in")
-lines.append("a game update appear on its own. They therefore have no `product.<Id>.name` key,")
-lines.append("and fall back to a spelled-out form of the rule id: Wine, Beer, Cheese, Goat")
-lines.append("Cheese, Mead, Pale Ale. Correct English, hard-coded. The game already has those")
-lines.append("six names translated as items, so reading the display name off the input item")
-lines.append("would translate them without adding a key -- see the open question in the")
-lines.append("session notes.")
+lines.append("That removed the fourteen `machine.<Id>.name` keys as well. Each held nothing")
+lines.append("but English word order -- \"{{tier}} Furnace\" -- so they are now one shared")
+lines.append("`machine.tiered`. A `machine.<Id>.name` key still WINS where one exists, which")
+lines.append("is how the example content pack names its own machine, and a")
+lines.append("`machine.<Id>.base` key overrides just the untiered part. This mod ships")
+lines.append("neither. `machine.PreservesJar.base` set to \"Jar\" is how to get \"Copper Jar\"")
+lines.append("back instead of the game's own \"Copper Preserves Jar\".")
+lines.append("")
+lines.append("**Every row label in Cask Products.** All twenty-six -- the twenty this mod")
+lines.append("adds and the six it reads out of vanilla's cask data -- name themselves from")
+lines.append("their own input item, through `ItemRegistry.GetData(...).DisplayName`. That is")
+lines.append("the same field `Object.GetObjectDisplayName` reads before it wraps a flavour")
+lines.append("around it, so a row says exactly what the player's inventory says, in the")
+lines.append("player's language, and says the base name rather than one flavour of it.")
+lines.append("")
+lines.append("This replaced twenty keys that duplicated names the game had already")
+lines.append("translated. It also fixed the six inherited products, which had no key to")
+lines.append("duplicate and so were hard-coded English -- Wine, Beer, Cheese, Goat Cheese,")
+lines.append("Mead, Pale Ale -- in every language. A `product.<Id>.name` key still WINS")
+lines.append("where one exists, which is how a content pack renames a row or names a")
+lines.append("product it declared by context tag instead of an item id. This mod ships")
+lines.append("none.")
 lines.append("")
 lines.append("**\"Casks can only be placed in a cellar.\"** Not this mod's string at all. When")
 lines.append("the cask location setting is set to the vanilla rules, the refusal reuses the")

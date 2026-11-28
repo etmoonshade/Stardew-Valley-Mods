@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using StardewModdingAPI;
+using StardewValley;
+using StardewValley.ItemTypeDefinitions;
+using StardewValley.TokenizableStrings;
 
 namespace BulkProcessing.Framework
 {
@@ -30,16 +33,88 @@ namespace BulkProcessing.Framework
         }
 
         /// <summary>The display name of a machine at one tier, e.g. "Copper Furnace".</summary>
-        public string MachineName(MachineDefinition definition, Tier tier)
+        /// <remarks>
+        /// Three routes, in order. A per-machine key still wins, which is how a content
+        /// pack names its own machine - the example pack does exactly that. Failing that,
+        /// one shared key assembles the name out of the tier and the machine, so a
+        /// translation can put the two in whichever order its language wants rather than
+        /// being stuck with English order fourteen times over. The code fallback is last
+        /// and is only reached if the shared key is missing too.
+        /// </remarks>
+        /// <param name="vanillaDisplayName">The raw DisplayName of the machine this one
+        /// derives from, where the caller already has it - see BaseMachineName.</param>
+        public string MachineName(MachineDefinition definition, Tier tier, string vanillaDisplayName = null)
         {
             string tierName = this.TierName(tier);
+            string baseName = this.BaseMachineName(definition, vanillaDisplayName);
 
-            string translated = this.Lookup(
-                definition,
-                $"machine.{definition.Id}.name",
-                new { tier = tierName, machine = definition.Name ?? definition.Id });
+            // Both token objects are written out in full on purpose. Hoisting them into a
+            // local reads better and silently blinds the validator: its token check reads
+            // the anonymous object at the call site to learn which tokens are supplied, and
+            // a variable gives it nothing to read, so it skips the site instead of failing.
+            // Measured, not guessed - hoisting these two cost 28 checks.
+            return this.Lookup(
+                       definition,
+                       $"machine.{definition.Id}.name",
+                       new { tier = tierName, machine = baseName })
+                   ?? this.Lookup(
+                       definition,
+                       "machine.tiered",
+                       new { tier = tierName, machine = baseName })
+                   ?? $"{tierName} {baseName}";
+        }
 
-            return translated ?? $"{tierName} {definition.Name ?? definition.Id}";
+        /// <summary>The name of a machine kind without a tier on it, e.g. "Cask".</summary>
+        /// <remarks>
+        /// Read off the vanilla machine this one derives from, which is the same trick the
+        /// cask product rows use and it works here for the same reason: every machine in
+        /// this pack is a bigger version of one the game already has and already names, in
+        /// the player's language. That is what the config rows want - "Cask", not "Copper
+        /// Cask" - and it is what {{machine}} fills in the tiered name.
+        ///
+        /// Confirmed from the game assembly rather than assumed:
+        /// BigCraftableDataDefinition.GetData runs the raw DisplayName through
+        /// TokenParser.ParseText before constructing the ParsedItemData, so the field is
+        /// the finished localised string and not the [LocalizedText ...] token sitting in
+        /// Data/BigCraftables.
+        ///
+        /// The per-machine key is first and nothing ships one. It is the way to disagree
+        /// with the game on purpose: setting machine.PreservesJar.base to "Jar" shortens
+        /// both the config row and "Copper Preserves Jar" in one place.
+        /// </remarks>
+        /// <param name="vanillaDisplayName">
+        /// The raw DisplayName of the machine this one derives from, straight out of
+        /// Data/BigCraftables, where the caller already has it. The Data/BigCraftables
+        /// editor must pass it, because it runs DURING that asset's load: the registry
+        /// resolves a (BC) id by reading Game1.bigCraftableData, and the IL of
+        /// BigCraftableDataDefinition.GetRawData does a plain TryGetValue on that static
+        /// with no lazy load behind it - so inside the load that assigns it, there is
+        /// nothing there to read. Every other caller runs later and leaves this null.
+        /// </param>
+        public string BaseMachineName(MachineDefinition definition, string vanillaDisplayName = null)
+        {
+            string translated = this.Lookup(definition, $"machine.{definition.Id}.base", null);
+            if (translated != null)
+                return translated;
+
+            if (!string.IsNullOrWhiteSpace(vanillaDisplayName))
+            {
+                string parsed = TokenParser.ParseText(vanillaDisplayName);
+                if (!string.IsNullOrWhiteSpace(parsed))
+                    return parsed;
+            }
+
+            // Guarded on the static rather than wrapped in a catch, because the IL says
+            // exactly what goes wrong: an unguarded TryGetValue on a null dictionary. A
+            // caller that reaches here too early gets the English fallback, not a crash.
+            if (!string.IsNullOrWhiteSpace(definition?.DeriveFrom) && Game1.bigCraftableData != null)
+            {
+                ParsedItemData data = ItemRegistry.GetData(definition.DeriveFrom);
+                if (data != null && !data.IsErrorItem)
+                    return data.DisplayName;
+            }
+
+            return definition?.Name ?? definition?.Id;
         }
 
         /// <summary>The tooltip for a machine at one tier.</summary>
@@ -110,10 +185,38 @@ namespace BulkProcessing.Framework
         }
 
         /// <summary>The name of an aging product, for the config menu.</summary>
+        /// <remarks>
+        /// The game already knows what the player calls the item, in the player's own
+        /// language, so this asks it instead of shipping a key per product. That is not
+        /// only shorter: the six products read out of vanilla's cask data never had keys
+        /// and so were hard-coded English whatever language the game was in, and a
+        /// translator handed a key per product would have been re-translating names the
+        /// game had already translated, with nothing keeping the two spellings together.
+        ///
+        /// ParsedItemData.DisplayName is the BASE name, not the flavoured one.
+        /// Object.GetObjectDisplayName reads this same field and then wraps it, which is
+        /// how "Starfruit Dried Fruit" gets built - so a config row that governs every
+        /// flavour at once wants exactly the unwrapped field.
+        ///
+        /// The i18n lookup stays first, as an override. Nothing in this mod supplies one
+        /// any more, but it is the only route for a product declared by context tag
+        /// rather than an item id, and it lets a content pack label a row differently
+        /// from the item it accepts.
+        /// </remarks>
         public string ProductName(MachineDefinition definition, AgingProduct product)
         {
-            return this.Lookup(definition, $"product.{product.Id}.name", null)
-                   ?? Humanise(product.Id);
+            string translated = this.Lookup(definition, $"product.{product.Id}.name", null);
+            if (translated != null)
+                return translated;
+
+            if (!string.IsNullOrWhiteSpace(product.Input))
+            {
+                ParsedItemData data = ItemRegistry.GetData(product.Input);
+                if (data != null && !data.IsErrorItem)
+                    return data.DisplayName;
+            }
+
+            return Humanise(product.Id);
         }
 
         /// <summary>Shown when a machine is offered too few items.</summary>

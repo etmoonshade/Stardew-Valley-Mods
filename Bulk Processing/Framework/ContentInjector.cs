@@ -215,10 +215,17 @@ namespace BulkProcessing.Framework
                 string style = config.ArtStyleFor(machine.Definition.Id);
                 bool hasArt = this.Art.Has(style, machine.Tier, machine.SpriteName);
 
+                // Vanilla's own entry for the machine being scaled up, out of the
+                // dictionary being edited rather than out of the item registry. This
+                // editor IS the Data/BigCraftables load, so the registry cannot answer
+                // yet - see Text.BaseMachineName. Used for the name, and below for the
+                // sprite when this pack's own artwork is missing.
+                items.TryGetValue(Unqualify(machine.Definition.DeriveFrom), out BigCraftableData source);
+
                 var data = new BigCraftableData
                 {
                     Name = machine.ItemId,
-                    DisplayName = this.Text.MachineName(machine.Definition, machine.Tier),
+                    DisplayName = this.Text.MachineName(machine.Definition, machine.Tier, source?.DisplayName),
                     Description = this.Text.MachineDescription(machine),
                     Price = 1,
                     Fragility = 0,
@@ -247,8 +254,7 @@ namespace BulkProcessing.Framework
                     // Still given a working sprite rather than left blank: an Error Item
                     // in somebody's save is a far worse outcome than the wrong picture,
                     // and the log line is what gets this fixed.
-                    string vanillaKey = Unqualify(machine.Definition.DeriveFrom);
-                    if (items.TryGetValue(vanillaKey, out BigCraftableData source))
+                    if (source != null)
                     {
                         data.Texture = source.Texture;
                         data.SpriteIndex = source.SpriteIndex;

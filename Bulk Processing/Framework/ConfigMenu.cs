@@ -169,7 +169,7 @@ namespace BulkProcessing.Framework
                     this.Manifest,
                     () => this.GetConfig().IsMachineEnabled(captured.Id),
                     value => this.GetConfig().EnabledMachines[captured.Id] = value,
-                    () => captured.Name ?? captured.Id,
+                    () => this.Strings.BaseMachineName(captured),
                     () => captured.SourceLabel == null
                         ? null
                         : this.Line(
@@ -218,7 +218,7 @@ namespace BulkProcessing.Framework
                     this.Manifest,
                     () => this.GetConfig().ArtStyleFor(captured.Id),
                     value => this.GetConfig().ArtStyles[captured.Id] = value,
-                    () => captured.Name ?? captured.Id,
+                    () => this.Strings.BaseMachineName(captured),
                     null,
                     this.OptionsFor(captured),
                     value => installed.Contains(value, StringComparer.OrdinalIgnoreCase)
@@ -347,7 +347,7 @@ namespace BulkProcessing.Framework
                     this.Manifest,
                     () => this.GetConfig().MachineSpeedFor(captured.Id),
                     value => this.GetConfig().MachineSpeeds[captured.Id] = value,
-                    () => captured.Name ?? captured.Id,
+                    () => this.Strings.BaseMachineName(captured),
                     () => this.EffectiveSpeedNote(captured.Id),
                     MinSpeed, MaxSpeed, SpeedStep);
             }
@@ -396,12 +396,38 @@ namespace BulkProcessing.Framework
                         () => this.GetConfig().IsProductEnabled(captured),
                         value => this.GetConfig().AgedProducts[captured.Id] = value,
                         () => this.Strings.ProductName(owner, captured),
-                        () => this.Line(
-                            "config.product.days",
-                            new { days = FormatDays(captured.DaysPerStep) },
-                            $"{FormatDays(captured.DaysPerStep)} days per quality step, doubled for the last one."));
+                        () => this.ProductDaysNote(owner, captured));
                 }
             }
+        }
+
+        /// <summary>What one quality step actually costs a player, for a product's tooltip.</summary>
+        /// <remarks>
+        /// Routed through the same AgingOutput.MinutesForStep the machine itself uses rather
+        /// than dividing by the speed here. The two numbers cannot then drift: the tooltip
+        /// is reading the machine's own arithmetic, ten-minute clock rounding included,
+        /// instead of a second copy of it that someone would have to remember to update.
+        /// SpeedFor is the same combined multiplier ContentInjector writes into the rule, so
+        /// the figure shown is the figure the rule was built with.
+        ///
+        /// Normal quality is passed because that is the step the string describes. The
+        /// gold-to-iridium step is twice it, which the string says in words - and the
+        /// doubling happens before the speed division, so saying it in words stays true at
+        /// every setting.
+        ///
+        /// Where two aging machines offer the same product the page shows it once, and this
+        /// reads the first one's speed: the same machine whose rule that one toggle controls.
+        /// </remarks>
+        private string ProductDaysNote(MachineDefinition owner, AgingProduct product)
+        {
+            float speed = this.GetConfig().SpeedFor(owner.Id);
+            double days = AgingOutput.MinutesForStep(product.DaysPerStep, 0, speed) / 1440d;
+            string shown = FormatDays(days);
+
+            return this.Line(
+                "config.product.days",
+                new { days = shown },
+                $"{shown} days per quality step, doubled for the last one.");
         }
 
         /// <summary>Vanilla's entry for a definition's base machine, or null.</summary>

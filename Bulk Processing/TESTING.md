@@ -54,6 +54,7 @@ the game is modified.
       Appearance, Difficulty, Machine Options, Cask Products.
       *Confirmed 2026-11-25.*
 - [x] **6.** ^every-gmcm-label-description Every GMCM label and description reads as English prose, not a raw i18n key.
+      (Machine row labels no longer come from i18n at all - see item **119**.)
 - [x] **7.** ^nothing-about-vanilla-machines Nothing about vanilla machines changed: an ordinary Furnace still takes 5
       copper ore and 1 coal for 1 bar in 30 minutes.
 
@@ -197,7 +198,7 @@ For each: the tooltip's number is what it actually accepts, and the output is th
       *Confirmed 2026-11-25.*
 - [x] **49.** ^other-extras-caviar-coffee The other extras: Caviar, Coffee, Green Tea, Ginger Ale, Honey, Juice,
       Pickles, Vinegar.
-- [x] **50.** ^aged-roe-off-default Aged Roe is ON by default, like the other nine added products, and ages
+- [x] **50.** ^aged-roe-off-default Aged Roe is ON by default, like the other nineteen added products, and ages
       properly. It used to be off; the note in `machines/cask.json` says why that was
       inconsistent. *Confirmed 2026-11-26, re-checked after the default was flipped: on
       without being switched on, and it ages.* (The key still reads `-off-default` from
@@ -362,7 +363,7 @@ For each: the tooltip's number is what it actually accepts, and the output is th
       | Bait Maker, Mayonnaise | 10/25/50/99 | 10/25/50/99 | **10/25/50/100** |
       | Heavy Furnace | 2/5/10/20 | 2/5/10/20 | 2/5/10/20 |
       | Charcoal Kiln | 10/25/50/99 | 10/25/50/99 | 10/25/50/99 |
-      | the other ten | 10/25/50/100 | 10/25/50/100 | 10/25/50/100 |
+      | the other nine | 10/25/50/100 | 10/25/50/100 | 10/25/50/100 |
       | **at a 9,999 stack** | | | |
       | Heavy Furnace | 10/25/50/100 | **2/5/10/20** | 10/25/50/100 |
       | Wood Chipper | 10/25/50/100 | **4/10/20/40** | 10/25/50/100 |
@@ -399,7 +400,7 @@ For each: the tooltip's number is what it actually accepts, and the output is th
 ## K. Content pack extension
 
 - [ ] **86.** ^drop-examples-bp-example Drop `examples/[BP] Example Extension` into Mods. It should add the
-      Slime Egg-Press and extend the Cask with two products, with no change to this mod.
+      Slime Egg-Press and extend the Cask with three products, with no change to this mod.
 - [ ] **87.** ^log-reports-name-bulk The log reports it by name: `Bulk Processing - Example Extension 1.0.0 added
       1 machine: SlimeEggPress; extended Cask.`
 - [!] **88.** ^slime-egg-press-gets The Slime Egg-Press gets an enable toggle in GMCM without anything being
@@ -433,7 +434,9 @@ For each: the tooltip's number is what it actually accepts, and the output is th
 - [ ] **89.** ^ships-no-artwork-so It ships no artwork, so it should log an ERROR per tier and wear the vanilla
       Slime Egg-Press sprite. That is the intended lesson, not a defect.
 - [ ] **90.** ^pack-s-mead2-product The pack's `Mead2` product appears alongside vanilla's Mead; its `Beer`
-      entry REPLACES vanilla's rather than duplicating it.
+      entry REPLACES vanilla's rather than duplicating it. The first half of this cannot
+      work as written - two rules cannot share one input - so item **116** is the
+      demonstration that was wanted here, using an input nothing else claims.
 - [ ] **91.** ^own-i18n-used-new Its own i18n is used for the new machine's name, from the pack's folder
       rather than this mod's.
 - [ ] **92.** ^removing-pack-again-leaves Removing the pack again leaves the fourteen machines working and only
@@ -568,12 +571,258 @@ is wrong is that the player reads a literal `{{days}}`, so the point of this ite
 look at the words.
 
 - [ ] **110.** ^three-config-tooltips-read Open the config menu and read three tooltips. On **Cask Products**, every
-      row's tooltip should read a number followed by "days per quality step, doubled for
-      the last one." - a number, not `{{days}}`. On **Machine Options -> Per Machine**,
+      row's tooltip should START with a number - a real one, not a literal
+      `{{days}}`. What that number should BE is item **122**. On **Machine Options -> Per Machine**,
       every row's tooltip should read "Currently 1x overall." and should change when the
       overall speed above it moves. With the example content pack installed, the
       Slime Egg-Press row on **Machine Toggles** should have the tooltip "From Bulk
       Processing - Example Extension".
+
+## R. Ten new cask products, and a bar in the example pack
+
+Added 2026-11-27, taking this mod's cask additions from ten to twenty. All ten are foods
+this pack's own machines make that the cask previously refused: Dried Fruit, Dried
+Mushrooms and Raisins out of the Dehydrator, Smoked Fish out of the Fish Smoker, four
+Mayonnaises out of the Mayonnaise Machine, and Oil and Truffle Oil out of the Oil Maker.
+Nothing about any of them has been run, and they are the first products added since the
+C# rewrite.
+
+The line the list now follows is artisan food - anything one of these machines turns food
+into. That is a scope rule rather than a culinary one, and it is the honest way to put it:
+a cask does not ferment dried fruit, it raises its star rating, and that mechanic does not
+care what went in. Cloth is out because of the "food" in the rule and copper bars because
+of the "artisan food". The example pack ages a copper bar on purpose - item **116** - to
+show that the framework has no such rule and that the line is editorial.
+
+Most of the ten are low risk, behaving like Jelly: a flavoured artisan good whose source
+item rides in `preservedParentSheetIndex`. The ones that differ in a way worth watching
+are called out in their own items below.
+
+- [ ] **111.** ^dried-fruit-ages-in-cask Dehydrate five of something, put the Dried Fruit in a bulk cask and let it
+      climb. Four things to watch:
+
+      | | expected |
+      |---|---|
+      | accepted at all | the cask takes it; a normal cask still refuses it |
+      | the ladder | 8 days normal to silver, 8 silver to gold, **16** gold to iridium |
+      | the flavour | Starfruit Dried Fruit stays Starfruit, at the right price |
+      | the config row | **Cask Products** has a row reading "Dried Fruit", and turning it off makes the cask refuse the item entirely |
+
+      The 8 days is Jelly's rate and the two sit next to each other in the menu, so a
+      wrong number shows up as the two rows disagreeing. Vanilla's dehydrator sets
+      `CopyQuality` false on all three of its rules, so dried fruit always arrives at
+      normal quality and the whole ladder is reachable from one batch.
+
+- [ ] **112.** ^dried-mushrooms-raisins-age The other two dehydrator products, in one pass. Dry a stack of mushrooms
+      and a stack of grapes, then age both.
+
+      | | expected |
+      |---|---|
+      | Dried Mushrooms | accepted, 8 days a step, and the clone keeps the mushroom - Morel Dried Mushrooms stay Morel |
+      | Raisins | accepted, 8 days a step, and the price climbs 600 / 750 / 900 / 1200 |
+      | the config rows | **Cask Products** has a row reading "Dried Mushrooms" and one reading "Raisins", both on |
+
+      Raisins are the one product on the whole list with no preserve id - a flat 600g
+      object - so they are the clean test that the quality multiplier alone is doing the
+      work. If raisins age but dried mushrooms lose their mushroom, the fault is in the
+      clone, not in the rule. Watch the ids here: the item is `DriedMushrooms` plural,
+      while the dehydrator's rule names the preserve type `DriedMushroom` singular.
+
+- [ ] **113.** ^smoked-fish-ages-in-cask Smoked Fish, which is the only product here whose own machine already
+      passes quality through. Two halves, and the second is the point:
+
+      | | expected |
+      |---|---|
+      | a normal fish | smoke it, cask takes the Smoked Fish, 7 days a step, flavour and price follow the fish |
+      | an **iridium** fish | the Fish Smoker returns iridium Smoked Fish, and the bulk cask **refuses it** |
+
+      The refusal is correct, not a bug: the aging rule gates on `ITEM_QUALITY Input 0 2`,
+      the same gate every other product uses, so an item that arrives already iridium has
+      nowhere to climb. The thing to confirm is that it refuses rather than accepting it
+      and sitting there forever, or accepting it and producing something at a lower
+      quality than went in. 7 days is Caviar's and Aged Roe's rate, so all three fish
+      rows in the menu should read the same number.
+
+- [ ] **114.** ^oil-and-truffle-oil Both oils, 5 days a step - Vinegar's rate, so all three of those rows in
+      the menu should read the same number.
+
+      | | expected |
+      |---|---|
+      | Oil | accepted, and the price climbs 100 / 125 / 150 / 200 |
+      | Truffle Oil | accepted, and the price climbs 1065 / 1331 / 1597 / 2130 |
+      | the config rows | **Cask Products** has a row for each, both on |
+
+      Oil is the only product on the whole list that is not an artisan good - category 0,
+      not -26. Nothing in the aging code reads the category, so this is the item that
+      confirms that: if Oil is refused while Truffle Oil is accepted, something does read
+      it and the assumption is wrong.
+
+- [ ] **115.** ^four-mayonnaises-age All four Mayonnaises, 3.5 days a step - Cheese's rate, cheese being
+      vanilla's own case of an animal product that a single-purpose machine turns into a
+      preserve.
+
+      | | base | iridium |
+      |---|---|---|
+      | Mayonnaise | 190 | 380 |
+      | Duck Mayonnaise | 375 | 750 |
+      | Void Mayonnaise | 275 | 550 |
+      | Dinosaur Mayonnaise | 800 | 1600 |
+
+      These are four separate objects rather than one flavoured item, so each needs a rule
+      of its own and each gets a config row of its own. A copy-paste error would show up
+      as one of the four being refused while the others work, or as two rows reading the
+      same name. 3.5 is not a new rate to prove out - Coffee, Green Tea, Ginger Ale and
+      Honey have all used it since before the rewrite.
+
+- [ ] **116.** ^example-pack-ages-copper The example pack's `CopperBar` product. Install the pack, then put a
+      Copper Bar in a bulk cask.
+
+      | | expected |
+      |---|---|
+      | accepted | the cask takes it, 2 days a step |
+      | the name | the config row reads "Copper Bar", out of the PACK's i18n, not this mod's |
+      | without the pack | a bulk cask refuses a copper bar again |
+
+      This is the clean version of what item **90** was trying to show. Mead2 shares
+      vanilla's mead input and so can never win it, which makes it a poor demonstration of
+      "added"; a copper bar is an input nothing else claims. It is also the proof that the
+      artisan-food line in `machines/cask.json` is this mod's editorial choice and not a
+      limit in the framework - and it reads as an absurd thing to do, which is the point.
+
+## S. Product names come from the game
+
+Changed 2026-11-27. Every row in **Cask Products** is now labelled with the game's own
+name for the item it accepts, read off the product's input through
+`ItemRegistry.GetData(...).DisplayName`. `i18n/default.json` no longer contains a single
+`product.<Id>.name` key - twenty of them went away, and the six inherited products gained
+a translation they never had.
+
+- [ ] **117.** ^product-names-come-from Open **Cask Products** and read the rows.
+
+      | | expected |
+      |---|---|
+      | the twenty added rows | each reads exactly what that item reads in the inventory |
+      | the six inherited rows | Wine, Beer, Cheese, Goat Cheese, Mead, Pale Ale - the same words as before, but now from the item |
+      | the Dried Fruit row | says "Dried Fruit", **not** "Starfruit Dried Fruit" |
+      | a content pack's row | the example pack's Copper Bar row still reads "Copper Bar" |
+
+- [ ] **118.** ^product-rows-translated The point of the change: switch the game to another language and look at the
+      same page. All twenty-six rows should be translated, the six inherited ones
+      included. Before this, those six were hard-coded English in every language and no
+      i18n file could have fixed them - the keys did not exist and the names were built
+      by spelling out the rule id.
+
+      Worth checking one flavoured row in that language too. The base name is what a
+      config row wants, because the row governs every flavour at once;
+      `ParsedItemData.DisplayName` is that base name, and
+      `Object.GetObjectDisplayName` is the thing that wraps a flavour around it. If a row
+      ever reads like a specific flavour, the wrong one of those two is being used.
+
+## T. Machine names come from the game too
+
+Changed 2026-11-27, the same trick as section S applied to machines. The fourteen
+`machine.<Id>.name` keys are gone. A machine's untiered name is now the game's own name
+for the vanilla machine its definition derives from, and the tiered name is assembled from
+that plus the tier by one shared `machine.tiered` key - `"{{tier}} {{machine}}"` - so a
+translation can reorder the two once instead of fourteen times.
+
+**Read this before testing in English.** When the lookup fails, the fallback is the
+machine's `Name` out of `machines/*.json`, which is the same English word. So in English a
+total failure of this change is invisible on every one of the fourteen machines. Item
+**121** is the one that can actually tell. Item **120** names the single English-visible
+difference, and that one is a long-standing name mistake being corrected rather than
+anything this change introduced.
+
+- [ ] **119.** ^config-rows-read-untiered All 42 config rows - Machine Toggles, Appearance, Per Machine - are
+      labelled with the untiered machine name.
+
+      | | expected |
+      |---|---|
+      | all fourteen | the same words as before: Furnace, Heavy Furnace, Wood Chipper, Charcoal Kiln, Bait Maker, Cheese Press, Mayonnaise Machine, Oil Maker, Dehydrator, Fish Smoker, Loom, Cask, Keg, Preserves Jar |
+      | no tier anywhere | no row says "Copper" anything |
+      | the example pack's row | still "Slime Egg-Press" |
+
+      Nothing should move here in English. These rows already read `Name` from the
+      definition, which has always said "Preserves Jar"; what changed is only where the
+      words come from.
+
+      Row order is still sorted on the English `Name` from the definition, not on the
+      label, so in another language the rows will not be in that language's alphabetical
+      order. That is deliberate for now - it keeps the order the same for everyone.
+
+- [ ] **120.** ^item-names-still-tiered The 56 item names in the shop, the crafting menu and under the cursor still
+      read tier-then-machine.
+
+      | | expected |
+      |---|---|
+      | twelve kinds | unchanged: "Copper Furnace", "Iridium Keg", and so on |
+      | the Preserves Jar | now "Copper Preserves Jar", where it used to be "Copper Jar" |
+      | the recipe name | the crafting recipe shows the same name as the item |
+      | the example pack | still "Copper Slime Egg-Press", from the pack's own key, which still wins |
+
+      The Preserves Jar is the one place this change is visible in English, and it is a
+      fix rather than a side effect. `machine.PreservesJar.name` said "{{tier}} Jar" while
+      the definition's own `Name` said "Preserves Jar", so the item on screen disagreed
+      with its own internal name AND with its own config row - the Machine Toggles page
+      has read "Preserves Jar" the whole time. Deleting that key settled the disagreement
+      in favour of what the game and the definition both already said.
+
+      The sprites are unaffected: they are filed as "Copper Jar.png" through `SpriteName`,
+      which exists for exactly this split. `machine.PreservesJar.base` would override the
+      word again if it were ever wanted; nothing sets it.
+
+- [ ] **121.** ^machine-names-translated The point of the change, and the only test that can really fail. Switch the
+      game to another language and look at both surfaces.
+
+      | | expected |
+      |---|---|
+      | the 42 config rows | all in that language |
+      | the 56 item names | all in that language, tier word included |
+      | word order | whatever `machine.tiered` says in that language's file; with no translation for it, tier-then-machine |
+
+      If these come out English while the rest of the menu is translated, the vanilla
+      lookup is returning nothing and the English `Name` fallback is doing the work. The
+      most likely cause is load order: the `Data/BigCraftables` editor runs *during* that
+      asset's load, so it reads vanilla's entry out of the dictionary it is editing rather
+      than asking the item registry, which cannot answer that early. If only the item
+      names are English and the config rows are fine, that specific path is what broke.
+
+## U. The product tooltip follows the speed setting
+
+Changed 2026-11-27. Every row on **Cask Products** reports the days a quality step
+actually takes at the player's current speed, instead of the number written in
+`machines/cask.json`. It goes through `AgingOutput.MinutesForStep`, the same function the
+machine itself calls, and reads the same combined `SpeedFor` that `ContentInjector` writes
+into the rule - so there is no second copy of the arithmetic to drift.
+
+- [ ] **122.** ^product-tooltip-follows-speed Open **Cask Products**, read a tooltip, change the speed, read it again.
+      Both multipliers should move it: overall speed on **Machine Options**, and the Cask's
+      own row under **Per Machine**.
+
+      | days a step at 1x | 2x | 4x | 16x |
+      |---|---|---|---|
+      | 8 - Jelly, Dried Fruit, Raisins, Pickles, Juice | 4 | 2 | 0.5 |
+      | 3.5 - Coffee, Green Tea, Ginger Ale, Honey, the four Mayonnaises | 1.75 | 0.88 | 0.22 |
+      | 14 - Wine, inherited from vanilla | 7 | 3.5 | 0.88 |
+
+      Three things beyond the arithmetic:
+
+      - **Both multipliers at 2x should read as 4x worth**, because `SpeedFor` multiplies
+        them together. The Per Machine tooltip already says the combined figure out loud,
+        so the two pages can be checked against each other.
+      - **"Iridium takes twice the number of days" stays true at every setting**, because
+        the doubling happens before the speed division. An 8-day product at 2x reads 4, and
+        its last step really is 8.
+      - **The figure has to match the machine.** Put the product in a cask at a non-default
+        speed and check the ready time against what the tooltip claimed. This is the part
+        no static check can reach: the tooltip and the rule call the same function with the
+        same multiplier, so they should agree, but nothing here proves the rule was rebuilt
+        with the speed the menu is currently showing.
+
+      The 0.88 and 0.22 are the game's ten-minute clock showing through.
+      `MinutesForStep` rounds to a multiple of ten minutes because a machine that finishes
+      at 6:03am is not ready until 6:10, so at high speeds the day figure stops being
+      exact. That is the machine's real behaviour and not a display artefact.
 
 ---
 
