@@ -233,16 +233,20 @@ namespace BulkProcessing.Framework
 
                 int ceiling = CapacityLadder.CeilingFor(loadLimit, loadPer, outputLimit, outputPer);
 
-                // Shaved to fit where that still leaves a ladder, scaled in fifths where
-                // it does not. See CapacityLadder.Ladder.
+                // Shaved to fit where that still leaves a ladder worth climbing, scaled
+                // down in fifths where it does not - and the shave is offered to each fifth
+                // in turn, not only to the full ladder. See CapacityLadder.Ladder.
                 int[] wanted = Tiers.All.Select(tier => Tiers.RequestedCapacity(definition, tier)).ToArray();
-                int[] ladder = CapacityLadder.Ladder(wanted, ceiling, out bool reduced, out bool trimmed);
+                int[] ladder = CapacityLadder.Ladder(wanted, ceiling, out bool reduced, out bool trimmed, out int[] unshaved);
 
                 for (int i = 0; i < Tiers.All.Count; i++)
                 {
                     int capacity = ladder[i];
 
-                    built.Add(new BulkMachine(definition, Tiers.All[i], capacity, trimmed && capacity < wanted[i], this.ModId)
+                    // Against the ladder actually taken, not the full one. A reduced ladder
+                    // has every tier below the full one without the ceiling having cut any
+                    // of them, so comparing against wanted would flag all four as trimmed.
+                    built.Add(new BulkMachine(definition, Tiers.All[i], capacity, trimmed && capacity < unshaved[i], this.ModId)
                     {
                         Operation = Measure(vanilla, capacity),
                         OnReducedLadder = reduced

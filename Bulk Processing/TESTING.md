@@ -93,41 +93,67 @@ One tier of each kind is enough; the other three differ only by the capacity mul
 For each: the tooltip's number is what it actually accepts, and the output is that number.
 
 - [x] **18.** ^furnace-ore-bars-out Furnace: ore in, bars out, one coal per unit of capacity.
-- [x] **19.** ^heavy-furnace-ladder-2 Heavy Furnace: the **same 10 / 25 / 50 / 100 ladder** as everything else.
-      Vanilla's rule is 25 ore to 5 bars, so that means **250 / 625 / 1,250 / 2,500 ore
-      in** and **50 / 125 / 250 / 500 bars out** - up to 60 / 150 / 300 / 600, which is
-      vanilla's own MinStack 5 / MaxStack 6 spread rolled once per batch. Its tooltip
-      quotes bars and ore, neither of which is the capacity, so check all three agree. At
-      a 999 stack it comes out at **2 / 5 / 10 / 20**, because the generic trim would give
-      10 / 25 / 39 / 39 and two tiers that do the same work for different money. In between
-      it keeps the normal ladder with a trimmed top - a 1,500 stack gives 10 / 25 / 50 / 60.
-      The full ladder needs 2,500, which is the point of it, and `No limit` does NOT buy it:
-      2,500 ore cannot be handed over in one stack. See item **79**.
+- [ ] **19.** ^heavy-furnace-ladder-2 Heavy Furnace: the **same 10 / 25 / 50 / 100 ladder** as everything else.
+      Vanilla's rule is 25 ore and 3 coal to 5 or 6 bars, so that means **250 / 625 /
+      1,250 / 2,500 ore in** and **50 / 125 / 250 / 500 bars out** - up to 60 / 150 / 300 /
+      600, which is vanilla's own MinStack 5 / MaxStack 6 spread rolled once per batch. Its
+      tooltip quotes ore, coal and bars, none of which is the capacity, so check all of
+      them against what the machine takes and returns. At a 999 stack it comes out at
+      **4 / 10 / 20 / 39**: 40 operations want exactly 1,000 ore and a stack holds 999, so
+      the iridium tier is one operation short of the round number. That makes it
+      **975 ore and 117 coal in, 195 to 234 bars out**. The full ladder needs 2,500 ore in
+      one load, which is the point of it, and `No limit` does NOT buy it. See item **79**.
+      *Was confirmed 2026-11-25 at 2 / 5 / 10 / 20. Reopened 2026-11-28: the ladder changed,
+      so the old confirmation says nothing about these numbers. See section V.*
       (The key still reads `-2` from the old wording. Keys do not change once assigned.)
-- [x] **20.** ^ladder-collapse-threshold Two answers to a stack limit, chosen by how
-      much the top tier loses. A nick off the top is **shaved**; anything more **scales
-      the whole ladder in fifths**, so the tiers keep their 1 : 2.5 : 5 : 10 shape. Only
-      two machines ever scale, and these are the exact bands rather than samples:
+- [ ] **20.** ^ladder-collapse-threshold Two answers to a stack limit, chosen by how
+      much the top tier loses. A nick off the top is **shaved**; anything more drops to the
+      next **fifth of the ladder**, so the tiers keep their 1 : 2.5 : 5 : 10 shape. Both
+      can happen to one machine, and on the Heavy Furnace both do: it is on a smaller
+      ladder AND shaved.
 
-      | stack | Heavy Furnace (25 an operation) | Wood Chipper (20 an operation) |
-      |---|---|---|
-      | 999 and under | 2 / 5 / 10 / 20 | 4 / 10 / 20 / 40 |
-      | 1,000 - 1,199 | 4 / 10 / 20 / 40 | 4 / 10 / 20 / 40 |
-      | 1,200 - 1,499 | 4 / 10 / 20 / 40 | 6 / 15 / 30 / 60 |
-      | 1,500 - 1,599 | 6 / 15 / 30 / 60 | 6 / 15 / 30 / 60 |
-      | 1,600 - 1,799 | 6 / 15 / 30 / 60 | 8 / 20 / 40 / 80 |
-      | 1,800 - 1,999 | 6 / 15 / 30 / 60 | shaved, 10 / 25 / 50 / 90 up to 99 |
-      | 2,000 - 2,249 | 8 / 20 / 40 / 80 | 10 / 25 / 50 / 100 |
-      | 2,250 - 2,499 | shaved, 10 / 25 / 50 / 90 up to 99 | 10 / 25 / 50 / 100 |
-      | 2,500 and over | 10 / 25 / 50 / 100 | 10 / 25 / 50 / 100 |
+      The rule needs one number per machine, **the ceiling** - how many whole operations
+      fit inside a stack. Every ladder in the mod falls out of this, with no machine-specific
+      cases anywhere:
 
-      The Bait Maker, Charcoal Kiln and Mayonnaise Machine only ever shave - at 999 they
-      run 10 / 25 / 50 / **99**, and from 1,000 they are full. Everything else is full at
-      any stack size the game can report.
+      | ceiling (operations that fit) | ladder |
+      |---|---|
+      | 90 and over | 10 / 25 / 50 / min(100, ceiling) |
+      | 72 - 89 | 8 / 20 / 40 / min(80, ceiling) |
+      | 54 - 71 | 6 / 15 / 30 / min(60, ceiling) |
+      | 36 - 53 | 4 / 10 / 20 / min(40, ceiling) |
+      | 18 - 35 | 2 / 5 / 10 / min(20, ceiling) |
+      | under 18 | collapses - not supported, and no stack-size mod reports a stack that small |
+
+      Each band begins where the top tier still keeps 90 per cent of what that ladder asked
+      for, which is the single judgement in the whole derivation
+      (`CapacityLadder.ShaveFloor`). It has a reading worth knowing: an iridium machine is
+      never less than **1.8 times** its gold tier.
+
+      The ceiling is the stack limit divided by the bigger side of one vanilla operation,
+      so at a vanilla 999 stack:
+
+      | machine | binding side of an operation | ceiling | ladder |
+      |---|---|---|---|
+      | Heavy Furnace | 25 ore in | 39 | 4 / 10 / 20 / **39** |
+      | Wood Chipper | 20 chips out | 49 | 4 / 10 / 20 / 40 |
+      | Bait Maker | 10 bait out | 99 | 10 / 25 / 50 / **99** |
+      | Mayonnaise Machine | 10 mayonnaise out | 99 | 10 / 25 / 50 / **99** |
+      | Charcoal Kiln | 10 wood in | 99 | 10 / 25 / 50 / **99** |
+      | the other nine | 5 or fewer | 199 or more | 10 / 25 / 50 / 100 |
+
+      **The Heavy Furnace and the Wood Chipper are the two to test**, and the reason is
+      that they sit on the same band for different reasons. The furnace's 39 is that band
+      shaved; the chipper's 49 fits it whole, and is refused the band above because 49 is
+      only 82 per cent of the 60 that one wants. They then move independently as the stack
+      grows - at a 1,080 stack the chipper is 6 / 15 / 30 / 54 while the furnace is still
+      4 / 10 / 20 / 40.
 
       The two cases show different notes in the tooltip and the wrong one is worse than
-      none. **1,600 is the interesting one to test** if you only test one: the two
-      machines are on different ladders there, where at 1,500 they coincide.
+      none. A reduced ladder says it is on a smaller one; a ladder that was only shaved says
+      it was trimmed to fit. The Heavy Furnace is both, and says the first.
+      *Was confirmed 2026-11-25 against a band table that no longer holds. Reopened
+      2026-11-28. See section V.*
 - [x] **21.** ^furnace-tooltips-measured The furnace, heavy furnace and fish smoker
       tooltips name the ore, the **coal** and the output range, and all three match what
       the machine does. They are measured off the machine's rules rather than written
@@ -330,12 +356,15 @@ For each: the tooltip's number is what it actually accepts, and the output is th
       999 stack and keeps 999.
 - [x] **79.** ^no-limit-still-cannot `No limit` still cannot be LOADED past one stack, because the game will not
       take it. The loading side is clamped in every mode, so at a vanilla 999 stack a Heavy
-      Furnace is 2 / 5 / 10 / 20 and an Iridium Charcoal Kiln is 99 under `No limit` just as
+      Furnace is 4 / 10 / 20 / 39 and an Iridium Charcoal Kiln is 99 under `No limit` just as
       under `Detect`. **This is the bug reported on 2026-11-26**: before the fix an iridium
       Heavy Furnace under `No limit` asked for 2,500 ore in a single load and could not be
       fed at all - not by hand, and not by Automate, however much ore was in the chest.
       Check both machines, and check that switching to `No limit` does not change either
-      ladder at a vanilla stack.
+      ladder at a vanilla stack. *The figure was 2 / 5 / 10 / 20 when this was confirmed and
+      is 4 / 10 / 20 / 39 from 2026-11-28. What was confirmed here is that the Heavy Furnace
+      does not move between modes, and that is unchanged - only the ladder it fails to move
+      from is different.*
 - [x] **80.** ^switching-between-three-modes Switching between the three modes mid-save re-tunes the ladders and the
       tooltips together. *Confirmed 2026-11-26. The mod itself rebuilds correctly - the
       tooltip and the amount the machine actually takes both follow the new ladder at once.
@@ -361,11 +390,11 @@ For each: the tooltip's number is what it actually accepts, and the output is th
       | **at a 999 stack** | | | |
       | Wood Chipper | 4/10/20/40 | 4/10/20/40 | **10/25/50/100** |
       | Bait Maker, Mayonnaise | 10/25/50/99 | 10/25/50/99 | **10/25/50/100** |
-      | Heavy Furnace | 2/5/10/20 | 2/5/10/20 | 2/5/10/20 |
+      | Heavy Furnace | 4/10/20/39 | 4/10/20/39 | 4/10/20/39 |
       | Charcoal Kiln | 10/25/50/99 | 10/25/50/99 | 10/25/50/99 |
       | the other nine | 10/25/50/100 | 10/25/50/100 | 10/25/50/100 |
       | **at a 9,999 stack** | | | |
-      | Heavy Furnace | 10/25/50/100 | **2/5/10/20** | 10/25/50/100 |
+      | Heavy Furnace | 10/25/50/100 | **4/10/20/39** | 10/25/50/100 |
       | Wood Chipper | 10/25/50/100 | **4/10/20/40** | 10/25/50/100 |
       | Bait Maker, Mayonnaise, Kiln | 10/25/50/100 | **10/25/50/99** | 10/25/50/100 |
       | the other nine | 10/25/50/100 | 10/25/50/100 | 10/25/50/100 |
@@ -823,6 +852,58 @@ into the rule - so there is no second copy of the arithmetic to drift.
       `MinutesForStep` rounds to a multiple of ten minutes because a machine that finishes
       at 6:03am is not ready until 6:10, so at high speeds the day figure stops being
       exact. That is the machine's real behaviour and not a display artefact.
+
+---
+
+## V. The Heavy Furnace's bigger ladder
+
+Changed on 2026-11-28. The shave is now offered to every fifth of the ladder rather than
+only to the full one, so a ladder that misses a whole fit by a hair keeps its size and
+loses the hair. The Heavy Furnace is the only machine this moves: **4 / 10 / 20 / 39**
+where it used to be 2 / 5 / 10 / 20. Forty operations would want exactly 1,000 ore, so the
+old rule gave up half the machine to save one ore.
+
+Items **19**, **20**, **79** and **80** carry the same numbers and item 19 is the one to do
+first.
+
+- [ ] **123.** ^heavy-furnace-39-tooltip An Iridium Heavy Furnace is capacity **39**. Its tooltip should read
+      **975 ore**, **117 coal** and **195 to 234 bars** - the 5-to-6 spread is vanilla's own
+      MinStack/MaxStack rolled once for the batch, so a single run lands somewhere in it
+      rather than at either end.
+- [ ] **124.** ^heavy-furnace-975-loads **It loads.** This is the whole point of the change and the one thing
+      that would make it a mistake. Hand it a stack of 999 copper ore: it should take 975
+      and leave **24** in the slot. A stack of exactly 975 should work too, and 974 should
+      be refused with vanilla's invalid-count message.
+- [ ] **125.** ^heavy-furnace-automate-feeds Automate can feed it, which is the shape of the 2026-11-26 bug. Automate
+      offers one stack at a time and 975 fits inside 999, so an Iridium Heavy Furnace on a
+      chest full of ore should run unattended. Nothing in the mod talks to Automate; this
+      works or does not purely because of the load count.
+- [ ] **126.** ^heavy-furnace-lower-tiers The other three tiers scale off the same figures: **100 / 250 / 500 ore
+      in**, **12 / 30 / 60 coal**, **20-24 / 50-60 / 100-120 bars out**. The Gold tier at 20
+      is exactly what the whole machine used to top out at, which makes it an easy
+      sanity-check against anything remembered from an earlier build.
+- [ ] **127.** ^heavy-furnace-which-note The tooltip note says it is on a **smaller ladder**, not that it was
+      **trimmed to fit**. Both are now true of this machine - it is two fifths of the ladder
+      AND shaved by one - and the smaller-ladder note is the one that should win, because it
+      is the fact that explains the other three tiers as well. The trimmed note is still
+      correct for the Bait Maker, Mayonnaise Machine and Charcoal Kiln at 99, so the two
+      notes are both reachable and worth seeing side by side.
+- [ ] **128.** ^ladder-change-touches-nothing-else **Nothing else moved**, and this is the item that catches an
+      over-general fix. At a vanilla stack the Wood Chipper is still 4 / 10 / 20 / **40**,
+      the Bait Maker, Mayonnaise Machine and Charcoal Kiln are still 10 / 25 / 50 / **99**,
+      and the other nine are still full. The Wood Chipper is the one to look at: its ceiling
+      is 49, ten clear of the furnace's 39, and it sits on the same band for the opposite
+      reason - it fits that band whole.
+- [ ] **129.** ^heavy-furnace-existing-save An Iridium Heavy Furnace **already placed in a save** picks up 39 when
+      the save loads, without being rebuilt - the capacity lives in `Data/Machines`, not in
+      the placed object. One that is mid-operation when the save is reloaded should finish
+      the batch it started and only then ask for the new count. Worth doing deliberately:
+      load ore into one, save and quit, reload, and watch it complete.
+- [ ] **130.** ^heavy-furnace-price-ratio The craft and the price follow the capacity, because both are per unit of
+      it. The Iridium craft is **1,560 Copper Ore, 3,900 Stone and 117 Iron Bar** - the
+      stone needs four inventory slots, which is fine, since crafting counts across the
+      whole inventory and only loading was ever held to a single stack. Clint's prices
+      across the four tiers should stay in the ratio **4 : 10 : 20 : 39**.
 
 ---
 

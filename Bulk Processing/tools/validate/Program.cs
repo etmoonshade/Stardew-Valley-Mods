@@ -427,7 +427,7 @@ namespace BulkProcessing.Tools
             var cases = new (string Name, int Stack, int OutputLimit, int LoadPer, int OutputPer, int[] Expect)[]
             {
                 // The regression: an unlimited output must leave the loading side alone.
-                ("heavy furnace, 999 stack, No limit", 999, noLimit, 25, 20, new[] { 2, 5, 10, 20 }),
+                ("heavy furnace, 999 stack, No limit", 999, noLimit, 25, 20, new[] { 4, 10, 20, 39 }),
                 ("charcoal kiln, 999 stack, No limit", 999, noLimit, 10, 1, new[] { 10, 25, 50, 99 }),
 
                 // ... while still lifting it where only the output was binding.
@@ -435,48 +435,75 @@ namespace BulkProcessing.Tools
                 ("bait maker, 999 stack, No limit", 999, noLimit, 1, 10, new[] { 10, 25, 50, 100 }),
 
                 // Detect, which is both limits at once.
-                ("heavy furnace, 999 stack, Detect", 999, 999, 25, 20, new[] { 2, 5, 10, 20 }),
+                ("heavy furnace, 999 stack, Detect", 999, 999, 25, 20, new[] { 4, 10, 20, 39 }),
                 ("wood chipper, 999 stack, Detect", 999, 999, 1, 20, new[] { 4, 10, 20, 40 }),
                 ("charcoal kiln, 999 stack, Detect", 999, 999, 10, 1, new[] { 10, 25, 50, 99 }),
                 ("furnace, 999 stack, Detect", 999, 999, 5, 3, new[] { 10, 25, 50, 100 }),
 
                 // Clamp to 999 with a stack mod installed: the loading side is held to 999
                 // too, because the player is saying not to trust the detected figure.
-                ("heavy furnace, 9999 stack, Clamp to 999", 999, 999, 25, 20, new[] { 2, 5, 10, 20 }),
+                ("heavy furnace, 9999 stack, Clamp to 999", 999, 999, 25, 20, new[] { 4, 10, 20, 39 }),
 
-                // Bands from TESTING.md item 20.
+                // Bands from TESTING.md item 20. A ladder may be shaved at any fifth, so
+                // each one has a whole row and a shaved row: the lowest ceiling that takes
+                // that fifth is also the one shaved hardest, at exactly ShaveFloor.
+                ("heavy furnace, 450 stack", 450, 450, 25, 20, new[] { 2, 5, 10, 18 }),
+                ("heavy furnace, 500 stack", 500, 500, 25, 20, new[] { 2, 5, 10, 20 }),
+                ("heavy furnace, 900 stack", 900, 900, 25, 20, new[] { 4, 10, 20, 36 }),
                 ("heavy furnace, 1000 stack", 1000, 1000, 25, 20, new[] { 4, 10, 20, 40 }),
+                ("heavy furnace, 1350 stack", 1350, 1350, 25, 20, new[] { 6, 15, 30, 54 }),
                 ("heavy furnace, 1500 stack", 1500, 1500, 25, 20, new[] { 6, 15, 30, 60 }),
+                ("heavy furnace, 1800 stack", 1800, 1800, 25, 20, new[] { 8, 20, 40, 72 }),
                 ("heavy furnace, 2000 stack", 2000, 2000, 25, 20, new[] { 8, 20, 40, 80 }),
                 ("heavy furnace, 2250 stack", 2250, 2250, 25, 20, new[] { 10, 25, 50, 90 }),
                 ("heavy furnace, 2500 stack", 2500, 2500, 25, 20, new[] { 10, 25, 50, 100 }),
+                ("wood chipper, 1080 stack", 1080, 1080, 1, 20, new[] { 6, 15, 30, 54 }),
                 ("wood chipper, 1200 stack", 1200, 1200, 1, 20, new[] { 6, 15, 30, 60 }),
+                ("wood chipper, 1440 stack", 1440, 1440, 1, 20, new[] { 8, 20, 40, 72 }),
                 ("wood chipper, 1600 stack", 1600, 1600, 1, 20, new[] { 8, 20, 40, 80 }),
                 ("wood chipper, 1800 stack", 1800, 1800, 1, 20, new[] { 10, 25, 50, 90 }),
                 ("wood chipper, 2000 stack", 2000, 2000, 1, 20, new[] { 10, 25, 50, 100 }),
+
+                // Below the smallest fifth nothing survives and the ladder collapses. Not
+                // supported - no stack-size mod reports a figure this low - but pinned, so a
+                // change to the fall-through is loud rather than silent.
+                ("heavy furnace, 449 stack, unsupported", 449, 449, 25, 20, new[] { 10, 17, 17, 17 }),
+                ("wood chipper, 359 stack, unsupported", 359, 359, 1, 20, new[] { 10, 17, 17, 17 }),
             };
 
             foreach (var row in cases)
             {
                 int ceiling = CapacityLadder.CeilingFor(row.Stack, row.LoadPer, row.OutputLimit, row.OutputPer);
-                int[] got = CapacityLadder.Ladder(wanted, ceiling, out _, out _);
+                int[] got = CapacityLadder.Ladder(wanted, ceiling, out _, out _, out _);
 
                 Check(got.SequenceEqual(row.Expect),
                     $"{row.Name}: expected {Show(row.Expect)}, got {Show(got)}");
             }
 
-            // Which note a tooltip shows comes from these two flags, and the wrong note is
-            // worse than none.
-            CapacityLadder.Ladder(wanted, CapacityLadder.Ceiling(999, 25), out bool reduced, out bool trimmed);
-            Check(reduced && !trimmed, "a scaled ladder should report reduced, not trimmed");
+            // Which note a tooltip shows comes from these flags, and the wrong note is worse
+            // than none. Since the shave is offered at every fifth, all three combinations
+            // are reachable, so all three are pinned - and so is the unshaved ladder, which
+            // is what decides WHICH tiers count as cut.
+            CapacityLadder.Ladder(wanted, CapacityLadder.Ceiling(999, 10), out bool reduced, out bool trimmed, out int[] unshaved);
+            Check(trimmed && !reduced, "a shaved full ladder should report trimmed, not reduced");
+            Check(unshaved.SequenceEqual(wanted),
+                "a shaved full ladder's unshaved form is the full ladder");
 
-            CapacityLadder.Ladder(wanted, CapacityLadder.Ceiling(999, 10), out reduced, out trimmed);
-            Check(trimmed && !reduced, "a shaved ladder should report trimmed, not reduced");
+            CapacityLadder.Ladder(wanted, CapacityLadder.Ceiling(1000, 25), out reduced, out trimmed, out unshaved);
+            Check(reduced && !trimmed, "a whole fifth should report reduced, not trimmed");
+            Check(unshaved.SequenceEqual(new[] { 4, 10, 20, 40 }),
+                "a whole fifth's unshaved form is itself");
+
+            CapacityLadder.Ladder(wanted, CapacityLadder.Ceiling(999, 25), out reduced, out trimmed, out unshaved);
+            Check(reduced && trimmed,
+                "the heavy furnace at a vanilla stack is on a smaller ladder AND shaved, so it should report both");
+            Check(unshaved.SequenceEqual(new[] { 4, 10, 20, 40 }),
+                "the heavy furnace's unshaved ladder is its two-fifths one, so only its iridium tier counts as cut");
 
             // No ceiling at all has to stay an identity rather than wrapping round.
             Check(CapacityLadder.Ceiling(int.MaxValue, 25) == int.MaxValue,
                 "an unlimited limit should give an unlimited ceiling");
-            Check(CapacityLadder.Ladder(wanted, int.MaxValue, out _, out _).SequenceEqual(wanted),
+            Check(CapacityLadder.Ladder(wanted, int.MaxValue, out _, out _, out _).SequenceEqual(wanted),
                 "an unlimited ceiling should leave the ladder alone");
         }
 

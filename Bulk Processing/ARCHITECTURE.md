@@ -148,8 +148,12 @@ its IL - so cloning the input keeps a Starfruit Wine a Starfruit Wine.
 ### The numbers compute themselves
 
 - **The stack limit.** `StackLimit.Detect()` asks the game how big a stack is and the
-  capacity ladder is trimmed to fit, so a stack-size mod raises the ceiling without anything
-  being configured.
+  capacity ladder is fitted to it, so a stack-size mod raises the ceiling without anything
+  being configured. Fitting has two moves and `CapacityLadder.Ladder` tries them in order:
+  shave the top tier, or drop to the next fifth of the ladder. Fifths because they are the
+  only factors that keep 10 / 25 / 50 / 100 whole, and the shave is offered at every fifth
+  rather than only to the full ladder - which is the difference between the heavy furnace
+  running 4 / 10 / 20 / 39 and running 2 / 5 / 10 / 20 to save one ore.
 - **The per-operation size** that trimming depends on is measured from vanilla's rules
   rather than written down, so a machine someone else adds is covered without them knowing
   the rule exists.
@@ -163,9 +167,12 @@ its IL - so cloning the input keeps a Starfruit Wine a Starfruit Wine.
 - **Ingredients are a dictionary**, so a tier whose metal is already in the vanilla recipe
   folds by addition. Vanilla's keg recipe has a copper and an iron bar in it, and a
   crafting recipe cannot name the same ingredient twice.
-- **The heavy furnace tooltip** quotes ore, which is five times capacity. The definition
-  declares the RATIO and the number is computed, so the tooltip cannot drift from the
-  ladder.
+- **The heavy furnace tooltip** quotes ore, coal and bars, none of which is the capacity -
+  the ore is twenty-five times it, which is five times what a plain furnace asks at the same
+  capacity. No definition in the pack writes any of those numbers down: they are read off
+  vanilla's own trigger and output counts for the machine being cloned, so a tooltip cannot
+  drift from the ladder, and the `DescriptionTokens` field that would let a definition
+  declare a ratio of its own is unused by all fourteen.
 - **Edit order.** `Data/Machines` is edited at `AssetEditPriority.Late` so that every
   default-priority editor, Content Patcher included, has already had its say before the
   clone is taken. That one asset is late; the other three are at default priority, because
@@ -214,15 +221,15 @@ that.
 ## Known incompatibilities
 
 **A mod that lowers the maximum stack size below vanilla's 999.** The capacity ladders are
-scaled in fifths to fit whatever limit the game reports, and below about 500 there is no
-whole fifth of 10 / 25 / 50 / 100 that fits the heavy furnace - so its tiers collapse onto
-the same number and the upgrades stop meaning anything. The wood chipper does the same
-below 400.
+scaled in fifths to fit whatever limit the game reports, with the top tier shaved where that
+is all it takes, and below a 450 stack there is no fifth of 10 / 25 / 50 / 100 left that the
+heavy furnace can survive - so its tiers collapse onto the same number and the upgrades stop
+meaning anything. The wood chipper does the same below 360.
 
 Left alone deliberately. Someone who lowers their stack size below vanilla is unlikely to
 want a bulk-processing mod in the first place, and handling it would mean inventing ladders
-nobody asked for. If a reason to support it ever turns up, the place to do it is
-`StackLimit.Ladder`.
+nobody asked for. If a reason to support it ever turns up, the place to do it is the
+fall-through at the end of `CapacityLadder.Ladder`.
 
 The same arithmetic bites from the other end, and a content pack can walk into it at a
 perfectly ordinary stack size. A machine's ceiling is the stack size divided by what one
