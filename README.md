@@ -11,6 +11,11 @@ What does "doesn't suck" mean? I'm not slamming out untested mods that I have no
 * Written text: *Mostly* my own. I'll let Claude deal with simple labels, but I can't stand AI wording for most things. Which is funny, because I've been accused of sounding like AI when I type. Note that this only applies to player-facing text, so the configs and the like have some LLM wording in them. This also means you'll probably never get a story mod out of me, heh.
 * The art: **Never**. I'm either going to do recolors myself, or get art from others. And maybe try the occasional pixel art-y thing myself.
 
+## Licensing
+Overall, the license for my mods is CC4.0-BY-NC-SA. Note that individual mods *may have other licenses applied* - any license applied to an individual mod take precedence over this one. See LICENSE here for the actual license, and see LICENSE under individual mods for that mod's own license information.
+
+In general, my main point is the NC part. Don't make money off my mods - I'm not going to. Keep 'em away from paywalls.
+
 ## The Mods
 ### Bulk Processing
 A mod that adds a bunch of tiered machines in Copper, Iron, Gold, and Iridium, all based on the originals. It also has options to enable/disable casks for extra products (aged mayonnaise, anyone?), enable/disable individual machines, and integrates well with a stack size mod.
