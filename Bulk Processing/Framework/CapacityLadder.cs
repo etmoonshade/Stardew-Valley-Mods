@@ -108,7 +108,7 @@ namespace BulkProcessing.Framework
             // and 400 for the wood chipper. Nothing in the base game reports that, but a
             // mod could lower the limit, so this is reachable - just not supported. It
             // returns a collapsed ladder, and that is a KNOWN INCOMPATIBILITY rather than
-            // something handled: see the README. Trimming each tier is still better than
+            // something handled: see ARCHITECTURE.md. Trimming each tier is still better than
             // refusing to build the machine at all.
             trimmed = true;
             return shaved;

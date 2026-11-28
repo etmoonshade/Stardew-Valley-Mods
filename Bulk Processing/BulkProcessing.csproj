@@ -7,7 +7,7 @@
     Deployment to the Mods folder is deliberately OFF. The game install on this machine
     is not where this gets tested, and an automatic copy would assert that the deployed
     folder matches this one when the copy that matters is carried to another computer by
-    hand. See the note in README.md.
+    hand. See the note in ARCHITECTURE.md.
   -->
 
   <PropertyGroup>
