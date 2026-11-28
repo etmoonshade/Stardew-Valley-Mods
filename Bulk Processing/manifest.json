@@ -5,6 +5,6 @@
     "Description": "Bulk versions of fourteen machines, in four tiers each - up to 100 items in one go. Configurable artwork, recipe costs, prices, batch sizes and speed, plus twenty extra products a cask will age.",
     "UniqueID": "Epsilon.BulkProcessing",
     "EntryDll": "BulkProcessing.dll",
-    "MinimumApiVersion": "4.0.0",
-    "MinimumGameVersion": "1.6.0"
+    "MinimumApiVersion": "4.5.2",
+    "MinimumGameVersion": "1.6.15"
 }
