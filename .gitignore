@@ -11,5 +11,6 @@
 !/.gitattributes
 !/.gitignore
 !/LICENSE
+!/README.md
 
 !/Bulk Processing/
