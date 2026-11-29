@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using StardewModdingAPI;
 using StardewValley;
 using StardewValley.ItemTypeDefinitions;
-using StardewValley.TokenizableStrings;
 
 namespace BulkProcessing.Framework
 {
@@ -40,13 +39,19 @@ namespace BulkProcessing.Framework
         /// translation can put the two in whichever order its language wants rather than
         /// being stuck with English order fourteen times over. The code fallback is last
         /// and is only reached if the shared key is missing too.
+        ///
+        /// WITH rawVanillaDisplayName THE RESULT IS A TOKENIZABLE STRING, not a finished
+        /// one: it can carry a [LocalizedText ...] token through the middle of itself, and
+        /// it is only fit for a data field the game runs through TokenParser. Do not log it
+        /// or draw it. Without that argument the result is finished and safe anywhere.
         /// </remarks>
-        /// <param name="vanillaDisplayName">The raw DisplayName of the machine this one
-        /// derives from, where the caller already has it - see BaseMachineName.</param>
-        public string MachineName(MachineDefinition definition, Tier tier, string vanillaDisplayName = null)
+        /// <param name="rawVanillaDisplayName">The DisplayName of the machine this one
+        /// derives from, UNRESOLVED, where the caller already has it - see
+        /// BaseMachineName.</param>
+        public string MachineName(MachineDefinition definition, Tier tier, string rawVanillaDisplayName = null)
         {
             string tierName = this.TierName(tier);
-            string baseName = this.BaseMachineName(definition, vanillaDisplayName);
+            string baseName = this.BaseMachineName(definition, rawVanillaDisplayName);
 
             // Both token objects are written out in full on purpose. Hoisting them into a
             // local reads better and silently blinds the validator: its token check reads
@@ -72,37 +77,47 @@ namespace BulkProcessing.Framework
         /// the player's language. That is what the config rows want - "Cask", not "Copper
         /// Cask" - and it is what {{machine}} fills in the tiered name.
         ///
-        /// Confirmed from the game assembly rather than assumed:
-        /// BigCraftableDataDefinition.GetData runs the raw DisplayName through
-        /// TokenParser.ParseText before constructing the ParsedItemData, so the field is
-        /// the finished localised string and not the [LocalizedText ...] token sitting in
-        /// Data/BigCraftables.
-        ///
         /// The per-machine key is first and nothing ships one. It is the way to disagree
         /// with the game on purpose: setting machine.PreservesJar.base to "Jar" shortens
         /// both the config row and "Copper Preserves Jar" in one place.
+        ///
+        /// A RAW NAME IS RETURNED UNRESOLVED, tokens and all. It used to go through
+        /// TokenParser.ParseText here, which is what broke item 121 in TESTING.md: the only
+        /// caller that supplies one is the Data/BigCraftables editor, running during that
+        /// asset's load, and resolving the token that early gave English no matter what
+        /// language the game was in - either because the parse itself came out English or
+        /// because it came out empty and the chain fell through to definition.Name. The
+        /// string was then frozen in the asset, so a restart in French did not help and the
+        /// item read "Gold Heavy Furnace" while the config rows, composed live per menu,
+        /// read French.
+        ///
+        /// Handing the token through instead puts the resolving where it belongs. Read off
+        /// the game's IL with tools/ilpeek, not assumed:
+        /// BigCraftableDataDefinition.GetData runs DisplayName and Description through
+        /// TokenParser.ParseText as it builds the ParsedItemData, and TokenParser.ParseText
+        /// opens with IndexOf('[') over the whole string, so a token sitting in the middle
+        /// of "Gold [LocalizedText Strings\BigCraftables:HeavyFurnace]" is found and
+        /// resolved per draw, in whatever language is current. machine.tiered keeps deciding
+        /// the word order, because the token is only what fills {{machine}}.
         /// </remarks>
-        /// <param name="vanillaDisplayName">
-        /// The raw DisplayName of the machine this one derives from, straight out of
-        /// Data/BigCraftables, where the caller already has it. The Data/BigCraftables
-        /// editor must pass it, because it runs DURING that asset's load: the registry
-        /// resolves a (BC) id by reading Game1.bigCraftableData, and the IL of
-        /// BigCraftableDataDefinition.GetRawData does a plain TryGetValue on that static
-        /// with no lazy load behind it - so inside the load that assigns it, there is
-        /// nothing there to read. Every other caller runs later and leaves this null.
+        /// <param name="rawVanillaDisplayName">
+        /// The DisplayName of the machine this one derives from, straight out of
+        /// Data/BigCraftables and NOT resolved, where the caller already has it. The
+        /// Data/BigCraftables editor must pass it, because it runs DURING that asset's
+        /// load: the registry resolves a (BC) id by reading Game1.bigCraftableData, and the
+        /// IL of BigCraftableDataDefinition.GetRawData does a plain TryGetValue on that
+        /// static with no lazy load behind it - so inside the load that assigns it, there is
+        /// nothing there to read. Every other caller runs later and leaves this null, and
+        /// gets a finished string off the item registry below.
         /// </param>
-        public string BaseMachineName(MachineDefinition definition, string vanillaDisplayName = null)
+        public string BaseMachineName(MachineDefinition definition, string rawVanillaDisplayName = null)
         {
             string translated = this.Lookup(definition, $"machine.{definition.Id}.base", null);
             if (translated != null)
                 return translated;
 
-            if (!string.IsNullOrWhiteSpace(vanillaDisplayName))
-            {
-                string parsed = TokenParser.ParseText(vanillaDisplayName);
-                if (!string.IsNullOrWhiteSpace(parsed))
-                    return parsed;
-            }
+            if (!string.IsNullOrWhiteSpace(rawVanillaDisplayName))
+                return rawVanillaDisplayName;
 
             // Guarded on the static rather than wrapped in a catch, because the IL says
             // exactly what goes wrong: an unguarded TryGetValue on a null dictionary. A

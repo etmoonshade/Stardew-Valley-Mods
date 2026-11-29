@@ -784,7 +784,7 @@ anything this change introduced.
       label, so in another language the rows will not be in that language's alphabetical
       order. That is deliberate for now - it keeps the order the same for everyone.
 
-- [x] **120.** ^item-names-still-tiered The 56 item names in the shop, the crafting menu and under the cursor still
+- [ ] **120.** ^item-names-still-tiered The 56 item names in the shop, the crafting menu and under the cursor still
       read tier-then-machine.
 
       | | expected |
@@ -808,7 +808,17 @@ anything this change introduced.
       `machine.PreservesJar.base` would override the displayed word again if it were ever
       wanted - it does not touch the filenames; nothing sets it.
 
-- [!] **121.** ^machine-names-translated The point of the change, and the only test that can really fail. Switch the
+      ***Reopened 2026-11-29: the recipe-name row now comes from somewhere else.*** The fix
+      for item **121** writes the recipe's sixth field empty, so `CraftingRecipe` takes the
+      produced item's `ParsedItemData.DisplayName` instead of a copy this mod wrote. The row
+      above should therefore be easier to satisfy than before - the two names are now one
+      string rather than two that have to agree - but "easier in theory" is why it needs
+      looking at rather than assuming. Watch the Preserves Jar and the example pack's
+      Slime Egg-Press in particular: the Jar is the one with a per-machine key in play, and
+      the Egg-Press takes its name from the pack's own key, so they are the two rows where
+      the item's name is not simply the vanilla word.
+
+- [ ] **121.** ^machine-names-translated The point of the change, and the only test that can really fail. Switch the
       game to another language and look at both surfaces.
 
       | | expected |
@@ -897,6 +907,24 @@ anything this change introduced.
       `fr.json` they are English either way, so nothing shows it yet. That one does want
       `Content.LocaleChanged` and an invalidate, and it would not have fixed what was seen
       here.
+
+      ***Reopened 2026-11-29 after the fix. Both halves of the diagnosis above are now
+      code, so this wants running again in French*** - all three rows of the table,
+      including the crafting menu this time. The three changes:
+
+      | where | what changed |
+      |---|---|
+      | `Text.BaseMachineName` | a raw vanilla name is returned with its tokens intact instead of through `TokenParser.ParseText` |
+      | `ContentInjector.EditRecipes` | the recipe's sixth field is written empty, so the recipe takes the item's own name |
+      | `ModEntry` | `Content.LocaleChanged` invalidates the four written assets |
+
+      Nothing here was testable outside the game, and the validator cannot reach any of it:
+      it compiles the definition layer only and never loads the game, so it cannot resolve a
+      token or build an asset. What it did gain is the one data-level guard this fix needs -
+      `machine.tiered` must use both `{{machine}}` and `{{tier}}`, as a hard check rather
+      than the warning the other keys get, because that key is shared by all fourteen
+      machines and `{{machine}}` is now what carries vanilla's token into the asset. A
+      translation that drops it would break every item name in that language only.
 
 ## U. The product tooltip follows the speed setting
 
@@ -1194,6 +1222,45 @@ either.
       of them is worth recording. If it ever does return, the reasoning above is the
       starting point, and the first move is still to look with Bulk Processing disabled and
       nothing else changed - several mods in that install replace menus wholesale.
+
+---
+
+## AA. Changing language without restarting
+
+New on 2026-11-29, with the fix for item **121**. `ModEntry.OnLocaleChanged` throws away the
+four written assets when the player switches language, which is the only thing that makes a
+switch take effect without a restart - the names in `Data/BigCraftables` carry vanilla's
+token now and resolve per draw, but the derived `ParsedItemData` is cached until the asset it
+came from is invalidated.
+
+- [ ] **147.** ^language-switch-no-restart Switch the game's language with a save loaded, then look at a bulk machine
+      without restarting. Its name should change language on the spot. The quickest look is
+      a machine in inventory, since the cursor name redraws immediately.
+
+      Before the fix this needed a restart and did not work even then, which is what item
+      **121** found. The restart part is now the easy half: what this item adds is that the
+      switch alone is enough.
+
+- [ ] **148.** ^locale-change-logs-once One DEBUG line per switch, naming both languages: `Language changed from en
+      to fr; reloaded the text assets.` It is there to make the handler's firing visible at
+      all - an invalidation has no symptom of its own when it works, and a handler that
+      never ran would look exactly like one that ran and found nothing to do.
+
+      Two switches should give two lines, not one and not sixty. The sixty would mean
+      `Rebuild` is being called instead, which is the heavier path and the wrong one: no
+      capacity depends on the language.
+
+- [-] **149.** ^own-strings-follow-language The strings this mod translates ITSELF - the tier words, the machine
+      descriptions, the capacity notes - should follow a mid-session switch too. This is
+      what the handler is actually for: unlike the machine name, these come from
+      `helper.Translation` at the moment the asset is edited, so nothing in the data can
+      resolve them later.
+
+      *Marked n/a 2026-11-29: unobservable with only `i18n/default.json` in the mod.* Every
+      language falls back to the same English string, so a correct switch and a frozen one
+      look identical. It becomes testable the day a translation arrives, and that is the day
+      it would have become a bug report, which is why the handler went in now rather than
+      then.
 
 ---
 

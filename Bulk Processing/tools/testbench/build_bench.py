@@ -60,7 +60,14 @@ SMOKE = [
     'corrupt-one-machines-json',
 ]
 
-GROUP_RE = re.compile(r'^##\s+([A-Z]\d?)\.\s+(.*)$')
+# Two letters, because TESTING.md ran out of alphabet: section AA went in on 2026-11-29.
+GROUP_RE = re.compile(r'^##\s+([A-Z]{1,2}\d?)\.\s+(.*)$')
+
+# A "## <something>." heading that GROUP_RE does not take. Worth saying out loud: an
+# unmatched heading is not skipped, it is SWALLOWED - its items land silently in the
+# previous section, which is what "AA" did on its first run here and is the same class of
+# quiet loss as the blank-line truncation this generator had before.
+HEADINGLIKE_RE = re.compile(r'^##\s+(\S+)\.\s+\S')
 ITEM_RE = re.compile(r'^-\s+\[([ x!-])\]\s+\*\*(\d+)\.\*\*\s+(.*)$')
 
 # The tick-box characters, and the only place the set is written down.
@@ -194,6 +201,12 @@ def parse(path):
             current = {'key': heading.group(1), 'title': heading.group(2).strip(), 'items': []}
             groups.append(current)
             continue
+
+        nearly = HEADINGLIKE_RE.match(line)
+        if nearly:
+            print('WARNING: "' + line.strip() + '" looks like a section heading but is not '
+                  'one, so its items would be filed under the section above it',
+                  file=sys.stderr)
 
         found = ITEM_RE.match(line)
         if found:

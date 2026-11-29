@@ -220,6 +220,10 @@ namespace BulkProcessing.Framework
                 // editor IS the Data/BigCraftables load, so the registry cannot answer
                 // yet - see Text.BaseMachineName. Used for the name, and below for the
                 // sprite when this pack's own artwork is missing.
+                //
+                // Its DisplayName goes into the name UNRESOLVED, tokens and all, and the
+                // game resolves the composed string per draw. Resolving it here is what
+                // made every item name English in every language: see TESTING.md item 121.
                 items.TryGetValue(Unqualify(machine.Definition.DeriveFrom), out BigCraftableData source);
 
                 var data = new BigCraftableData
@@ -280,9 +284,18 @@ namespace BulkProcessing.Framework
                     continue;
 
                 string parts = string.Join(" ", ingredients.Select(pair => $"{Unqualify(pair.Key)} {pair.Value}"));
-                string displayName = this.Text.MachineName(machine.Definition, machine.Tier);
 
-                recipes[machine.ItemId] = $"{parts}/Home/{machine.ItemId}/true/none/{displayName}";
+                // THE LAST FIELD IS LEFT EMPTY ON PURPOSE. The game calls it
+                // tokenizableDisplayName, and CraftingRecipe's constructor - read with
+                // tools/ilpeek - branches on it: blank takes the produced item's
+                // ParsedItemData.DisplayName, non-blank goes through TokenParser.ParseText.
+                //
+                // Blank is the better half of that branch. The recipe then cannot disagree
+                // with the item, because there is one name instead of two copies that can
+                // drift, and it follows the language for free. Writing a name here is what
+                // made the crafting menu English in French alongside the item itself, the
+                // other half of TESTING.md item 121.
+                recipes[machine.ItemId] = $"{parts}/Home/{machine.ItemId}/true/none/";
             }
         }
 

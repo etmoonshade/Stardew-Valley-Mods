@@ -190,6 +190,26 @@ namespace BulkProcessing.Tools
                     $"{key}: {site.Where} supplies {Join(supplied)} and the string uses none of it, "
                     + "so a live value is not reaching the player");
             }
+
+            // machine.tiered is the one exception to the paragraph above, and it is a hard
+            // check rather than a warning. It is SHARED BY ALL FOURTEEN MACHINES, so writing
+            // a machine word into the string is never the deliberate choice that exempts a
+            // per-machine key - it would name every machine the same thing. Dropping
+            // {{tier}} does the same to the four tiers.
+            //
+            // Since 2026-11-29 it matters a second time: {{machine}} is what carries
+            // vanilla's [LocalizedText ...] token into Data/BigCraftables, so a translation
+            // that leaves it out throws away the only half of the item name the game
+            // translates, in that language only, where nothing here would see it. That bug
+            // cost item 121 in TESTING.md a full round of diagnosis in English first.
+            if (key == "machine.tiered")
+            {
+                check(used.Contains("machine"),
+                    "machine.tiered: does not use {{machine}}, so all fourteen machines would share "
+                    + "one name and the part the game translates would be thrown away");
+                check(used.Contains("tier"),
+                    "machine.tiered: does not use {{tier}}, so all four tiers would read alike");
+            }
         }
 
         /// <summary>Nothing in the file that no lookup can ever ask for.</summary>

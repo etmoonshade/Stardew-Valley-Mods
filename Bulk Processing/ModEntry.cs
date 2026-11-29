@@ -60,6 +60,8 @@ namespace BulkProcessing
             // is certainly in place; SaveLoaded catches one that takes its limit from a
             // per-save setting instead.
             helper.Events.GameLoop.SaveLoaded += (_, _) => this.RecheckStackLimit();
+
+            helper.Events.Content.LocaleChanged += this.OnLocaleChanged;
         }
 
         /// <summary>Expose the definitions to other C# mods.</summary>
@@ -92,6 +94,35 @@ namespace BulkProcessing
                 .Register();
 
             this.RecheckStackLimit();
+        }
+
+        /// <summary>Reload the written assets after the player changes language.</summary>
+        /// <remarks>
+        /// Deliberately NOT a Rebuild. Nothing about a capacity depends on the language, so
+        /// the registry and the sprites are left alone and only the four written assets are
+        /// thrown away - about four invalidations against Rebuild's sixty.
+        ///
+        /// The machine NAME does not need this any more. Since 2026-11-29 the name written
+        /// into Data/BigCraftables keeps vanilla's [LocalizedText ...] token intact and the
+        /// game resolves it per draw, so it follows a language change on its own, and the
+        /// crafting menu takes the item's name rather than a copy.
+        ///
+        /// What does need it is every string this mod translates ITSELF: the tier words, the
+        /// machine descriptions and the capacity notes all come from helper.Translation at
+        /// the moment the asset is edited, so without this they keep the language they were
+        /// written in until something else happens to invalidate them. Invisible while i18n/
+        /// holds only default.json, because English is the answer either way - and a bug the
+        /// day somebody sends a translation, which is the kind that ships. Registered now
+        /// rather than then, while the reason is in front of us.
+        /// </remarks>
+        private void OnLocaleChanged(object sender, LocaleChangedEventArgs e)
+        {
+            foreach (string name in this.Injector.AssetNames())
+                this.Helper.GameContent.InvalidateCache(name);
+
+            this.Monitor.Log(
+                $"Language changed from {e.OldLocale} to {e.NewLocale}; reloaded the text assets.",
+                LogLevel.Debug);
         }
 
         /// <summary>
