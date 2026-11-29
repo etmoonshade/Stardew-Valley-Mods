@@ -584,7 +584,7 @@ namespace BulkProcessing.Tools
             // operation gets there at a vanilla stack, and any machine gets there if the
             // player lowers the stack far enough. The second route is the one that has
             // actually been walked - the example pack's Slime Egg-Press wants 100 an
-            // operation, so a stack of 400 puts its ceiling at 4, and TESTING.md item 144
+            // operation, so a stack of 400 puts its ceiling at 4, and TESTING.md item 143
             // records 2 / 3 / 4 / 4 in game from exactly that.
             //
             // A tie is still better than refusing to build a machine somebody has already

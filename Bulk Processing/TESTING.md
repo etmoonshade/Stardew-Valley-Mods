@@ -54,7 +54,7 @@ the game is modified.
       Appearance, Difficulty, Machine Options, Cask Products.
       *Confirmed 2026-11-25.*
 - [x] **6.** ^every-gmcm-label-description Every GMCM label and description reads as English prose, not a raw i18n key.
-      (Machine row labels no longer come from i18n at all - see item **119**.)
+      (Machine row labels no longer come from i18n at all - see item **118**.)
 - [x] **7.** ^nothing-about-vanilla-machines Nothing about vanilla machines changed: an ordinary Furnace still takes 5
       copper ore and 1 coal for 1 bar in 30 minutes.
 
@@ -429,7 +429,7 @@ For each: the tooltip's number is what it actually accepts, and the output is th
 
       It read as FAILING until 2026-11-28 for something it does not test - two "Mod
       Options" buttons stacked on the vanilla Options page, noticed in the same session.
-      That has its own item now, **146**. Two reasons to move it: a passing test was
+      That has its own item now, **145**. Two reasons to move it: a passing test was
       wearing a failing mark, and the reasoning behind it sat in a part of this item that
       the generated page never displayed, so the one place it was written down was the one
       place nobody was reading.
@@ -437,7 +437,7 @@ For each: the tooltip's number is what it actually accepts, and the output is th
       Slime Egg-Press sprite. That is the intended lesson, not a defect.
 - [x] **90.** ^pack-s-mead2-product The pack's `Mead2` product appears alongside vanilla's Mead; its `Beer`
       entry REPLACES vanilla's rather than duplicating it. The first half of this cannot
-      work as written - two rules cannot share one input - so item **116** is the
+      work as written - two rules cannot share one input - so item **115** is the
       demonstration that was wanted here, using an input nothing else claims.
 
       *Confirmed 2026-11-26, with the answer to "alongside".* `Mead2` does take effect, and
@@ -468,12 +468,7 @@ For each: the tooltip's number is what it actually accepts, and the output is th
       and held item intact.
 - [x] **97.** ^placed-machines-survive-config Placed machines survive a config change that re-tunes capacity. A machine
       already holding a batch should not lose it.
-- [-] **98.** ^item-ids-match-content Item ids match the Content Patcher build
-      (`Epsilon.BulkProcessing_CopperFurnace` and so on), so swapping the two over one
-      save keeps the placed machines. **Convenience only.** This ships as a new mod and
-      the Content Patcher build was never released, so the only save this protects is the
-      test one. Worth a minute if the two builds are both to hand; not worth arranging.
-- [x] **99.** ^uninstalling-leaves-recoverable-save Uninstalling leaves a recoverable save rather than a crash.
+- [x] **98.** ^uninstalling-leaves-recoverable-save Uninstalling leaves a recoverable save rather than a crash.
 
 ## N. Other mods' data
 
@@ -482,7 +477,7 @@ copy is taken, so a rule another mod adds to one of the fourteen is inherited fo
 but only if that mod's edit has already landed. That is why all four of our edits run at
 `AssetEditPriority.Late`. These items check it holds.
 
-- [x] **100.** ^sve-goose-egg-makes With Stardew Valley Expanded installed, a **Goose Egg** in a bulk Mayonnaise
+- [x] **99.** ^sve-goose-egg-makes With Stardew Valley Expanded installed, a **Goose Egg** in a bulk Mayonnaise
       Machine gives **Goose Mayonnaise**, not ordinary mayonnaise, and the count scales with
       the tier. *Reported failing 2026-11-26 at the default edit priority; this is the
       retest.* The quick check is the log, which must now show
@@ -495,15 +490,15 @@ but only if that mod's edit has already landed. That is why all four of our edit
       and the generic `any egg` one - because Lookup Anything lists every rule an item's
       tags satisfy, not the one that will actually fire. Unmodded vanilla does the same for
       an Ostrich Egg. Read the machine, not the list.
-- [x] **101.** ^vanilla-mayonnaise-machine-unchanged The vanilla Mayonnaise Machine is unchanged - SVE's goose egg still works in
+- [x] **100.** ^vanilla-mayonnaise-machine-unchanged The vanilla Mayonnaise Machine is unchanged - SVE's goose egg still works in
       the one-at-a-time machine. Running late must not disturb what we do not own.
-- [-] **102.** ^any-other-mod-added Any other mod-added rule on the fourteen behaves the same way. SVE is only
+- [-] **101.** ^any-other-mod-added Any other mod-added rule on the fourteen behaves the same way. SVE is only
       the case to hand; a pack adding a fruit to the Keg or an ore to the Furnace is the
       same mechanism and needs no work here. *Cannot be checked on this install: SVE is
-      the only mod here that adds a rule to one of the fourteen, and item 100 already
+      the only mod here that adds a rule to one of the fourteen, and item 99 already
       covers it. Becomes testable the day a second such mod is installed for its own
       sake - do not install one just for this.*
-- [-] **103.** ^rule-whose-output-comes A rule whose output comes from a C# `OutputMethod` is the one thing that
+- [-] **102.** ^rule-whose-output-comes A rule whose output comes from a C# `OutputMethod` is the one thing that
       cannot be scaled: the called method decides the stack itself, so a full batch would
       produce one operation's worth. *Not a test - there is nothing to run. No vanilla
       rule among the fourteen does this (the cask's six do, which is why the cask has its
@@ -520,13 +515,13 @@ already have a `LoadEffects`, so an appended second one was unreachable on all 5
 and reachable on only 36 while working. These items are the check that removing it took
 nothing else with it.
 
-- [x] **104.** ^each-machine-looks-and Each machine looks and sounds exactly like the one it derives from. A bulk
+- [x] **103.** ^each-machine-looks-and Each machine looks and sounds exactly like the one it derives from. A bulk
       Furnace roars and shows its fire; a bulk Keg bubbles in the colour of what is in it;
       a bulk Preserves Jar does its own thing. No machine plays a sound its vanilla
       version does not - in particular none of them should play `Ship` unless vanilla
       does, which the Cask, Keg, Cheese Press, Loom, Mayonnaise Machine and Preserves Jar
       all do.
-- [x] **105.** ^bulk-wood-chipper-does The bulk Wood Chipper does NOT wobble while working. Vanilla sets
+- [x] **104.** ^bulk-wood-chipper-does The bulk Wood Chipper does NOT wobble while working. Vanilla sets
       `WobbleWhileWorking: false` on it alone, and this mod used to force it true on
       everything. The other thirteen do wobble, because vanilla says so. *Confirmed
       2026-11-26.*
@@ -545,7 +540,7 @@ nothing else with it.
       machine's presentation to suit an opinion, which is the thing the whole of section
       O exists to stop. If it is ever worth fixing it is worth fixing for the vanilla
       chipper too, and that is a one-line content pack, not this.
-- [x] **106.** ^exactly-one-debug-line Exactly ONE debug line appears saying a stack roll was dropped, and it names
+- [x] **105.** ^exactly-one-debug-line Exactly ONE debug line appears saying a stack roll was dropped, and it names
       the **Loom**. Quality pass-through replaces the Loom's random double, and across all
       fourteen vanilla bases that is the only output with a `StackModifiers` at all. A
       second line means a game update gave another machine a roll that this mod is now
@@ -559,16 +554,16 @@ wore Stock - correct - but the row that would have let the player say so had gon
 pack, because the Appearance page lists only machines with more than one option and there
 was now one. The config outlived the artwork and there was no way back to it.
 
-- [x] **107.** ^art-pack-removed-still Set a machine to an art style, then remove that style's folder entirely.
+- [x] **106.** ^art-pack-removed-still Set a machine to an art style, then remove that style's folder entirely.
       The machine must STILL appear on the Appearance page, with its dropdown showing
       `<style> (not installed)`, and picking Stock must work. The log should carry the
       WARN naming the style asked for, the style used and the file it wanted.
-- [x] **108.** ^art-pack-put-back-setting Put the folder back without touching the setting. The machine should return
+- [x] **107.** ^art-pack-put-back-setting Put the folder back without touching the setting. The machine should return
       to that style on its own. This is the point of marking the stale value rather than
       quietly rewriting it to Stock: the commonest reason a folder is missing for one
       startup is an art pack being updated, and a mod that erases the choice would make
       that a silent loss.
-- [x] **109.** ^machine-one-style-still A machine with exactly one style and no stale setting is still LEFT OUT of
+- [x] **108.** ^machine-one-style-still A machine with exactly one style and no stale setting is still LEFT OUT of
       the page. The fix must not turn the Appearance page into fourteen dropdowns holding
       one value each.
 ---
@@ -581,9 +576,9 @@ speed. Each now has a key with the live value as a token. The failure mode if a 
 is wrong is that the player reads a literal `{{days}}`, so the point of this item is to
 look at the words.
 
-- [x] **110.** ^three-config-tooltips-read Open the config menu and read three tooltips. On **Cask Products**, every
+- [x] **109.** ^three-config-tooltips-read Open the config menu and read three tooltips. On **Cask Products**, every
       row's tooltip should START with a number - a real one, not a literal
-      `{{days}}`. What that number should BE is item **122**. On **Machine Options -> Per Machine**,
+      `{{days}}`. What that number should BE is item **121**. On **Machine Options -> Per Machine**,
       every row's tooltip should read "Currently 1x overall." and should change when the
       overall speed above it moves. With the example content pack installed, the
       Slime Egg-Press row on **Machine Toggles** should have the tooltip "From Bulk
@@ -602,14 +597,14 @@ The line the list now follows is artisan food - anything one of these machines t
 into. That is a scope rule rather than a culinary one, and it is the honest way to put it:
 a cask does not ferment dried fruit, it raises its star rating, and that mechanic does not
 care what went in. Cloth is out because of the "food" in the rule and copper bars because
-of the "artisan food". The example pack ages a copper bar on purpose - item **116** - to
+of the "artisan food". The example pack ages a copper bar on purpose - item **115** - to
 show that the framework has no such rule and that the line is editorial.
 
 Most of the ten are low risk, behaving like Jelly: a flavoured artisan good whose source
 item rides in `preservedParentSheetIndex`. The ones that differ in a way worth watching
 are called out in their own items below.
 
-- [x] **111.** ^dried-fruit-ages-in-cask Dehydrate five of something, put the Dried Fruit in a bulk cask and let it
+- [x] **110.** ^dried-fruit-ages-in-cask Dehydrate five of something, put the Dried Fruit in a bulk cask and let it
       climb. Four things to watch:
 
       | | expected |
@@ -624,7 +619,7 @@ are called out in their own items below.
       `CopyQuality` false on all three of its rules, so dried fruit always arrives at
       normal quality and the whole ladder is reachable from one batch.
 
-- [x] **112.** ^dried-mushrooms-raisins-age The other two dehydrator products, in one pass. Dry a stack of mushrooms
+- [x] **111.** ^dried-mushrooms-raisins-age The other two dehydrator products, in one pass. Dry a stack of mushrooms
       and a stack of grapes, then age both.
 
       | | expected |
@@ -639,7 +634,7 @@ are called out in their own items below.
       clone, not in the rule. Watch the ids here: the item is `DriedMushrooms` plural,
       while the dehydrator's rule names the preserve type `DriedMushroom` singular.
 
-- [x] **113.** ^smoked-fish-ages-in-cask Smoked Fish, which is the only product here whose own machine already
+- [x] **112.** ^smoked-fish-ages-in-cask Smoked Fish, which is the only product here whose own machine already
       passes quality through. Two halves, and the second is the point:
 
       | | expected |
@@ -654,7 +649,7 @@ are called out in their own items below.
       quality than went in. 7 days is Caviar's and Aged Roe's rate, so all three fish
       rows in the menu should read the same number.
 
-- [x] **114.** ^oil-and-truffle-oil Both oils, 5 days a step - Vinegar's rate, so all three of those rows in
+- [x] **113.** ^oil-and-truffle-oil Both oils, 5 days a step - Vinegar's rate, so all three of those rows in
       the menu should read the same number.
 
       | | expected |
@@ -668,7 +663,7 @@ are called out in their own items below.
       confirms that: if Oil is refused while Truffle Oil is accepted, something does read
       it and the assumption is wrong.
 
-- [x] **115.** ^four-mayonnaises-age All four Mayonnaises, 3.5 days a step - Cheese's rate, cheese being
+- [x] **114.** ^four-mayonnaises-age All four Mayonnaises, 3.5 days a step - Cheese's rate, cheese being
       vanilla's own case of an animal product that a single-purpose machine turns into a
       preserve.
 
@@ -685,7 +680,7 @@ are called out in their own items below.
       same name. 3.5 is not a new rate to prove out - Coffee, Green Tea, Ginger Ale and
       Honey have all used it since before the rewrite.
 
-- [x] **116.** ^example-pack-ages-copper The example pack's `CopperBar` product. Install the pack, then put a
+- [x] **115.** ^example-pack-ages-copper The example pack's `CopperBar` product. Install the pack, then put a
       Copper Bar in a bulk cask.
 
       | | expected |
@@ -708,7 +703,7 @@ name for the item it accepts, read off the product's input through
 `product.<Id>.name` key - twenty of them went away, and the six inherited products gained
 a translation they never had.
 
-- [x] **117.** ^product-names-come-from Open **Cask Products** and read the rows.
+- [x] **116.** ^product-names-come-from Open **Cask Products** and read the rows.
 
       | | expected |
       |---|---|
@@ -722,9 +717,9 @@ a translation they never had.
       won over the item and so was English in every language; the key is gone, so the row is
       now labelled from `Input` - the game's own name for `(O)334`. Identical in English,
       which is why this is a note rather than a reopening, and it is re-checked under items
-      **120** and **121**, which are open and cover the same menus.
+      **119** and **120**, which are open and cover the same menus.
 
-- [x] **118.** ^product-rows-translated The point of the change: switch the game to another language and look at the
+- [x] **117.** ^product-rows-translated The point of the change: switch the game to another language and look at the
       same page. All twenty-six rows should be translated, the six inherited ones
       included. Before this, those six were hard-coded English in every language and no
       i18n file could have fixed them - the keys did not exist and the names were built
@@ -739,7 +734,7 @@ a translation they never had.
       *Confirmed 2026-11-29 in French. No longer n/a - the switch back turned out to be
       recoverable - and the Cask Products rows came out French, the six inherited ones
       included.* Briefly marked failed on the same day, which was this item being read as
-      being about machine names; those are items **119** and **121**.
+      being about machine names; those are items **118** and **120**.
 
       Read as a page rather than row by row, which is weaker evidence than a checklist but
       not much weaker for what this item catches: the six inherited rows are Wine, Beer,
@@ -753,7 +748,7 @@ a translation they never had.
       where `ParsedItemData.DisplayName` is wanted, so the pair of methods is right in
       another language as well as in English.
 
-      Worth reading next to item **121**, because the pair of them locate that bug. Every
+      Worth reading next to item **120**, because the pair of them locate that bug. Every
       name resolved while a menu is being drawn came out right, on this page and on the
       machine config rows alike. The only one that came out English is the one baked into
       `Data/BigCraftables` at load time. One call site, not a systemic problem with how this
@@ -770,11 +765,11 @@ translation can reorder the two once instead of fourteen times.
 **Read this before testing in English.** When the lookup fails, the fallback is the
 machine's `Name` out of `machines/*.json`, which is the same English word. So in English a
 total failure of this change is invisible on every one of the fourteen machines. Item
-**121** is the one that can actually tell. Item **120** names the single English-visible
+**120** is the one that can actually tell. Item **119** names the single English-visible
 difference, and that one is a long-standing name mistake being corrected rather than
 anything this change introduced.
 
-- [x] **119.** ^config-rows-read-untiered All 42 config rows - Machine Toggles, Appearance, Per Machine - are
+- [x] **118.** ^config-rows-read-untiered All 42 config rows - Machine Toggles, Appearance, Per Machine - are
       labelled with the untiered machine name.
 
       | | expected |
@@ -791,7 +786,7 @@ anything this change introduced.
       label, so in another language the rows will not be in that language's alphabetical
       order. That is deliberate for now - it keeps the order the same for everyone.
 
-- [x] **120.** ^item-names-still-tiered The 56 item names in the shop, the crafting menu and under the cursor still
+- [x] **119.** ^item-names-still-tiered The 56 item names in the shop, the crafting menu and under the cursor still
       read tier-then-machine.
 
       | | expected |
@@ -816,7 +811,7 @@ anything this change introduced.
       wanted - it does not touch the filenames; nothing sets it.
 
       *Confirmed again 2026-11-29, after the recipe-name row changed source.* The fix for
-      item **121** writes the recipe's sixth field empty, so `CraftingRecipe` takes the
+      item **120** writes the recipe's sixth field empty, so `CraftingRecipe` takes the
       produced item's `ParsedItemData.DisplayName` instead of a copy this mod wrote. The two
       names are now one string rather than two that have to agree, and the table still
       holds - which is the point of having re-run it rather than reasoning that it must.
@@ -825,12 +820,12 @@ anything this change introduced.
       well. `machine.SlimeEggPress.name` read "{{tier}} Slime Egg-Press" and
       `product.CopperBar.name` read "Copper Bar"; both won over a name the game already
       translates, which made them English in every language - the same mistake as the one
-      item **121** is about, shipped in the thing content-pack authors copy. Both are
+      item **120** is about, shipped in the thing content-pack authors copy. Both are
       deleted, with the reasoning in the pack's own machine files. English output is
       unchanged, so the Egg-Press should still read "Copper Slime Egg-Press" and the Copper
       Bar row "Copper Bar"; they are now assembled rather than spelled out.
 
-- [x] **121.** ^machine-names-translated The point of the change, and the only test that can really fail. Switch the
+- [x] **120.** ^machine-names-translated The point of the change, and the only test that can really fail. Switch the
       game to another language and look at both surfaces.
 
       | | expected |
@@ -908,7 +903,7 @@ anything this change introduced.
 
       Only those two editors should change. Every other caller wants a finished string and
       already gets one, since it passes no `vanillaDisplayName` and runs after the load,
-      through the item registry - which is why the config rows and item **118**'s product
+      through the item registry - which is why the config rows and item **117**'s product
       rows were right all along.
 
       A second freeze is latent behind the same wall, and is worth fixing in the same pass
@@ -948,7 +943,7 @@ actually takes at the player's current speed, instead of the number written in
 machine itself calls, and reads the same combined `SpeedFor` that `ContentInjector` writes
 into the rule - so there is no second copy of the arithmetic to drift.
 
-- [x] **122.** ^product-tooltip-follows-speed Open **Cask Products**, read a tooltip, change the speed, read it again.
+- [x] **121.** ^product-tooltip-follows-speed Open **Cask Products**, read a tooltip, change the speed, read it again.
       Both multipliers should move it: overall speed on **Machine Options**, and the Cask's
       own row under **Per Machine**.
 
@@ -988,28 +983,28 @@ old rule gave up half the machine rather than accept a fortieth it could not fil
 Still the right figures after the scaling change later the same day - see section Y - and
 that is worth knowing before retesting. The 39 arrived by shaving two fifths and now arrives
 by scaling straight to the ceiling; the two agree, so nothing here needs redoing for it
-except the note item **127** asks about and the chipper figure in item **128**.
+except the note item **126** asks about and the chipper figure in item **127**.
 
 Items **19**, **20**, **79** and **80** carry the same numbers and item 19 is the one to do
 first.
 
-- [x] **123.** ^heavy-furnace-39-tooltip An Iridium Heavy Furnace is capacity **39**. Its tooltip should read
+- [x] **122.** ^heavy-furnace-39-tooltip An Iridium Heavy Furnace is capacity **39**. Its tooltip should read
       **975 ore**, **117 coal** and **195 to 234 bars** - the 5-to-6 spread is vanilla's own
       MinStack/MaxStack rolled once for the batch, so a single run lands somewhere in it
       rather than at either end.
-- [x] **124.** ^heavy-furnace-975-loads **It loads.** This is the whole point of the change and the one thing
+- [x] **123.** ^heavy-furnace-975-loads **It loads.** This is the whole point of the change and the one thing
       that would make it a mistake. Hand it a stack of 999 copper ore: it should take 975
       and leave **24** in the slot. A stack of exactly 975 should work too, and 974 should
       be refused with vanilla's invalid-count message.
-- [x] **125.** ^heavy-furnace-automate-feeds Automate can feed it, which is the shape of the 2026-11-26 bug. Automate
+- [x] **124.** ^heavy-furnace-automate-feeds Automate can feed it, which is the shape of the 2026-11-26 bug. Automate
       offers one stack at a time and 975 fits inside 999, so an Iridium Heavy Furnace on a
       chest full of ore should run unattended. Nothing in the mod talks to Automate; this
       works or does not purely because of the load count.
-- [x] **126.** ^heavy-furnace-lower-tiers The other three tiers scale off the same figures: **100 / 250 / 500 ore
+- [x] **125.** ^heavy-furnace-lower-tiers The other three tiers scale off the same figures: **100 / 250 / 500 ore
       in**, **12 / 30 / 60 coal**, **20-24 / 50-60 / 100-120 bars out**. The Gold tier at 20
       is exactly what the whole machine used to top out at, which makes it an easy
       sanity-check against anything remembered from an earlier build.
-- [x] **127.** ^heavy-furnace-which-note The tooltip note says it was **scaled down at every tier**, not that
+- [x] **126.** ^heavy-furnace-which-note The tooltip note says it was **scaled down at every tier**, not that
       it was **trimmed to fit**. What picks the note is now the bottom tier: this machine's
       copper tier is 4 where the definition asked for 10, so the whole thing came down and
       the note has to say so, because that is the fact explaining the other three tiers as
@@ -1017,7 +1012,7 @@ first.
       Charcoal Kiln, whose copper tiers are untouched and whose iridium alone sits at 99 - so
       both notes are reachable and worth seeing side by side. Check all four tiers of the
       furnace: every one should carry the scaled-down note, not the iridium alone.
-- [x] **128.** ^ladder-change-touches-nothing-else **What else moved**, and this is the item that catches an
+- [x] **127.** ^ladder-change-touches-nothing-else **What else moved**, and this is the item that catches an
       over-general fix. The Bait Maker, Mayonnaise Machine and Charcoal Kiln must still be
       10 / 25 / 50 / **99**, and the other nine still full at 10 / 25 / 50 / 100. The Wood
       Chipper is the one exception and it moved for its own reason: the shave change left it
@@ -1025,12 +1020,12 @@ first.
       5 / 12 / 25 / **49** - see section Y. So a chipper still reading 40 means the scaling
       change did not land, and anything other than those two figures means something else is
       wrong.
-- [x] **129.** ^heavy-furnace-existing-save An Iridium Heavy Furnace **already placed in a save** picks up 39 when
+- [x] **128.** ^heavy-furnace-existing-save An Iridium Heavy Furnace **already placed in a save** picks up 39 when
       the save loads, without being rebuilt - the capacity lives in `Data/Machines`, not in
       the placed object. One that is mid-operation when the save is reloaded should finish
       the batch it started and only then ask for the new count. Worth doing deliberately:
       load ore into one, save and quit, reload, and watch it complete.
-- [x] **130.** ^heavy-furnace-price-ratio The craft and the price follow the capacity, because both are per unit of
+- [x] **129.** ^heavy-furnace-price-ratio The craft and the price follow the capacity, because both are per unit of
       it. The Iridium craft is **1,560 Copper Ore, 3,900 Stone and 117 Iron Bar** - the
       stone needs four inventory slots, which is fine, since crafting counts across the
       whole inventory and only loading was ever held to a single stack. Clint's prices
@@ -1054,12 +1049,12 @@ them, which is what these two items are for. Items **68**, **69** and **70** wer
 against the old filenames; nothing about those three changed except the jar, which is
 covered here rather than by re-walking 56 machines.
 
-- [x] **131.** ^jar-art-still-loads All four Preserves Jars still wear their own art, placed and in inventory,
+- [x] **130.** ^jar-art-still-loads All four Preserves Jars still wear their own art, placed and in inventory,
       and the SMAPI log is silent about them. A missed rename shows up as the jar wearing
       vanilla's Preserves Jar sprite with an ERROR per tier naming
       `assets/Stock/<Tier> Preserves Jar.png` - which is the loud failure, so the log is
       the fast check.
-- [x] **132.** ^jar-still-on-appearance-page The Preserves Jar is **still on the Appearance page**, offering Stock and
+- [x] **131.** ^jar-still-on-appearance-page The Preserves Jar is **still on the Appearance page**, offering Stock and
       Vivid. This is the half that a half-done rename would break quietly: the page lists
       only machines with more than one style, so renaming `Stock` and forgetting `Vivid`
       would leave the jar drawing correctly from Stock and silently dropping off the page
@@ -1076,19 +1071,19 @@ content-pack mechanism, used for artwork instead of machines. A manifest, a fold
 has no data to declare. Its own README is the teaching document.
 
 Its style is named **Vivid Example** rather than `Vivid` deliberately, and that is the
-point of items **135** and **136**. Validate the three together:
+point of items **134** and **135**. Validate the three together:
 
 ```
 dotnet tools/validate/bin/Debug/net10.0/validate.dll . "examples/[BP] Example Extension" "examples/[BP] Example Art Pack"
 ```
 
-- [x] **133.** ^art-pack-drops-in Drop it into Mods beside this mod. "Vivid Example" appears in the Appearance
+- [x] **132.** ^art-pack-drops-in Drop it into Mods beside this mod. "Vivid Example" appears in the Appearance
       dropdown for the **Cask, Keg and Preserves Jar**, and the art is the same as Vivid's
       because it is a copy of it. Pick it on all three and check placed machines repaint.
-- [x] **134.** ^art-pack-only-three The other eleven machines are **unaffected**: no "Vivid Example" in their
+- [x] **133.** ^art-pack-only-three The other eleven machines are **unaffected**: no "Vivid Example" in their
       dropdowns, and the nine with no alternatives at all still have no dropdown. A style
       is offered only for the machines it has sprites for, and this one covers three.
-- [x] **135.** ^art-pack-collides-when-renamed Rename the pack's style folder from `Vivid Example` to
+- [x] **134.** ^art-pack-collides-when-renamed Rename the pack's style folder from `Vivid Example` to
       `Vivid` and the pack goes **completely dead, in silence**. This mod is scanned before
       any content pack and the first source offering a file wins, so every sprite in the
       pack is ignored while `Vivid` stays in the dropdown, put there by this mod. Nothing
@@ -1100,17 +1095,17 @@ dotnet tools/validate/bin/Debug/net10.0/validate.dll . "examples/[BP] Example Ex
       README leads with it and `tools/validate` now fails on it. Confirm both halves: that
       the art does not appear, and that the validator catches it when pointed at both
       folders. Rename it back afterwards.
-- [x] **136.** ^art-pack-second-frames Nothing here exercises a second frame, because the Cask, Keg and Preserves
+- [x] **135.** ^art-pack-second-frames Nothing here exercises a second frame, because the Cask, Keg and Preserves
       Jar do not animate. An art pack covering the Furnace, Heavy Furnace, Charcoal Kiln,
       Fish Smoker or Loom needs the `(working)` or `(ready)` file too, and leaving it out
       is an ERROR in the log with the filename it wanted - section H item **73** covers
       that path from this mod's own assets. Worth doing once from a PACK rather than from
       the mod: copy a Furnace set into the pack's style, delete the `(working)` file, and
       check the error still names the pack's path.
-- [x] **137.** ^art-pack-removed-cleanly Remove the pack with a machine still set to "Vivid Example". The row must
+- [x] **136.** ^art-pack-removed-cleanly Remove the pack with a machine still set to "Vivid Example". The row must
       stay on the Appearance page marked `(not installed)` and the machine must wear Stock
       rather than vanilla's sprite. Put the pack back and the setting should take effect
-      again untouched. Same rule as items **107** and **108**, from a content pack instead
+      again untouched. Same rule as items **106** and **107**, from a content pack instead
       of a folder inside this mod.
 
 ---
@@ -1124,7 +1119,7 @@ away from zero - and floors the result at 2 / 3 / 4 / 5 so a tier always holds m
 tier below it. `ShaveFloor`, the fifths and the shaved-or-reduced distinction are gone from
 the arithmetic.
 
-**Thirteen of the fourteen do not move**, the Heavy Furnace included, which is item **142**.
+**Thirteen of the fourteen do not move**, the Heavy Furnace included, which is item **141**.
 The Wood Chipper moves, and the example pack's Slime Egg-Press stops being a flat line.
 
 The validator's band table went with the scheme, because scaling by one factor has no bands
@@ -1134,32 +1129,32 @@ and never buys less machine for more room - plus explicit rows for the figures i
 So a number written here that disagrees with the code fails the build rather than sitting
 quietly.
 
-- [x] **138.** ^chipper-49 An Iridium Wood Chipper is capacity **49**, not 40. Its tooltip, what it
+- [x] **137.** ^chipper-49 An Iridium Wood Chipper is capacity **49**, not 40. Its tooltip, what it
       accepts and what it returns should all say 49. The other three tiers are **5 / 12 /
       25** and are deliberately not round numbers - they are 49/100 of the normal ladder,
       rounded.
-- [x] **139.** ^chipper-49-loads **It loads and it does not overflow.** Hand it a stack of 999 hardwood:
+- [x] **138.** ^chipper-49-loads **It loads and it does not overflow.** Hand it a stack of 999 hardwood:
       it should take 49 and leave **950**. Then collect a batch - 49 operations at up to 20
       wood each is at most **980**, inside a 999 stack, so nothing should be lost. That 980
       is the number the ceiling was computed from, so anything lost here means the ceiling
       is wrong rather than the rounding.
-- [x] **140.** ^chipper-price-follows The price followed the capacity, because it is per unit of it. The
+- [x] **139.** ^chipper-price-follows The price followed the capacity, because it is per unit of it. The
       Wood Chipper is purchase-only from Robin with no recipe, so this is a shop price at
       1,000g per unit: the Iridium one should now be **49,000g** against the old 40,000g.
       Check the other three tiers moved in proportion - 5,000 / 12,000 / 25,000.
-- [x] **141.** ^slime-press-climbs The example pack's Slime Egg-Press is **2 / 3 / 5 / 9**, and its four
+- [x] **140.** ^slime-press-climbs The example pack's Slime Egg-Press is **2 / 3 / 5 / 9**, and its four
       tiers are four different numbers. Under the old scheme it was 9 / 9 / 9 / 9 - four
       tiers that cost different amounts to build and did identical work - which is most of
       why this change happened. Needs `[BP] Example Extension` installed. Its sprites are
       deliberately absent, so expect the four art errors in the log and vanilla's own Slime
       Egg-Press picture.
-- [x] **142.** ^scaling-touches-thirteen **Thirteen machines did not move.** The Heavy Furnace must still be
+- [x] **141.** ^scaling-touches-thirteen **Thirteen machines did not move.** The Heavy Furnace must still be
       4 / 10 / 20 / **39**, the Bait Maker, Mayonnaise Machine and Charcoal Kiln still
       10 / 25 / 50 / **99**, and the other nine still 10 / 25 / 50 / **100**. The furnace is
       the interesting one: its 39 used to be two fifths shaved by one and is now the ceiling
       taken directly, so the same number arrives by a different route and the whole of
       section V still stands.
-- [x] **143.** ^scaling-with-stack-mod With a stack-size mod the ladders climb smoothly rather than in jumps,
+- [x] **142.** ^scaling-with-stack-mod With a stack-size mod the ladders climb smoothly rather than in jumps,
       which is the visible difference from the old scheme. At a **1,080** stack the Wood
       Chipper should be **5 / 14 / 27 / 54** and the Heavy Furnace **4 / 11 / 22 / 43**. At
       **2,500** all fourteen should be at the full 10 / 25 / 50 / 100, and that figure is
@@ -1167,7 +1162,7 @@ quietly.
       because it needs 25 x 100 in one load. The README quotes the 2,500, and it quotes it as
       "all machines included in the mod" on purpose: the example pack's Slime Egg-Press is
       still only 3 / 6 / 13 / 25 there and does not reach full capacity until a 10,000 stack.
-- [x] **144.** ^floor-not-exercised **Nothing in this pack reaches the floor**, which is worth stating rather
+- [x] **143.** ^floor-not-exercised **Nothing in this pack reaches the floor**, which is worth stating rather
       than discovering. The smallest ladder here is the Heavy Furnace's 4 / 10 / 20 / 39,
       well clear of 2 / 3 / 4 / 5, and the floor does not lift a single tier until a machine
       wants **67 items an operation** - at which point a 999 stack leaves a ceiling of 14 and
@@ -1191,8 +1186,8 @@ quietly.
       all - and this mod takes the first, so everything stays usable even where a tier ends
       up pointless to build. A stack that low is also outside what the mod claims to
       support.*
-- [x] **145.** ^chipper-existing-save An Iridium Wood Chipper **already placed in a save** picks up 49 when
-      the save loads, the same way item **129** checks the Heavy Furnace. One that is
+- [x] **144.** ^chipper-existing-save An Iridium Wood Chipper **already placed in a save** picks up 49 when
+      the save loads, the same way item **128** checks the Heavy Furnace. One that is
       mid-operation when the save is reloaded should finish the batch it started and only
       then ask for the new count.
 
@@ -1209,7 +1204,7 @@ generated page at the time.
 Seen once, on 2026-11-26. Intermittent, and it would not reproduce on the previous build
 either.
 
-- [-] **146.** ^doubled-mod-options-button Two "Mod Options" buttons stacked on the vanilla Options page. The
+- [-] **145.** ^doubled-mod-options-button Two "Mod Options" buttons stacked on the vanilla Options page. The
       button is GMCM's, not this mod's, and the known cause is another mod stashing and
       replacing `GameMenu`, which makes GMCM insert its button a second time. Checked that
       it cannot be us, two ways:
@@ -1241,23 +1236,23 @@ either.
 
 ## AA. Changing language without restarting
 
-New on 2026-11-29, with the fix for item **121**. `ModEntry.OnLocaleChanged` throws away the
+New on 2026-11-29, with the fix for item **120**. `ModEntry.OnLocaleChanged` throws away the
 four written assets when the player switches language, which is the only thing that makes a
 switch take effect without a restart - the names in `Data/BigCraftables` carry vanilla's
 token now and resolve per draw, but the derived `ParsedItemData` is cached until the asset it
 came from is invalidated.
 
-- [x] **147.** ^language-switch-no-restart Switch the game's language with a save loaded, then look at a bulk machine
+- [x] **146.** ^language-switch-no-restart Switch the game's language with a save loaded, then look at a bulk machine
       without restarting. Its name should change language on the spot. The quickest look is
       a machine in inventory, since the cursor name redraws immediately.
 
       Before the fix this needed a restart and did not work even then, which is what item
-      **121** found. The restart part is now the easy half: what this item adds is that the
+      **120** found. The restart part is now the easy half: what this item adds is that the
       switch alone is enough.
 
       *Confirmed 2026-11-29: the name changes language on the spot, no restart.*
 
-- [x] **148.** ^locale-change-logs-once One DEBUG line per switch, naming both languages: `Language changed from en
+- [x] **147.** ^locale-change-logs-once One DEBUG line per switch, naming both languages: `Language changed from en
       to fr; reloaded the text assets.` It is there to make the handler's firing visible at
       all - an invalidation has no symptom of its own when it works, and a handler that
       never ran would look exactly like one that ran and found nothing to do.
@@ -1268,7 +1263,7 @@ came from is invalidated.
 
       *Confirmed 2026-11-29.*
 
-- [-] **149.** ^own-strings-follow-language The strings this mod translates ITSELF - the tier words, the machine
+- [-] **148.** ^own-strings-follow-language The strings this mod translates ITSELF - the tier words, the machine
       descriptions, the capacity notes - should follow a mid-session switch too. This is
       what the handler is actually for: unlike the machine name, these come from
       `helper.Translation` at the moment the asset is edited, so nothing in the data can
@@ -1287,7 +1282,7 @@ came from is invalidated.
 - The 56 machines are not individually exercised. Section C covers one tier of each kind;
   the others differ only by the capacity multiplier.
 - Multiplayer is untested and not covered here.
-- French has now been checked, and it found one real bug - see item **121**. The switch
+- French has now been checked, and it found one real bug - see item **120**. The switch
   back turned out to be recoverable after all, so this stopped being a gap in the testing.
   Everything resolved as a menu is drawn came out French, product rows and machine config
   rows alike; the item names in game stay English even on a clean start in French, because

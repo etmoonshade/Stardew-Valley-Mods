@@ -258,7 +258,7 @@ Observed rather than only reasoned about, with Stack Size Changer set below vani
 example pack's Slime Egg-Press wants 100 slime an operation, which puts it in reach first:
 at a 500 stack its ceiling is 5 and the ladder is exactly the floor, 2 / 3 / 4 / 5, and at
 400 the ceiling is 4 and it comes out 2 / 3 / 4 / 4, the floor's top rung clamped. Both are
-what the validator pins for those ceilings. TESTING.md item 144 has the run.
+what the validator pins for those ceilings. TESTING.md item 143 has the run.
 
 Left alone deliberately. Someone who lowers their stack size below vanilla is unlikely to
 want a bulk-processing mod in the first place. Note what the alternative is NOT: refusing to

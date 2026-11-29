@@ -201,7 +201,7 @@ namespace BulkProcessing.Tools
             // vanilla's [LocalizedText ...] token into Data/BigCraftables, so a translation
             // that leaves it out throws away the only half of the item name the game
             // translates, in that language only, where nothing here would see it. That bug
-            // cost item 121 in TESTING.md a full round of diagnosis in English first.
+            // cost item 120 in TESTING.md a full round of diagnosis in English first.
             if (key == "machine.tiered")
             {
                 check(used.Contains("machine"),

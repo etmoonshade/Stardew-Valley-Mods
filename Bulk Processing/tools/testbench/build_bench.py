@@ -106,7 +106,7 @@ def blocks(body):
     THROWN AWAY IS LITERAL. A blank line used to end the item, and every indented line
     after it matched nothing and was dropped in silence - 269 lines across 19 items,
     including the whole Detect / Clamp / No-limit matrix in item 80, the ceiling table in
-    item 20, and the four-row table in item 111 that the item's own text promises. The
+    item 20, and the four-row table in item 110 that the item's own text promises. The
     page had never shown any of it.
 
     Blocks rather than one flattened string, because the thing most often dropped was a

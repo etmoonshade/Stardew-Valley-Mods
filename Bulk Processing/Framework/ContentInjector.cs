@@ -223,7 +223,7 @@ namespace BulkProcessing.Framework
                 //
                 // Its DisplayName goes into the name UNRESOLVED, tokens and all, and the
                 // game resolves the composed string per draw. Resolving it here is what
-                // made every item name English in every language: see TESTING.md item 121.
+                // made every item name English in every language: see TESTING.md item 120.
                 items.TryGetValue(Unqualify(machine.Definition.DeriveFrom), out BigCraftableData source);
 
                 var data = new BigCraftableData
@@ -294,7 +294,7 @@ namespace BulkProcessing.Framework
                 // with the item, because there is one name instead of two copies that can
                 // drift, and it follows the language for free. Writing a name here is what
                 // made the crafting menu English in French alongside the item itself, the
-                // other half of TESTING.md item 121.
+                // other half of TESTING.md item 120.
                 recipes[machine.ItemId] = $"{parts}/Home/{machine.ItemId}/true/none/";
             }
         }

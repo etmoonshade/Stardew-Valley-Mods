@@ -28,7 +28,7 @@
             // problem. A per-machine name key wins over the assembled one, so it quietly
             // replaced a name the game translates with an English string, in every language,
             // where nobody testing in English would ever see it. Bulk Processing stopped
-            // shipping those keys for the same reason; see TESTING.md item 121.
+            // shipping those keys for the same reason; see TESTING.md item 120.
             //
             // Override it only to disagree with the game ON PURPOSE - a machine derived from
             // another mod's machine that has no name worth showing, or a word you want

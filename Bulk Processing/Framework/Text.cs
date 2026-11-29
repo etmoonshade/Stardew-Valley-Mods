@@ -82,7 +82,7 @@ namespace BulkProcessing.Framework
         /// both the config row and "Copper Preserves Jar" in one place.
         ///
         /// A RAW NAME IS RETURNED UNRESOLVED, tokens and all. It used to go through
-        /// TokenParser.ParseText here, which is what broke item 121 in TESTING.md: the only
+        /// TokenParser.ParseText here, which is what broke item 120 in TESTING.md: the only
         /// caller that supplies one is the Data/BigCraftables editor, running during that
         /// asset's load, and resolving the token that early gave English no matter what
         /// language the game was in - either because the parse itself came out English or
