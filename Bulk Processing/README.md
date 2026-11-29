@@ -34,7 +34,7 @@ Side note: It's also a framework, even if I didn't originally plan it that way. 
 * Oil Maker
 * Preserves Jar
 * Wood Chipper
-  * Processes 4/10/20/40 items per cycle at vanilla. 40 is the max because much more than that may cause the output to overflow at vanilla's stack size (it's got a chance for 20x output).
+  * Processes 5/12/25/49 items per cycle at vanilla stack size. 49 is the max because more than that may cause the output to overflow if the wood chipper rolls its 20x output option.
 
 ## Install Instructions
 Unzip the folder and copy the "Bulk Processing" folder to your Stardew Valley\mods folder.
@@ -55,20 +55,7 @@ This is set as the default option - you can place the casks anywhere on your far
 Another toggle. This one means that silver in == silver out, iridium in == iridium out, etc. Note that there's a machine that *does this in vanilla* - the fish smoker - so the option won't affect that function of it. Similarly, Ostrich eggs pass their quality through even on vanilla Mayo machines.
 
 ### Automatic Detection of Stack Size
-
-<details>
-<summary>This one's a bit wordy and complex. It should Just Work(TM) out of the box, so you can ignore this if you don't need to know how the sausage is made. tl;dr, this is why some machines seem to cap at 39 or 40 or 99 or something other than the 100 it describes.</summary>
-
-The problem with stack sizes is that you can't *input* a number of items larger than your stack size, and any *output* over the stack size is lost. This interferes with a number of machines at 100x scale. For example, a 100x heavy furnace wants 2500 copper ore as the input. You can't do it, so the mod has to scale the multiplier on the machine down until it *does* allow you to input. When this happens, the entire "ladder" gets recalculated based on the original ratios - 10/25/50/100 goes down to 4/10/20/40 for example. This is a weird consequence of the original choice of stack sizes too - the ratios only stay as whole when you move the top tier by 20, so we can't do (for example) 5/12.5/25/50 (which would be more ideal for the Wood Chipper) - we'd need to round the iron tier, and the number would be weird.
-
-The example slime press mod is probably the most extreme example - it requires *100* input per operation, which means that Iridium has to scale to *9* to allow you to fill it without going over the stack size.
-
-The same thing happens for output sizes. There's a couple of machines that can *output* 10x or 20x the input. That means that a machine that takes 100 items and outputs 20x that amount (the specific example here is the Iridium Wood Chipper) can overflow the output and it'll clamp to the maximum stack size. These are also scaled as above.
-
-There's a final function, which is called "shaving". Some machines miss by 1 - a mayonnaise machine that can take 100 ostrich eggs outputs 1000 mayo - so the Iridium tier is "shaved" - reduced by 1 so the output fits. You'll see this on a few of the machines so you don't lose output, but the charcoal kiln requires this because you can't *input* 1000 wood.
-
-Final note on the detection: even on unlimited batch size settings in the mod (which happily drops output), sometimes the scaling is forced. This is to prevent you from being in a situation where you can't use a machine at all, and I don't really think there's a good way to handle it short of implementing my own stack size function into this mod (which I feel is overloading the mod - it already has a lot of features). Note that, at least based on my own testing, you *can't* get around this with Automate - a machine simply will not contain more than a full stack on either end.
-</details>
+Machine capacity scales linearly. All machines are written at 10x/25x/50x/100x capacity, and they get scaled down based on the maximum stack size in game. For most machines at the vanilla stack size of 999, this means that Iridium tier is 99 or 100x. For the Heavy Furnace and the Wood Chipper, they're scaled to 4/10/20/39 and 5/12/25/49 respectively. The capacity of the machines scales based on the detected stack size though - at 2500, all machines included in the mod are at max capacity.
 
 ### Tested
 Kinda silly that this is a "feature" in this day and age, but y'know, AI coded. If you really want to see the test cases I ran through and my comments, they're in TESTING.md on the Github. tl;dr, it's not crap, promise.
@@ -141,7 +128,7 @@ This is a table of the multipliers and output for each machine *on a vanilla sta
 | Mayonnaise Machine |     10 |   25 |   50 |      99 | 1 egg, 10 mayo for ostrich |
 | Oil Maker          |     10 |   25 |   50 |     100 | 1                          |
 | Preserves Jar      |     10 |   25 |   50 |     100 | 1                          |
-| Wood Chipper       |      4 |   10 |   20 |      40 | 1, up to 20 wood out       |
+| Wood Chipper       |      5 |   12 |   25 |      49 | 1, up to 20 wood out       |
 
 ## Source Code
 https://github.com/etmoonshade/Stardew-Valley-Mods/tree/main/Bulk%20Processing

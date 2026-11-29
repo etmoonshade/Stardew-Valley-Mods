@@ -169,11 +169,19 @@ its IL - so cloning the input keeps a Starfruit Wine a Starfruit Wine.
 
 - **The stack limit.** `StackLimit.Detect()` asks the game how big a stack is and the
   capacity ladder is fitted to it, so a stack-size mod raises the ceiling without anything
-  being configured. Fitting has two moves and `CapacityLadder.Ladder` tries them in order:
-  shave the top tier, or drop to the next fifth of the ladder. Fifths because they are the
-  only factors that keep 10 / 25 / 50 / 100 whole, and the shave is offered at every fifth
-  rather than only to the full ladder - which is the difference between the heavy furnace
-  running 4 / 10 / 20 / 39 and running 2 / 5 / 10 / 20 to save one ore.
+  being configured. Fitting is one move: `CapacityLadder.Ladder` scales every tier by the
+  same factor, the ceiling over the top tier, rounded away from zero the way the recipes
+  built from it are rounded. A machine whose ceiling is 49 comes out 5 / 12 / 25 / 49. The
+  only shaping on top of that is a floor of 2 / 3 / 4 / 5, so a tier always holds more than
+  the tier below it.
+
+  This replaced a scheme that scaled only in fifths - the one family of factors that keeps
+  10 / 25 / 50 / 100 whole - and then shaved the top tier where that was all it took. It
+  went on 2026-11-28, because round numbers were costing real capacity and a whole README
+  section to explain: the wood chipper sat at 40 with a ceiling of 49, a machine wanting
+  more than 55 items an operation got no ladder at all, and no setting of the shave floor
+  could recover either without flattening the gold-to-iridium step. `CapacityLadder.Ladder`
+  carries the full accounting.
 - **The per-operation size** that trimming depends on is measured from vanilla's rules
   rather than written down, so a machine someone else adds is covered without them knowing
   the rule exists.
@@ -240,24 +248,28 @@ that.
 
 ## Known incompatibilities
 
-**A mod that lowers the maximum stack size below vanilla's 999.** The capacity ladders are
-scaled in fifths to fit whatever limit the game reports, with the top tier shaved where that
-is all it takes, and below a 450 stack there is no fifth of 10 / 25 / 50 / 100 left that the
-heavy furnace can survive - so its tiers collapse onto the same number and the upgrades stop
-meaning anything. The wood chipper does the same below 360.
+**A mod that lowers the maximum stack size below vanilla's 999.** The capacity ladder is
+scaled to fit whatever limit the game reports and floored at 2 / 3 / 4 / 5, so each tier
+holds more than the one beneath it. The floor and the limit conflict once a machine's ceiling
+falls under 5, and then tiers land on the same number and the upgrades stop meaning anything.
+The heavy furnace needs a stack below 125 to reach that, the wood chipper below 100.
 
 Left alone deliberately. Someone who lowers their stack size below vanilla is unlikely to
-want a bulk-processing mod in the first place, and handling it would mean inventing ladders
-nobody asked for. If a reason to support it ever turns up, the place to do it is the
-fall-through at the end of `CapacityLadder.Ladder`.
+want a bulk-processing mod in the first place. Note what the alternative is NOT: refusing to
+build a machine that cannot be scaled sensibly would stop injecting a big craftable somebody
+may already have placed, which turns it into an Error Item in their save. A ladder with ties
+in it is the less destructive answer, and that is why the clamp exists rather than a refusal.
+If a reason to support this properly ever turns up, the place to do it is the floor and clamp
+at the end of `CapacityLadder.Ladder`.
 
-The same arithmetic bites from the other end, and a content pack can walk into it at a
-perfectly ordinary stack size. A machine's ceiling is the stack size divided by what one
-operation needs, so a machine wanting 100 items per operation - the Slime Egg-Press, in the
-example pack - tops out at 9 with vanilla's 999, and all four of its tiers collapse onto 9.
-Nothing is wrong and nothing is lost; the upgrades just stop meaning anything, and the only
-ways out are a bigger stack or a smaller ladder. Worth knowing before writing a definition
-for a hungry machine.
+The same arithmetic bites from the other end, and a content pack can walk into it at an
+ordinary stack size - though it now takes a much hungrier machine than it used to. A
+machine's ceiling is the stack size divided by what one operation needs, so four distinct
+tiers survive up to 199 items per operation at vanilla's 999. The example pack's Slime
+Egg-Press, at 100 slime an operation, is inside that and comes out 2 / 3 / 5 / 9; under the
+fifths scheme it was 9 / 9 / 9 / 9, which is most of why that scheme went. A machine wanting
+200 or more is where the tiers tie again, and a definition that would rather pick its own
+numbers than be scaled can declare `Capacity` per tier.
 
 **A mod-added rule whose output comes from a C# `OutputMethod`.** Everything else about
 another mod's rule scales, because scaling a rule means multiplying numbers in data. A rule

@@ -118,8 +118,8 @@ namespace BulkProcessing.Framework
         }
 
         /// <summary>The tooltip for a machine at one tier.</summary>
-        /// <param name="trimmed">Whether the stack limit cut this tier's capacity, in which
-        /// case the tooltip says so rather than quietly disagreeing with the config.</param>
+        /// <param name="machine">The machine being described. Where the stack limit cut its
+        /// capacity the tooltip says so, rather than quietly disagreeing with the config.</param>
         public string MachineDescription(BulkMachine machine)
         {
             MachineDefinition definition = machine.Definition;
@@ -131,10 +131,12 @@ namespace BulkProcessing.Framework
                 ?? $"Processes {machine.Capacity} items at a time.";
 
             // Two different situations, and saying the wrong one is worse than saying
-            // nothing. A trimmed tier sits a little under a round number; a reduced
-            // ladder is on round numbers already, just smaller ones.
+            // nothing. A trimmed machine is the normal size except at the top, where its own
+            // output or load would pass a stack; a scaled-down one is smaller at every tier.
+            // The two i18n keys predate the 2026-11-28 scheme change and still read
+            // correctly, so they keep their names - a renamed key is a lost translation.
             string note = machine.OnReducedLadder
-                ? this.Note("msg.stackLadder", "On its smaller ladder, because a full load on the normal one would not fit in a single stack.")
+                ? this.Note("msg.stackLadder", "Scaled down at every tier, because a full load at the normal capacity would not fit in a single stack.")
                 : machine.WasTrimmed
                     ? this.Note("msg.stackNote", "Trimmed to fit one inventory stack.")
                     : null;

@@ -20,8 +20,15 @@
             "Name": "Slime Egg-Press",
             "DeriveFrom": "(BC)158",
 
-            // Omit Capacity to take the standard 10 / 25 / 50 / 100 ladder. The stack
-            // limit trims it automatically if an operation would overflow a slot.
+            // Omit Capacity to take the standard 10 / 25 / 50 / 100 ladder, which the stack
+            // limit then scales to fit. THIS MACHINE IS THE EXTREME CASE, and it is here on
+            // purpose: 100 slime per operation leaves room for only 9 operations in a vanilla
+            // 999 stack, so the whole ladder is scaled by that and floored, and the tiers come
+            // out 2 / 3 / 5 / 9. Four distinct tiers survive up to 199 items per operation;
+            // past that they start tying, which ARCHITECTURE.md lists as a known limit.
+            // Declare Capacity per tier instead if you would rather choose the numbers - but
+            // note that a declared ladder is a cap and not a shape, so it will not grow for a
+            // player running a stack-size mod the way the standard one does.
             "Recipe": {
                 "(O)709": 1,
                 "(O)766": 100,

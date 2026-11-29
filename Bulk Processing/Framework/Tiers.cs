@@ -32,8 +32,9 @@ namespace BulkProcessing.Framework
     /// <summary>The tier ladder, which is the same for every machine.</summary>
     /// <remarks>
     /// Capacity here is the DEFAULT; a definition may override it per tier, and the stack
-    /// limit may trim it further. Only the heavy furnace overrides it, because vanilla's
-    /// heavy furnace is already a 5x machine.
+    /// limit may scale it down further. NOTHING IN THIS PACK OVERRIDES IT. The heavy furnace
+    /// did once, because vanilla's is already a 5x machine, until the stack limit learned to
+    /// derive that - and derived it better. The field stays for content packs.
     ///
     /// Every tier is marked by needing half its capacity in its own metal bar - 5 copper
     /// at the copper tier, 50 iridium at the iridium one. Expressing that as a ratio rather

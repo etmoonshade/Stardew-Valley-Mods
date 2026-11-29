@@ -414,110 +414,191 @@ namespace BulkProcessing.Tools
         }
 
         /// <summary>
-        /// The capacity arithmetic, against the figures this mod actually ships.
+        /// The capacity arithmetic, as properties plus the figures this mod actually ships.
         /// </summary>
         /// <remarks>
-        /// CapacityLadder is compiled in rather than copied, so these cannot drift from
-        /// what the mod does. The per-operation counts are vanilla's own, measured from
+        /// CapacityLadder is compiled in rather than copied, so these cannot drift from what
+        /// the mod does. The per-operation counts are vanilla's own, measured from
         /// Data/Machines: the heavy furnace is handed 25 ore and can return 20 of something,
-        /// the charcoal kiln is handed 10 wood and returns 1 coal, the wood chipper is
-        /// handed 1 and returns up to 20.
+        /// the charcoal kiln is handed 10 wood and returns 1 coal, the wood chipper is handed
+        /// 1 and returns up to 20, the example pack's slime egg-press is handed 100 slime.
         ///
-        /// The No-limit rows are the 2026-11-26 regression. That setting lifts the ceiling
-        /// on what a batch may PRODUCE, where the surplus is silently lost; it must not
-        /// lift the ceiling on what the machine has to be HANDED, because the game refuses
-        /// an input it cannot take from a single stack and a machine built past that cannot
-        /// be loaded at all, by hand or by Automate.
+        /// SHAPED AS PROPERTIES because the scheme changed on 2026-11-28. The old one scaled
+        /// in fifths, so the answer sat on plateaus with sharp edges, and this check was a
+        /// band table pinning each edge - 450, 500, 900, 1000 and so on up. That table caught
+        /// all three bugs this arithmetic has had, and it is also why they were possible:
+        /// edges exist to be got wrong by one. Scaling by a single factor has no edges, so a
+        /// table of samples would pin nothing a reader could verify. What replaces it is the
+        /// set of things any answer has to be true of, swept over every ceiling the supported
+        /// range reaches, plus explicit rows for the figures already in people's saves.
         ///
-        /// The rest are rows of the band table in TESTING.md item 20, so the table and the
-        /// code cannot disagree quietly.
+        /// The No-limit rows are the 2026-11-26 regression. That setting lifts the ceiling on
+        /// what a batch may PRODUCE, where the surplus is silently lost; it must not lift the
+        /// ceiling on what the machine has to be HANDED, because the game refuses an input it
+        /// cannot take from a single stack and a machine built past that cannot be loaded at
+        /// all, by hand or by Automate.
         /// </remarks>
         private static void CheckCapacityLadder()
         {
             int[] wanted = { 10, 25, 50, 100 };
             const int noLimit = int.MaxValue;
 
-            var cases = new (string Name, int Stack, int OutputLimit, int LoadPer, int OutputPer, int[] Expect)[]
+            // ---- Properties, over every ceiling the supported range reaches ----
+            // Supported starts at a ceiling of 5, which is 199 items an operation at a
+            // vanilla stack. Below that the floor and the ceiling conflict and tiers tie,
+            // which is checked on its own further down.
+            const int sweptFrom = 5;
+            const int sweptTo = 2000;
+            var faults = new List<string>();
+
+            for (int ceiling = sweptFrom; ceiling <= sweptTo; ceiling++)
             {
-                // The regression: an unlimited output must leave the loading side alone.
+                int[] got = CapacityLadder.Ladder(wanted, ceiling);
+
+                if (got.Length != wanted.Length)
+                {
+                    faults.Add($"ceiling {ceiling}: {got.Length} tiers, not {wanted.Length}");
+                    continue;
+                }
+
+                for (int i = 1; i < got.Length; i++)
+                {
+                    if (got[i] <= got[i - 1])
+                        faults.Add($"ceiling {ceiling}: {Show(got)} does not climb at tier {i}");
+                }
+
+                for (int i = 0; i < got.Length; i++)
+                {
+                    if (got[i] > ceiling)
+                        faults.Add($"ceiling {ceiling}: {Show(got)} puts tier {i} over the ceiling");
+
+                    if (got[i] > wanted[i])
+                        faults.Add($"ceiling {ceiling}: {Show(got)} puts tier {i} above what was asked for");
+
+                    if (got[i] < Math.Min(CapacityLadder.SmallestBottomTier + i, wanted[i]))
+                        faults.Add($"ceiling {ceiling}: {Show(got)} puts tier {i} under its floor");
+                }
+
+                // Monotone in the ceiling: more room must never buy less machine. Compared
+                // against one step down rather than across the sweep, which is the same claim
+                // one pair at a time. This is the property the 2026-11-28 complaint was about
+                // - a ceiling of 49 buying less than a ceiling of 40 would is the same fault
+                // in a different scheme.
+                if (ceiling > sweptFrom)
+                {
+                    int[] tighter = CapacityLadder.Ladder(wanted, ceiling - 1);
+                    for (int i = 0; i < got.Length; i++)
+                    {
+                        if (got[i] < tighter[i])
+                            faults.Add($"ceiling {ceiling}: {Show(got)} is smaller at tier {i} than {Show(tighter)} is at {ceiling - 1}");
+                    }
+                }
+            }
+
+            Check(faults.Count == 0,
+                faults.Count == 0
+                    ? $"every ladder from a ceiling of {sweptFrom} to {sweptTo} climbs, fits, honours its floor and never exceeds what was asked"
+                    : $"{faults.Count} bad ladders in the swept range, first: {faults[0]}");
+
+            // The whole ladder wherever there is room for it. Nothing may cut a tier that
+            // fits, which is the old scheme's complaint stated as a rule.
+            Check(CapacityLadder.Ladder(wanted, 100).SequenceEqual(wanted),
+                "a ceiling of exactly the top tier should leave the ladder whole");
+            Check(CapacityLadder.Ladder(wanted, 101).SequenceEqual(wanted),
+                "a ceiling above the top tier should leave the ladder whole");
+            Check(CapacityLadder.Ladder(wanted, noLimit).SequenceEqual(wanted),
+                "an unlimited ceiling should leave the ladder alone");
+            Check(CapacityLadder.Ceiling(int.MaxValue, 25) == int.MaxValue,
+                "an unlimited limit should give an unlimited ceiling");
+
+            // ---- The figures that are in saves and on the README's table ----
+            var rows = new (string Name, int Stack, int OutputLimit, int LoadPer, int OutputPer, int[] Expect)[]
+            {
+                // Detect, which is both limits at once. These are the numbers the tooltips
+                // show and the README's table prints, so they are spelled out rather than
+                // left to the properties above.
+                ("furnace, 999 stack", 999, 999, 5, 3, new[] { 10, 25, 50, 100 }),
+                ("bait maker, 999 stack", 999, 999, 1, 10, new[] { 10, 25, 50, 99 }),
+                ("charcoal kiln, 999 stack", 999, 999, 10, 1, new[] { 10, 25, 50, 99 }),
+                ("mayonnaise machine, 999 stack", 999, 999, 1, 10, new[] { 10, 25, 50, 99 }),
+                ("heavy furnace, 999 stack", 999, 999, 25, 20, new[] { 4, 10, 20, 39 }),
+                ("wood chipper, 999 stack", 999, 999, 1, 20, new[] { 5, 12, 25, 49 }),
+
+                // The example pack's machine, which the old scheme gave up on and handed four
+                // identical numbers. It is most of the reason the scheme changed.
+                ("slime egg-press, 999 stack", 999, 999, 100, 1, new[] { 2, 3, 5, 9 }),
+
+                // No limit: an unlimited OUTPUT must leave the loading side alone.
                 ("heavy furnace, 999 stack, No limit", 999, noLimit, 25, 20, new[] { 4, 10, 20, 39 }),
                 ("charcoal kiln, 999 stack, No limit", 999, noLimit, 10, 1, new[] { 10, 25, 50, 99 }),
+                ("slime egg-press, 999 stack, No limit", 999, noLimit, 100, 1, new[] { 2, 3, 5, 9 }),
 
                 // ... while still lifting it where only the output was binding.
                 ("wood chipper, 999 stack, No limit", 999, noLimit, 1, 20, new[] { 10, 25, 50, 100 }),
                 ("bait maker, 999 stack, No limit", 999, noLimit, 1, 10, new[] { 10, 25, 50, 100 }),
 
-                // Detect, which is both limits at once.
-                ("heavy furnace, 999 stack, Detect", 999, 999, 25, 20, new[] { 4, 10, 20, 39 }),
-                ("wood chipper, 999 stack, Detect", 999, 999, 1, 20, new[] { 4, 10, 20, 40 }),
-                ("charcoal kiln, 999 stack, Detect", 999, 999, 10, 1, new[] { 10, 25, 50, 99 }),
-                ("furnace, 999 stack, Detect", 999, 999, 5, 3, new[] { 10, 25, 50, 100 }),
-
                 // Clamp to 999 with a stack mod installed: the loading side is held to 999
                 // too, because the player is saying not to trust the detected figure.
                 ("heavy furnace, 9999 stack, Clamp to 999", 999, 999, 25, 20, new[] { 4, 10, 20, 39 }),
 
-                // Bands from TESTING.md item 20. A ladder may be shaved at any fifth, so
-                // each one has a whole row and a shaved row: the lowest ceiling that takes
-                // that fifth is also the one shaved hardest, at exactly ShaveFloor.
-                ("heavy furnace, 450 stack", 450, 450, 25, 20, new[] { 2, 5, 10, 18 }),
-                ("heavy furnace, 500 stack", 500, 500, 25, 20, new[] { 2, 5, 10, 20 }),
-                ("heavy furnace, 900 stack", 900, 900, 25, 20, new[] { 4, 10, 20, 36 }),
-                ("heavy furnace, 1000 stack", 1000, 1000, 25, 20, new[] { 4, 10, 20, 40 }),
-                ("heavy furnace, 1350 stack", 1350, 1350, 25, 20, new[] { 6, 15, 30, 54 }),
-                ("heavy furnace, 1500 stack", 1500, 1500, 25, 20, new[] { 6, 15, 30, 60 }),
-                ("heavy furnace, 1800 stack", 1800, 1800, 25, 20, new[] { 8, 20, 40, 72 }),
-                ("heavy furnace, 2000 stack", 2000, 2000, 25, 20, new[] { 8, 20, 40, 80 }),
-                ("heavy furnace, 2250 stack", 2250, 2250, 25, 20, new[] { 10, 25, 50, 90 }),
+                // 2,500 is the figure the README quotes as "everything at full capacity", and
+                // it is exact rather than round: the heavy furnace needs 25 x 100 in one load,
+                // and one item less in a stack costs it the top tier.
                 ("heavy furnace, 2500 stack", 2500, 2500, 25, 20, new[] { 10, 25, 50, 100 }),
-                ("wood chipper, 1080 stack", 1080, 1080, 1, 20, new[] { 6, 15, 30, 54 }),
-                ("wood chipper, 1200 stack", 1200, 1200, 1, 20, new[] { 6, 15, 30, 60 }),
-                ("wood chipper, 1440 stack", 1440, 1440, 1, 20, new[] { 8, 20, 40, 72 }),
-                ("wood chipper, 1600 stack", 1600, 1600, 1, 20, new[] { 8, 20, 40, 80 }),
-                ("wood chipper, 1800 stack", 1800, 1800, 1, 20, new[] { 10, 25, 50, 90 }),
-                ("wood chipper, 2000 stack", 2000, 2000, 1, 20, new[] { 10, 25, 50, 100 }),
-
-                // Below the smallest fifth nothing survives and the ladder collapses. Not
-                // supported - no stack-size mod reports a figure this low - but pinned, so a
-                // change to the fall-through is loud rather than silent.
-                ("heavy furnace, 449 stack, unsupported", 449, 449, 25, 20, new[] { 10, 17, 17, 17 }),
-                ("wood chipper, 359 stack, unsupported", 359, 359, 1, 20, new[] { 10, 17, 17, 17 }),
+                ("heavy furnace, 2499 stack", 2499, 2499, 25, 20, new[] { 10, 25, 50, 99 }),
+                ("wood chipper, 2500 stack", 2500, 2500, 1, 20, new[] { 10, 25, 50, 100 }),
             };
 
-            foreach (var row in cases)
+            foreach (var row in rows)
             {
                 int ceiling = CapacityLadder.CeilingFor(row.Stack, row.LoadPer, row.OutputLimit, row.OutputPer);
-                int[] got = CapacityLadder.Ladder(wanted, ceiling, out _, out _, out _);
+                int[] got = CapacityLadder.Ladder(wanted, ceiling);
 
                 Check(got.SequenceEqual(row.Expect),
                     $"{row.Name}: expected {Show(row.Expect)}, got {Show(got)}");
             }
 
-            // Which note a tooltip shows comes from these flags, and the wrong note is worse
-            // than none. Since the shave is offered at every fifth, all three combinations
-            // are reachable, so all three are pinned - and so is the unshaved ladder, which
-            // is what decides WHICH tiers count as cut.
-            CapacityLadder.Ladder(wanted, CapacityLadder.Ceiling(999, 10), out bool reduced, out bool trimmed, out int[] unshaved);
-            Check(trimmed && !reduced, "a shaved full ladder should report trimmed, not reduced");
-            Check(unshaved.SequenceEqual(wanted),
-                "a shaved full ladder's unshaved form is the full ladder");
+            // Which note a tooltip shows is read off the ladder by MachineRegistry: a tier is
+            // trimmed when it came back under what was asked for, and the machine is scaled
+            // down when even its bottom tier did. Both are reachable and the wrong note is
+            // worse than none, so both are pinned.
+            int[] held = CapacityLadder.Ladder(wanted, CapacityLadder.Ceiling(999, 10));
+            Check(held[0] == wanted[0] && held[3] < wanted[3],
+                "a machine held to 99 by its own output keeps a full bottom tier, so it reads as trimmed rather than scaled down");
 
-            CapacityLadder.Ladder(wanted, CapacityLadder.Ceiling(1000, 25), out reduced, out trimmed, out unshaved);
-            Check(reduced && !trimmed, "a whole fifth should report reduced, not trimmed");
-            Check(unshaved.SequenceEqual(new[] { 4, 10, 20, 40 }),
-                "a whole fifth's unshaved form is itself");
+            int[] smaller = CapacityLadder.Ladder(wanted, CapacityLadder.Ceiling(999, 25));
+            Check(smaller[0] < wanted[0],
+                "the heavy furnace's bottom tier comes down too, so it reads as scaled down");
 
-            CapacityLadder.Ladder(wanted, CapacityLadder.Ceiling(999, 25), out reduced, out trimmed, out unshaved);
-            Check(reduced && trimmed,
-                "the heavy furnace at a vanilla stack is on a smaller ladder AND shaved, so it should report both");
-            Check(unshaved.SequenceEqual(new[] { 4, 10, 20, 40 }),
-                "the heavy furnace's unshaved ladder is its two-fifths one, so only its iridium tier counts as cut");
+            // The floor, which is this pack's taste about its own machines rather than a rule
+            // about anybody else's: a definition that declares a smaller ladder keeps it.
+            Check(CapacityLadder.Ladder(wanted, 5).SequenceEqual(new[] { 2, 3, 4, 5 }),
+                "the smallest supported ceiling gives exactly the floor");
+            Check(CapacityLadder.Ladder(wanted, 9).SequenceEqual(new[] { 2, 3, 5, 9 }),
+                "the floor lifts the tiers under it and leaves the ones that clear it alone");
+            Check(CapacityLadder.Ladder(new[] { 1, 2, 3, 4 }, 4).SequenceEqual(new[] { 1, 2, 3, 4 }),
+                "a declared ladder below this pack's floor is left as declared when it fits");
 
-            // No ceiling at all has to stay an identity rather than wrapping round.
-            Check(CapacityLadder.Ceiling(int.MaxValue, 25) == int.MaxValue,
-                "an unlimited limit should give an unlimited ceiling");
-            Check(CapacityLadder.Ladder(wanted, int.MaxValue, out _, out _, out _).SequenceEqual(wanted),
-                "an unlimited ceiling should leave the ladder alone");
+            // Below a ceiling of 5 the floor cannot be honoured and tiers tie. Unsupported -
+            // it needs a machine wanting 200 items an operation - but pinned, so a change to
+            // the fall-through is loud rather than silent. A tie is still better than refusing
+            // to build a machine somebody has already placed, which would be an Error Item.
+            Check(!Climbs(CapacityLadder.Ladder(wanted, 4)),
+                "a ceiling of 4 cannot give four distinct tiers, and the ladder does not pretend otherwise");
+            Check(Climbs(CapacityLadder.Ladder(wanted, 5)),
+                "a ceiling of 5 is the first that can");
+        }
+
+        /// <summary>Whether every tier of a ladder is larger than the one below it.</summary>
+        private static bool Climbs(int[] ladder)
+        {
+            for (int i = 1; i < ladder.Length; i++)
+            {
+                if (ladder[i] <= ladder[i - 1])
+                    return false;
+            }
+
+            return true;
         }
 
         /// <summary>No two sources may offer a style of the same name.</summary>

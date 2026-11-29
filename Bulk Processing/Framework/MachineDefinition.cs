@@ -60,12 +60,11 @@ namespace BulkProcessing.Framework
         public Dictionary<string, int> Capacity { get; set; }
 
         // Note what is NOT here: a second ladder for when the stack limit bites. That was
-        // declared once, as 2 / 5 / 10 / 20 for the heavy furnace, until it turned out that
-        // scaling the normal ladder in fifths produced the same numbers - and then, once
-        // the shave was offered at every fifth rather than only to the full ladder, better
-        // ones: 4 / 10 / 20 / 39. The hand-picked ladder was a fifth where two fifths and a
-        // nick off the top would do. See CapacityLadder.Ladder - fifths are the only factors
-        // that keep 10 / 25 / 50 / 100 whole, so there was never a choice to declare.
+        // declared once, as 2 / 5 / 10 / 20 for the heavy furnace, and the figure has been
+        // beaten twice by computing it instead - first to 4 / 10 / 20 / 39, and the wood
+        // chipper to 5 / 12 / 25 / 49 once the scaling stopped being confined to fifths.
+        // See CapacityLadder.Ladder. A declared fallback could only ever be a guess about a
+        // stack size the author cannot see, where the mod measures the one in force.
 
         /*********
         ** Acquisition

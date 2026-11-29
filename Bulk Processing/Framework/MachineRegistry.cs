@@ -18,12 +18,12 @@ namespace BulkProcessing.Framework
         /// <summary>Items per operation, after the stack limit has trimmed it.</summary>
         public int Capacity { get; }
 
-        /// <summary>Whether the stack limit trimmed this tier below what its ladder asked
-        /// for.</summary>
+        /// <summary>Whether the stack limit cut this tier below the capacity its definition
+        /// asked for.</summary>
         public bool WasTrimmed { get; }
 
-        /// <summary>Whether the machine fell back to its smaller declared ladder because
-        /// the normal one collapsed under the stack limit.</summary>
+        /// <summary>Whether the whole machine was scaled down to fit the stack limit, rather
+        /// than just having its top tier cut. True when even the bottom tier came down.</summary>
         public bool OnReducedLadder { get; set; }
 
         /// <summary>The unqualified item id, e.g. "Epsilon.BulkProcessing_CopperFurnace".</summary>
@@ -233,23 +233,26 @@ namespace BulkProcessing.Framework
 
                 int ceiling = CapacityLadder.CeilingFor(loadLimit, loadPer, outputLimit, outputPer);
 
-                // Shaved to fit where that still leaves a ladder worth climbing, scaled
-                // down in fifths where it does not - and the shave is offered to each fifth
-                // in turn, not only to the full ladder. See CapacityLadder.Ladder.
+                // Scaled by one factor to fit the ceiling, floored so every tier still
+                // climbs. See CapacityLadder.Ladder.
                 int[] wanted = Tiers.All.Select(tier => Tiers.RequestedCapacity(definition, tier)).ToArray();
-                int[] ladder = CapacityLadder.Ladder(wanted, ceiling, out bool reduced, out bool trimmed, out int[] unshaved);
+                int[] ladder = CapacityLadder.Ladder(wanted, ceiling);
+
+                // One factor for every tier means both questions a tooltip asks are a
+                // comparison against what was wanted, and the BOTTOM tier is what tells
+                // them apart. A machine held to 99 by its own output has a full copper tier
+                // and a cut iridium one, so it is trimmed; a machine whose copper came down
+                // too is on a smaller scale throughout.
+                bool scaledDown = ladder[0] < wanted[0];
 
                 for (int i = 0; i < Tiers.All.Count; i++)
                 {
                     int capacity = ladder[i];
 
-                    // Against the ladder actually taken, not the full one. A reduced ladder
-                    // has every tier below the full one without the ceiling having cut any
-                    // of them, so comparing against wanted would flag all four as trimmed.
-                    built.Add(new BulkMachine(definition, Tiers.All[i], capacity, trimmed && capacity < unshaved[i], this.ModId)
+                    built.Add(new BulkMachine(definition, Tiers.All[i], capacity, capacity < wanted[i], this.ModId)
                     {
                         Operation = Measure(vanilla, capacity),
-                        OnReducedLadder = reduced
+                        OnReducedLadder = scaledDown
                     });
                 }
             }
