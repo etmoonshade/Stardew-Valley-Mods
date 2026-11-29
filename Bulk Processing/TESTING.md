@@ -93,7 +93,7 @@ One tier of each kind is enough; the other three differ only by the capacity mul
 For each: the tooltip's number is what it actually accepts, and the output is that number.
 
 - [x] **18.** ^furnace-ore-bars-out Furnace: ore in, bars out, one coal per unit of capacity.
-- [ ] **19.** ^heavy-furnace-ladder-2 Heavy Furnace: the **same 10 / 25 / 50 / 100 ladder** as everything else.
+- [x] **19.** ^heavy-furnace-ladder-2 Heavy Furnace: the **same 10 / 25 / 50 / 100 ladder** as everything else.
       Vanilla's rule is 25 ore and 3 coal to 5 or 6 bars, so that means **250 / 625 /
       1,250 / 2,500 ore in** and **50 / 125 / 250 / 500 bars out** - up to 60 / 150 / 300 /
       600, which is vanilla's own MinStack 5 / MaxStack 6 spread rolled once per batch. Its
@@ -107,7 +107,7 @@ For each: the tooltip's number is what it actually accepts, and the output is th
       *Was confirmed 2026-11-25 at 2 / 5 / 10 / 20. Reopened 2026-11-28: the ladder changed,
       so the old confirmation says nothing about these numbers. See section V.*
       (The key still reads `-2` from the old wording. Keys do not change once assigned.)
-- [ ] **20.** ^ladder-collapse-threshold One answer to a stack limit, not two.
+- [x] **20.** ^ladder-collapse-threshold One answer to a stack limit, not two.
       `CapacityLadder.Ladder` needs one number per machine, **the ceiling** - how many whole
       operations fit inside a stack - and scales every tier by `ceiling / 100`, rounded away
       from zero. Then a floor of **2 / 3 / 4 / 5**, so a tier always holds more than the tier
@@ -293,7 +293,7 @@ For each: the tooltip's number is what it actually accepts, and the output is th
       entries setting `ShowNextIndexWhileWorking` or `ShowNextIndexWhenReady`, which are
       plain fields on the machine data and come through the clone. Nothing to do with
       `LoadEffects` or `WorkingEffects` - see section O.
-- [ ] **73.** ^both-frames-come-same Artwork falls back one rung at a time, and every rung says so. Reworded
+- [x] **73.** ^both-frames-come-same Artwork falls back one rung at a time, and every rung says so. Reworded
       2026-11-26: the old wording only claimed both frames come from the same style, which
       was always true and was never what failed.
 
@@ -420,47 +420,37 @@ For each: the tooltip's number is what it actually accepts, and the output is th
 
 ## K. Content pack extension
 
-- [ ] **86.** ^drop-examples-bp-example Drop `examples/[BP] Example Extension` into Mods. It should add the
+- [x] **86.** ^drop-examples-bp-example Drop `examples/[BP] Example Extension` into Mods. It should add the
       Slime Egg-Press and extend the Cask with three products, with no change to this mod.
-- [ ] **87.** ^log-reports-name-bulk The log reports it by name: `Bulk Processing - Example Extension 1.0.0 added
+- [x] **87.** ^log-reports-name-bulk The log reports it by name: `Bulk Processing - Example Extension 1.0.0 added
       1 machine: SlimeEggPress; extended Cask.`
-- [!] **88.** ^slime-egg-press-gets The Slime Egg-Press gets an enable toggle in GMCM without anything being
-      added to this mod. *The toggle itself works. Marked failing 2026-11-26 for a
-      SEPARATE thing seen at the same time: two "Mod Options" buttons stacked on the
-      vanilla Options page.*
+- [x] **88.** ^slime-egg-press-gets The Slime Egg-Press gets an enable toggle in GMCM without anything being
+      added to this mod. *Confirmed 2026-11-26: the toggle works.*
 
-      That button is GMCM's, not ours, and the known cause is a mod stashing and replacing
-      GameMenu, which makes GMCM insert its button a second time. Checked that it cannot
-      be us, two ways:
-
-      - the mod contains no menu symbol at all - no `activeClickableMenu`, no `GameMenu`,
-        no `IClickableMenu`, no `MenuChanged` handler and no Harmony. Three SMAPI events
-        (`AssetRequested`, `GameLaunched`, `SaveLoaded`) and one `api.Register`.
-      - the only indirect route would be the ~60 `InvalidateCache` calls `Rebuild` fires
-        from inside GMCM's own Save callback, with a menu open. SMAPI's
-        `CoreAssetPropagator` contains the word "menu" zero times, so propagation cannot
-        construct or replace one.
-
-      Left marked failing rather than ticked, because the observation was real and is not
-      explained - it was intermittent and would not reproduce on the previous build
-      either. Tick it when satisfied the doubling belongs to another mod; several in that
-      install replace menus wholesale.
-
-      Say the conclusion honestly: this mod SHOULD NOT be able to cause this, and no
-      mechanism was found on two separate readings. But since it cannot be reproduced in
-      any context, it cannot be ruled out 100%. "We looked and found nothing" is weaker
-      than it sounds. The same note is on `ConfigMenu.Register`, which is where someone
-      chasing it next would look first. If it returns, the first useful fact is whether
-      it survives removing this mod.
-- [ ] **89.** ^ships-no-artwork-so It ships no artwork, so it should log an ERROR per tier and wear the vanilla
+      It read as FAILING until 2026-11-28 for something it does not test - two "Mod
+      Options" buttons stacked on the vanilla Options page, noticed in the same session.
+      That has its own item now, **146**. Two reasons to move it: a passing test was
+      wearing a failing mark, and the reasoning behind it sat in a part of this item that
+      the generated page never displayed, so the one place it was written down was the one
+      place nobody was reading.
+- [x] **89.** ^ships-no-artwork-so It ships no artwork, so it should log an ERROR per tier and wear the vanilla
       Slime Egg-Press sprite. That is the intended lesson, not a defect.
-- [ ] **90.** ^pack-s-mead2-product The pack's `Mead2` product appears alongside vanilla's Mead; its `Beer`
+- [x] **90.** ^pack-s-mead2-product The pack's `Mead2` product appears alongside vanilla's Mead; its `Beer`
       entry REPLACES vanilla's rather than duplicating it. The first half of this cannot
       work as written - two rules cannot share one input - so item **116** is the
       demonstration that was wanted here, using an input nothing else claims.
-- [ ] **91.** ^own-i18n-used-new Its own i18n is used for the new machine's name, from the pack's folder
+
+      *Confirmed 2026-11-26, with the answer to "alongside".* `Mead2` does take effect, and
+      the way to see it is to turn vanilla's own **Mead** product OFF and `Mead2` on: honey
+      then ages at the pack's faster rate. So adding a second rule for an input something
+      else already claims is not broken, it just cannot win while the first rule is
+      enabled - which is the per-product toggle doing exactly what it is for. Worth saying
+      on the record because "add doesn't work" was the first reading, and it is not true;
+      what is true is that it is non-obvious to set up. Mead ages in 7 days against beer's
+      3, which is what made the difference visible.
+- [x] **91.** ^own-i18n-used-new Its own i18n is used for the new machine's name, from the pack's folder
       rather than this mod's.
-- [ ] **92.** ^removing-pack-again-leaves Removing the pack again leaves the fourteen machines working and only
+- [x] **92.** ^removing-pack-again-leaves Removing the pack again leaves the fourteen machines working and only
       orphans a config key.
 
 ## L. Error paths
@@ -569,16 +559,16 @@ wore Stock - correct - but the row that would have let the player say so had gon
 pack, because the Appearance page lists only machines with more than one option and there
 was now one. The config outlived the artwork and there was no way back to it.
 
-- [ ] **107.** ^art-pack-removed-still Set a machine to an art style, then remove that style's folder entirely.
+- [x] **107.** ^art-pack-removed-still Set a machine to an art style, then remove that style's folder entirely.
       The machine must STILL appear on the Appearance page, with its dropdown showing
       `<style> (not installed)`, and picking Stock must work. The log should carry the
       WARN naming the style asked for, the style used and the file it wanted.
-- [ ] **108.** ^art-pack-put-back-setting Put the folder back without touching the setting. The machine should return
+- [x] **108.** ^art-pack-put-back-setting Put the folder back without touching the setting. The machine should return
       to that style on its own. This is the point of marking the stale value rather than
       quietly rewriting it to Stock: the commonest reason a folder is missing for one
       startup is an art pack being updated, and a mod that erases the choice would make
       that a silent loss.
-- [ ] **109.** ^machine-one-style-still A machine with exactly one style and no stale setting is still LEFT OUT of
+- [x] **109.** ^machine-one-style-still A machine with exactly one style and no stale setting is still LEFT OUT of
       the page. The fix must not turn the Appearance page into fourteen dropdowns holding
       one value each.
 ---
@@ -591,7 +581,7 @@ speed. Each now has a key with the live value as a token. The failure mode if a 
 is wrong is that the player reads a literal `{{days}}`, so the point of this item is to
 look at the words.
 
-- [ ] **110.** ^three-config-tooltips-read Open the config menu and read three tooltips. On **Cask Products**, every
+- [x] **110.** ^three-config-tooltips-read Open the config menu and read three tooltips. On **Cask Products**, every
       row's tooltip should START with a number - a real one, not a literal
       `{{days}}`. What that number should BE is item **122**. On **Machine Options -> Per Machine**,
       every row's tooltip should read "Currently 1x overall." and should change when the
@@ -718,7 +708,7 @@ name for the item it accepts, read off the product's input through
 `product.<Id>.name` key - twenty of them went away, and the six inherited products gained
 a translation they never had.
 
-- [ ] **117.** ^product-names-come-from Open **Cask Products** and read the rows.
+- [x] **117.** ^product-names-come-from Open **Cask Products** and read the rows.
 
       | | expected |
       |---|---|
@@ -727,7 +717,7 @@ a translation they never had.
       | the Dried Fruit row | says "Dried Fruit", **not** "Starfruit Dried Fruit" |
       | a content pack's row | the example pack's Copper Bar row still reads "Copper Bar" |
 
-- [ ] **118.** ^product-rows-translated The point of the change: switch the game to another language and look at the
+- [-] **118.** ^product-rows-translated The point of the change: switch the game to another language and look at the
       same page. All twenty-six rows should be translated, the six inherited ones
       included. Before this, those six were hard-coded English in every language and no
       i18n file could have fixed them - the keys did not exist and the names were built
@@ -738,6 +728,12 @@ a translation they never had.
       `ParsedItemData.DisplayName` is that base name, and
       `Object.GetObjectDisplayName` is the thing that wraps a flavour around it. If a row
       ever reads like a specific flavour, the wrong one of those two is being used.
+
+      *Marked n/a 2026-11-28, with a reason rather than silently: switching the game to
+      another language is a one-way trip on this install - the menu to switch back is in
+      the language you switched to.* Not a gap in the mod and not a thing this install can
+      answer. It becomes testable with a save that is already in another language, or with
+      someone who reads one. Item **121** is the same situation and the same reason.
 
 ## T. Machine names come from the game too
 
@@ -754,7 +750,7 @@ total failure of this change is invisible on every one of the fourteen machines.
 difference, and that one is a long-standing name mistake being corrected rather than
 anything this change introduced.
 
-- [ ] **119.** ^config-rows-read-untiered All 42 config rows - Machine Toggles, Appearance, Per Machine - are
+- [x] **119.** ^config-rows-read-untiered All 42 config rows - Machine Toggles, Appearance, Per Machine - are
       labelled with the untiered machine name.
 
       | | expected |
@@ -771,7 +767,7 @@ anything this change introduced.
       label, so in another language the rows will not be in that language's alphabetical
       order. That is deliberate for now - it keeps the order the same for everyone.
 
-- [ ] **120.** ^item-names-still-tiered The 56 item names in the shop, the crafting menu and under the cursor still
+- [x] **120.** ^item-names-still-tiered The 56 item names in the shop, the crafting menu and under the cursor still
       read tier-then-machine.
 
       | | expected |
@@ -795,7 +791,7 @@ anything this change introduced.
       `machine.PreservesJar.base` would override the displayed word again if it were ever
       wanted - it does not touch the filenames; nothing sets it.
 
-- [ ] **121.** ^machine-names-translated The point of the change, and the only test that can really fail. Switch the
+- [-] **121.** ^machine-names-translated The point of the change, and the only test that can really fail. Switch the
       game to another language and look at both surfaces.
 
       | | expected |
@@ -811,6 +807,11 @@ anything this change introduced.
       than asking the item registry, which cannot answer that early. If only the item
       names are English and the config rows are fine, that specific path is what broke.
 
+      *Marked n/a 2026-11-28, same reason as item **118**: the switch back is in the
+      language you switched to.* This is the one that would actually catch the bug, so it
+      being unanswerable here is a real gap rather than a formality - it is listed under
+      "Not covered here" as well, so it is not resting on this line alone.
+
 ## U. The product tooltip follows the speed setting
 
 Changed 2026-11-27. Every row on **Cask Products** reports the days a quality step
@@ -819,7 +820,7 @@ actually takes at the player's current speed, instead of the number written in
 machine itself calls, and reads the same combined `SpeedFor` that `ContentInjector` writes
 into the rule - so there is no second copy of the arithmetic to drift.
 
-- [ ] **122.** ^product-tooltip-follows-speed Open **Cask Products**, read a tooltip, change the speed, read it again.
+- [x] **122.** ^product-tooltip-follows-speed Open **Cask Products**, read a tooltip, change the speed, read it again.
       Both multipliers should move it: overall speed on **Machine Options**, and the Cask's
       own row under **Per Machine**.
 
@@ -1054,11 +1055,55 @@ quietly.
 
 ---
 
+## Z. The doubled Mod Options button
+
+Split out of item **88** on 2026-11-28, when the database's answers were copied into this
+file. It had been marked failing there, which made a test of the example pack's config
+toggle carry a symptom that has nothing to do with the example pack - and hid the
+reasoning, because everything below an item's first blank line was being dropped from the
+generated page at the time.
+
+Seen once, on 2026-11-26. Intermittent, and it would not reproduce on the previous build
+either.
+
+- [ ] **146.** ^doubled-mod-options-button Two "Mod Options" buttons stacked on the vanilla Options page. The
+      button is GMCM's, not this mod's, and the known cause is another mod stashing and
+      replacing `GameMenu`, which makes GMCM insert its button a second time. Checked that
+      it cannot be us, two ways:
+
+      - the mod contains no menu symbol at all - no `activeClickableMenu`, no `GameMenu`,
+        no `IClickableMenu`, no `MenuChanged` handler and no Harmony. Three SMAPI events
+        (`AssetRequested`, `GameLaunched`, `SaveLoaded`) and one `api.Register`.
+      - the only indirect route would be the ~60 `InvalidateCache` calls `Rebuild` fires
+        from inside GMCM's own Save callback, with a menu open. SMAPI's
+        `CoreAssetPropagator` contains the word "menu" zero times, so propagation cannot
+        construct or replace one.
+
+      Say the conclusion honestly: this mod SHOULD NOT be able to cause this, and no
+      mechanism was found on two separate readings. But since it cannot be reproduced in
+      any context, it cannot be ruled out 100%. "We looked and found nothing" is weaker
+      than it sounds. The same note is on `ConfigMenu.Register`, which is where anyone
+      chasing this next would look first.
+
+      **The first useful fact is whether it survives removing this mod**, so that is the
+      test rather than staring at the Options page: if it comes back, look again with Bulk
+      Processing disabled and nothing else changed. Several mods in that install replace
+      menus wholesale. If it never returns, close this as **n/a** rather than passed - "it
+      did not happen again" is a different answer from "it does not happen", and only one
+      of them is worth recording.
+
+---
+
 ## Known gaps
 
 - The 56 machines are not individually exercised. Section C covers one tier of each kind;
   the others differ only by the capacity multiplier.
 - Multiplayer is untested and not covered here.
+- Nothing in another language has been checked. Items **118** and **121** are marked n/a
+  for one practical reason: on this install, switching the game's language puts the switch
+  back into the language you switched to. Item **121** is the one that would catch a real
+  bug in the name lookup, so this is the biggest untested thing here rather than a
+  formality.
 - Only one other mod's data is exercised, in section N, and only the one recipe. Nothing
   here covers a large mod list or a mod that adds machines of its own.
 - Several items need a save further along than the test save, or a specific day or season
