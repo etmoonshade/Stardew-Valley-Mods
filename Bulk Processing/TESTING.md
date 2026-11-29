@@ -737,9 +737,14 @@ a translation they never had.
       Read as a page rather than row by row, which is weaker evidence than a checklist but
       not much weaker for what this item catches: the six inherited rows are Wine, Beer,
       Cheese, Goat Cheese, Mead and Pale Ale, and six English words sitting among twenty
-      French ones is exactly what a glance does notice. The one thing the glance does not
-      cover is the flavoured-row check in the second paragraph - that a flavoured row still
-      reads as the base name in another language. Item **117** has it passing in English.
+      French ones is exactly what a glance does notice.
+
+      *The flavoured-row check in the second paragraph is covered too, by luck - there was
+      starfruit in a dehydrator at the time, so the flavoured item existed in the save, and
+      the Dried Fruit row still read as the base name in French rather than as the flavoured
+      one.* That is the condition that would expose `Object.GetObjectDisplayName` being used
+      where `ParsedItemData.DisplayName` is wanted, so the pair of methods is right in
+      another language as well as in English.
 
       Worth reading next to item **121**, because the pair of them locate that bug. Every
       name resolved while a menu is being drawn came out right, on this page and on the
@@ -858,16 +863,31 @@ anything this change introduced.
       - null during the load - to the English `definition.Name`, is not settled and does not
       need to be. Both are the same mistake of resolving the name too early.
 
-      **The fix is to stop resolving it at all.** Verified in the game's IL rather than
-      assumed: `BigCraftableDataDefinition.GetData` passes both `DisplayName` and
-      `Description` through `TokenParser.ParseText` when it builds the `ParsedItemData`. So
-      a `DisplayName` written as `Gold [LocalizedText Strings\BigCraftables:HeavyFurnace]`,
-      with the token left intact inside the composed name, is resolved by the game at
-      display time in whatever language is current, every time it is asked. `machine.tiered`
-      still decides the word order, because the token is just what fills `{{machine}}`. Only
-      the `Data/BigCraftables` editor should do this - every other caller wants a finished
-      string and already gets one, since it passes no `vanillaDisplayName` and runs after
-      the load, through the item registry.
+      **The crafting menu is wrong the same way, confirmed 2026-11-29.** Expected, because
+      `Data/CraftingRecipes` carries its own copy of the name in the sixth field and
+      `EditRecipes` bakes it from the same call.
+
+      **The fix is to stop resolving it at all**, in both places. Both halves are read off
+      the game's IL rather than assumed, with `tools/ilpeek`:
+
+      - `BigCraftableDataDefinition.GetData` passes `DisplayName` and `Description` through
+        `TokenParser.ParseText` as it builds the `ParsedItemData`. So a `DisplayName`
+        written as `Gold [LocalizedText Strings\BigCraftables:HeavyFurnace]`, with the token
+        left intact inside the composed name, is resolved by the game at display time in
+        whatever language is current, every time it is asked. `machine.tiered` still decides
+        the word order, because the token is only what fills `{{machine}}`.
+      - `CraftingRecipe`'s constructor calls the sixth field `tokenizableDisplayName` in its
+        own parse error, and branches on it: non-blank goes through
+        `TokenParser.ParseText`, and **blank falls back to the produced item's
+        `ParsedItemData.DisplayName`**. So the recipe does not need a name at all. Leaving
+        that field empty is better than writing a token into it: the recipe then cannot
+        disagree with the item, because there is only one string instead of two copies that
+        can drift.
+
+      Only those two editors should change. Every other caller wants a finished string and
+      already gets one, since it passes no `vanillaDisplayName` and runs after the load,
+      through the item registry - which is why the config rows and item **118**'s product
+      rows were right all along.
 
       A second freeze is latent behind the same wall, and is worth fixing in the same pass
       rather than being found later. The parts of these strings that come from THIS mod's
@@ -1186,9 +1206,9 @@ either.
   back turned out to be recoverable after all, so this stopped being a gap in the testing.
   Everything resolved as a menu is drawn came out French, product rows and machine config
   rows alike; the item names in game stay English even on a clean start in French, because
-  that one string is baked into `Data/BigCraftables` at load time. Only French has been
-  looked at. The crafting menu carries the same baked name and has not been looked at at
-  all, so expect it to be wrong in the same way.
+  that one string is baked into `Data/BigCraftables` at load time, and the crafting menu is
+  wrong the same way from its own baked copy in `Data/CraftingRecipes`. Only French has
+  been looked at, and only the surfaces those two items name.
 - Only one other mod's data is exercised, in section N, and only the one recipe. Nothing
   here covers a large mod list or a mod that adds machines of its own.
 - Several items need a save further along than the test save, or a specific day or season

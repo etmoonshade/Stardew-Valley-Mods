@@ -68,17 +68,31 @@ namespace IlPeek
                                      | BindingFlags.Static | BindingFlags.Instance
                                      | BindingFlags.DeclaredOnly;
 
-            MethodInfo[] matches = type.GetMethods(All).Where(m => m.Name == methodName).ToArray();
+            // Constructors are not in GetMethods - they come back from GetConstructors, under
+            // the metadata name ".ctor" (or ".cctor" for a static one). Worth the branch:
+            // Stardew parses several data assets in a constructor, CraftingRecipe's display
+            // name among them, and without this the one method you most want to read is the
+            // one the tool cannot see.
+            bool wantCtor = methodName is ".ctor" or "ctor" or ".cctor" or "cctor";
+
+            MethodBase[] matches = wantCtor
+                ? type.GetConstructors(All)
+                      .Where(c => c.IsStatic == methodName.Contains("cctor"))
+                      .ToArray<MethodBase>()
+                : type.GetMethods(All).Where(m => m.Name == methodName).ToArray<MethodBase>();
+
             if (matches.Length == 0)
             {
                 Console.Error.WriteLine($"no such method: {typeName}.{methodName}");
                 Console.Error.WriteLine("methods declared on that type:");
                 foreach (MethodInfo m in type.GetMethods(All).OrderBy(m => m.Name))
                     Console.Error.WriteLine("  " + m.Name);
+                if (type.GetConstructors(All).Length > 0)
+                    Console.Error.WriteLine("  .ctor  (pass \".ctor\" to read the constructors)");
                 return 1;
             }
 
-            foreach (MethodInfo method in matches)
+            foreach (MethodBase method in matches)
             {
                 Console.WriteLine(new string('=', 78));
                 Console.WriteLine(Signature(method));
@@ -89,12 +103,16 @@ namespace IlPeek
             return 0;
         }
 
-        private static string Signature(MethodInfo method)
+        private static string Signature(MethodBase method)
         {
             string parameters = string.Join(", ", method.GetParameters().Select(p =>
                 (p.IsOut ? "out " : p.ParameterType.IsByRef ? "ref " : "")
                 + Short(p.ParameterType) + " " + p.Name));
-            return $"{(method.IsStatic ? "static " : "")}{Short(method.ReturnType)} "
+
+            // A constructor has no ReturnType to read, so it is spelled the way the IL does.
+            string returns = method is MethodInfo info ? Short(info.ReturnType) : "void";
+
+            return $"{(method.IsStatic ? "static " : "")}{returns} "
                    + $"{method.DeclaringType.Name}.{method.Name}({parameters})";
         }
 
@@ -106,7 +124,7 @@ namespace IlPeek
             return name;
         }
 
-        private static void Dump(MethodInfo method)
+        private static void Dump(MethodBase method)
         {
             MethodBody body = method.GetMethodBody();
             if (body == null)
