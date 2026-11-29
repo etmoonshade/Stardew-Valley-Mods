@@ -717,7 +717,7 @@ a translation they never had.
       | the Dried Fruit row | says "Dried Fruit", **not** "Starfruit Dried Fruit" |
       | a content pack's row | the example pack's Copper Bar row still reads "Copper Bar" |
 
-- [!] **118.** ^product-rows-translated The point of the change: switch the game to another language and look at the
+- [x] **118.** ^product-rows-translated The point of the change: switch the game to another language and look at the
       same page. All twenty-six rows should be translated, the six inherited ones
       included. Before this, those six were hard-coded English in every language and no
       i18n file could have fixed them - the keys did not exist and the names were built
@@ -729,17 +729,23 @@ a translation they never had.
       `Object.GetObjectDisplayName` is the thing that wraps a flavour around it. If a row
       ever reads like a specific flavour, the wrong one of those two is being used.
 
-      ***Marked failed 2026-11-29, and the mark is in doubt.*** No longer n/a: the switch
-      back turned out to be recoverable. But what the French run reported was machine names,
-      which is items **119** and **121** - not this page. **This one is Cask Products**, and
-      its twenty-six rows are products: Wine, Beer, Cheese, Goat Cheese, Mead, Pale Ale, the
-      Dried Fruit row, a pack's Copper Bar row. Nothing recorded says whether those came out
-      French.
+      *Confirmed 2026-11-29 in French. No longer n/a - the switch back turned out to be
+      recoverable - and the Cask Products rows came out French, the six inherited ones
+      included.* Briefly marked failed on the same day, which was this item being read as
+      being about machine names; those are items **119** and **121**.
 
-      Left failed rather than passed, because a wrong pass is worse than an open question.
-      What settles it is that page in French, with the six inherited rows watched
-      specifically - they are what the change was for and they have a code path of their
-      own.
+      Read as a page rather than row by row, which is weaker evidence than a checklist but
+      not much weaker for what this item catches: the six inherited rows are Wine, Beer,
+      Cheese, Goat Cheese, Mead and Pale Ale, and six English words sitting among twenty
+      French ones is exactly what a glance does notice. The one thing the glance does not
+      cover is the flavoured-row check in the second paragraph - that a flavoured row still
+      reads as the base name in another language. Item **117** has it passing in English.
+
+      Worth reading next to item **121**, because the pair of them locate that bug. Every
+      name resolved while a menu is being drawn came out right, on this page and on the
+      machine config rows alike. The only one that came out English is the one baked into
+      `Data/BigCraftables` at load time. One call site, not a systemic problem with how this
+      mod reads names from the game.
 
 ## T. Machine names come from the game too
 
@@ -1176,13 +1182,13 @@ either.
 - The 56 machines are not individually exercised. Section C covers one tier of each kind;
   the others differ only by the capacity multiplier.
 - Multiplayer is untested and not covered here.
-- French has now been checked, and it found a real bug - see item **121**. The switch back
-  turned out to be recoverable after all, so this stopped being a gap in the testing: the
-  item names in game stay English, on a clean start in French, while the config rows follow
-  the language correctly. Item **118** is marked failed but is really unanswered - the run
-  looked at machine names and that item is about the Cask Products page. Only French has
-  been looked at, and the crafting menu carries the same baked name and has not been looked
-  at at all.
+- French has now been checked, and it found one real bug - see item **121**. The switch
+  back turned out to be recoverable after all, so this stopped being a gap in the testing.
+  Everything resolved as a menu is drawn came out French, product rows and machine config
+  rows alike; the item names in game stay English even on a clean start in French, because
+  that one string is baked into `Data/BigCraftables` at load time. Only French has been
+  looked at. The crafting menu carries the same baked name and has not been looked at at
+  all, so expect it to be wrong in the same way.
 - Only one other mod's data is exercised, in section N, and only the one recipe. Nothing
   here covers a large mod list or a mod that adds machines of its own.
 - Several items need a save further along than the test save, or a specific day or season
