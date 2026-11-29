@@ -717,6 +717,13 @@ a translation they never had.
       | the Dried Fruit row | says "Dried Fruit", **not** "Starfruit Dried Fruit" |
       | a content pack's row | the example pack's Copper Bar row still reads "Copper Bar" |
 
+      *That last row changed source on 2026-11-29 and has not been looked at since.* The
+      example pack used to carry `product.CopperBar.name` spelling out "Copper Bar", which
+      won over the item and so was English in every language; the key is gone, so the row is
+      now labelled from `Input` - the game's own name for `(O)334`. Identical in English,
+      which is why this is a note rather than a reopening, and it is re-checked under items
+      **120** and **121**, which are open and cover the same menus.
+
 - [x] **118.** ^product-rows-translated The point of the change: switch the game to another language and look at the
       same page. All twenty-six rows should be translated, the six inherited ones
       included. Before this, those six were hard-coded English in every language and no
@@ -792,7 +799,7 @@ anything this change introduced.
       | twelve kinds | unchanged: "Copper Furnace", "Iridium Keg", and so on |
       | the Preserves Jar | now "Copper Preserves Jar", where it used to be "Copper Jar" |
       | the recipe name | the crafting recipe shows the same name as the item |
-      | the example pack | still "Copper Slime Egg-Press", from the pack's own key, which still wins |
+      | the example pack | "Copper Slime Egg-Press" - now assembled from vanilla's name, not the pack's own key |
 
       The Preserves Jar is the one place this change is visible in English, and it is a
       fix rather than a side effect. `machine.PreservesJar.name` said "{{tier}} Jar" while
@@ -813,10 +820,16 @@ anything this change introduced.
       produced item's `ParsedItemData.DisplayName` instead of a copy this mod wrote. The row
       above should therefore be easier to satisfy than before - the two names are now one
       string rather than two that have to agree - but "easier in theory" is why it needs
-      looking at rather than assuming. Watch the Preserves Jar and the example pack's
-      Slime Egg-Press in particular: the Jar is the one with a per-machine key in play, and
-      the Egg-Press takes its name from the pack's own key, so they are the two rows where
-      the item's name is not simply the vanilla word.
+      looking at rather than assuming.
+
+      **The example pack lost its name keys the same day**, so watch its two rows here as
+      well. `machine.SlimeEggPress.name` read "{{tier}} Slime Egg-Press" and
+      `product.CopperBar.name` read "Copper Bar"; both won over a name the game already
+      translates, which made them English in every language - the same mistake as the one
+      item **121** is about, shipped in the thing content-pack authors copy. Both are
+      deleted, with the reasoning in the pack's own machine files. English output is
+      unchanged, so the Egg-Press should still read "Copper Slime Egg-Press" and the Copper
+      Bar row "Copper Bar"; they are now assembled rather than spelled out.
 
 - [ ] **121.** ^machine-names-translated The point of the change, and the only test that can really fail. Switch the
       game to another language and look at both surfaces.

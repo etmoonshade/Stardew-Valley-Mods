@@ -17,6 +17,24 @@
     "Machines": [
         {
             "Id": "SlimeEggPress",
+
+            // Name is for the FILES and the fallback, not for what the player reads. The
+            // displayed name is assembled from the tier and whatever the game calls the
+            // machine this one derives from, so it arrives translated in every language the
+            // game ships without this pack shipping anything.
+            //
+            // So there is deliberately NO machine.SlimeEggPress.name key in i18n/. There
+            // used to be, reading "{{tier}} Slime Egg-Press", and it worked - which is the
+            // problem. A per-machine name key wins over the assembled one, so it quietly
+            // replaced a name the game translates with an English string, in every language,
+            // where nobody testing in English would ever see it. Bulk Processing stopped
+            // shipping those keys for the same reason; see TESTING.md item 121.
+            //
+            // Override it only to disagree with the game ON PURPOSE - a machine derived from
+            // another mod's machine that has no name worth showing, or a word you want
+            // shortened. machine.<Id>.base replaces just the machine word and keeps the
+            // tier and the word order translatable; machine.<Id>.name replaces the whole
+            // thing and gives up both. Prefer .base, and know what it costs.
             "Name": "Slime Egg-Press",
             "DeriveFrom": "(BC)158",
 

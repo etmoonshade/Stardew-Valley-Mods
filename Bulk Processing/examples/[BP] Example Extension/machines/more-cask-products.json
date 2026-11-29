@@ -19,7 +19,7 @@
                         "Id": "CopperBar",
                         "Input": "(O)334",
                         "DaysPerStep": 2,
-                        "Notes": "The clearest 'added' example, because no other rule claims a copper bar. Mead2 above shares vanilla's mead input, so it can never win it. Bulk Processing's own list stops at artisan food; the framework has no such rule, and this is the proof. Two days a step so a tester sees it climb without waiting a season."
+                        "Notes": "The clearest 'added' example, because no other rule claims a copper bar. Mead2 above shares vanilla's mead input, so it can never win it. Bulk Processing's own list stops at artisan food; the framework has no such rule, and this is the proof. Two days a step so a tester sees it climb without waiting a season. NO product.CopperBar.name key in i18n/ either, on purpose: the row is labelled from Input, so the game's own translated name for (O)334 is used and the row reads correctly in every language. There was one, spelling out 'Copper Bar', which replaced a translated name with an English one everywhere - the same mistake as the machine name next door. product.<Id>.name is for a product declared by context tag rather than an item id, where there is no item to read a name off."
                     },
                     {
                         "Id": "Beer",

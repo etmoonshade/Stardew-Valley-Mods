@@ -1,6 +1,3 @@
 {
-    "product.CopperBar.name": "Copper Bar",
-
-    "machine.SlimeEggPress.name": "{{tier}} Slime Egg-Press",
     "machine.SlimeEggPress.description": "Presses {{count}} loads of slime at a time."
 }
