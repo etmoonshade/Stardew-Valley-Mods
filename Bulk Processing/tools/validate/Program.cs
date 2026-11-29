@@ -579,10 +579,20 @@ namespace BulkProcessing.Tools
             Check(CapacityLadder.Ladder(new[] { 1, 2, 3, 4 }, 4).SequenceEqual(new[] { 1, 2, 3, 4 }),
                 "a declared ladder below this pack's floor is left as declared when it fits");
 
-            // Below a ceiling of 5 the floor cannot be honoured and tiers tie. Unsupported -
-            // it needs a machine wanting 200 items an operation - but pinned, so a change to
-            // the fall-through is loud rather than silent. A tie is still better than refusing
-            // to build a machine somebody has already placed, which would be an Error Item.
+            // Below a ceiling of 5 the floor cannot be honoured and tiers tie. Unsupported,
+            // but REACHABLE TWO WAYS and not hypothetical: a machine wanting 200 items an
+            // operation gets there at a vanilla stack, and any machine gets there if the
+            // player lowers the stack far enough. The second route is the one that has
+            // actually been walked - the example pack's Slime Egg-Press wants 100 an
+            // operation, so a stack of 400 puts its ceiling at 4, and TESTING.md item 144
+            // records 2 / 3 / 4 / 4 in game from exactly that.
+            //
+            // A tie is still better than refusing to build a machine somebody has already
+            // placed, which would be an Error Item. Both the shape and the tie are pinned,
+            // because they fail differently: 2/3/4/4 and 2/2/2/2 both fail to climb, and
+            // only one of them is this clamp still working.
+            Check(CapacityLadder.Ladder(wanted, 4).SequenceEqual(new[] { 2, 3, 4, 4 }),
+                "a ceiling of 4 clamps the floor's top rung, tying the top two tiers");
             Check(!Climbs(CapacityLadder.Ladder(wanted, 4)),
                 "a ceiling of 4 cannot give four distinct tiers, and the ladder does not pretend otherwise");
             Check(Climbs(CapacityLadder.Ladder(wanted, 5)),

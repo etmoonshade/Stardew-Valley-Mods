@@ -254,6 +254,12 @@ holds more than the one beneath it. The floor and the limit conflict once a mach
 falls under 5, and then tiers land on the same number and the upgrades stop meaning anything.
 The heavy furnace needs a stack below 125 to reach that, the wood chipper below 100.
 
+Observed rather than only reasoned about, with Stack Size Changer set below vanilla. The
+example pack's Slime Egg-Press wants 100 slime an operation, which puts it in reach first:
+at a 500 stack its ceiling is 5 and the ladder is exactly the floor, 2 / 3 / 4 / 5, and at
+400 the ceiling is 4 and it comes out 2 / 3 / 4 / 4, the floor's top rung clamped. Both are
+what the validator pins for those ceilings. TESTING.md item 144 has the run.
+
 Left alone deliberately. Someone who lowers their stack size below vanilla is unlikely to
 want a bulk-processing mod in the first place. Note what the alternative is NOT: refusing to
 build a machine that cannot be scaled sensibly would stop injecting a big craftable somebody
