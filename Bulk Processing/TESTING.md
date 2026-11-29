@@ -729,12 +729,17 @@ a translation they never had.
       `Object.GetObjectDisplayName` is the thing that wraps a flavour around it. If a row
       ever reads like a specific flavour, the wrong one of those two is being used.
 
-      ***FAILED 2026-11-29, in French.*** No longer n/a: the switch back turned out to be
-      recoverable, so this was run. **Which rows came out English has not been written down
-      yet, and this item is not finished until it is** - the useful thing to know is whether
-      it was the six inherited rows specifically, because those are the ones this change was
-      for and the ones with a code path of their own. If it was all twenty-six, the cause is
-      somewhere shared with item **121** instead.
+      ***Marked failed 2026-11-29, and the mark is in doubt.*** No longer n/a: the switch
+      back turned out to be recoverable. But what the French run reported was machine names,
+      which is items **119** and **121** - not this page. **This one is Cask Products**, and
+      its twenty-six rows are products: Wine, Beer, Cheese, Goat Cheese, Mead, Pale Ale, the
+      Dried Fruit row, a pack's Copper Bar row. Nothing recorded says whether those came out
+      French.
+
+      Left failed rather than passed, because a wrong pass is worse than an open question.
+      What settles it is that page in French, with the six inherited rows watched
+      specifically - they are what the change was for and they have a code path of their
+      own.
 
 ## T. Machine names come from the game too
 
@@ -839,13 +844,33 @@ anything this change introduced.
       `StardewModdingAPI.dll`. `Data/BigCraftables` is not a localised asset - the
       per-language text sits behind the token - so nothing else has any reason to reload it.
 
-      **The decisive next test is a restart with French already selected.** If the item
-      names come out French on a clean start, this is only the missing invalidation, and the
-      fix is to invalidate the same four assets a config change already invalidates. If they
-      are still English, the parse itself is returning English and the cause is the
-      load-order one this item predicted - the editor reading vanilla's entry out of the
-      dictionary it is in the middle of editing. Both fit what has been seen so far, and the
-      restart is what separates them.
+      **Restarted with French already selected, 2026-11-29: still "Gold Heavy Furnace".**
+      So it is not a stale asset. The name is wrong even when French was current for the
+      whole load, which makes it the load-order cause this item predicted rather than a
+      missing invalidation. Whether `TokenParser.ParseText` hands back the English string
+      that early, or hands back nothing and the chain falls through `Game1.bigCraftableData`
+      - null during the load - to the English `definition.Name`, is not settled and does not
+      need to be. Both are the same mistake of resolving the name too early.
+
+      **The fix is to stop resolving it at all.** Verified in the game's IL rather than
+      assumed: `BigCraftableDataDefinition.GetData` passes both `DisplayName` and
+      `Description` through `TokenParser.ParseText` when it builds the `ParsedItemData`. So
+      a `DisplayName` written as `Gold [LocalizedText Strings\BigCraftables:HeavyFurnace]`,
+      with the token left intact inside the composed name, is resolved by the game at
+      display time in whatever language is current, every time it is asked. `machine.tiered`
+      still decides the word order, because the token is just what fills `{{machine}}`. Only
+      the `Data/BigCraftables` editor should do this - every other caller wants a finished
+      string and already gets one, since it passes no `vanillaDisplayName` and runs after
+      the load, through the item registry.
+
+      A second freeze is latent behind the same wall, and is worth fixing in the same pass
+      rather than being found later. The parts of these strings that come from THIS mod's
+      i18n - the tier word, the descriptions, the capacity notes - are resolved by
+      `helper.Translation` at edit time and written into the asset, so they would freeze on
+      a mid-session language change exactly the way the machine name was thought to. With no
+      `fr.json` they are English either way, so nothing shows it yet. That one does want
+      `Content.LocaleChanged` and an invalidate, and it would not have fixed what was seen
+      here.
 
 ## U. The product tooltip follows the speed setting
 
@@ -1151,12 +1176,13 @@ either.
 - The 56 machines are not individually exercised. Section C covers one tier of each kind;
   the others differ only by the capacity multiplier.
 - Multiplayer is untested and not covered here.
-- French has now been checked, and **both language items failed** - see **118** and
-  **121**. The switch back turned out to be recoverable after all, so this stopped being a
-  gap in the testing and became a bug in the mod: item **121** found the item names in game
-  still English while the config rows followed the switch. Only French has been looked at,
-  and only those two surfaces - the crafting menu carries the same baked name and has not
-  been looked at at all.
+- French has now been checked, and it found a real bug - see item **121**. The switch back
+  turned out to be recoverable after all, so this stopped being a gap in the testing: the
+  item names in game stay English, on a clean start in French, while the config rows follow
+  the language correctly. Item **118** is marked failed but is really unanswered - the run
+  looked at machine names and that item is about the Cask Products page. Only French has
+  been looked at, and the crafting menu carries the same baked name and has not been looked
+  at at all.
 - Only one other mod's data is exercised, in section N, and only the one recipe. Nothing
   here covers a large mod list or a mod that adds machines of its own.
 - Several items need a save further along than the test save, or a specific day or season
