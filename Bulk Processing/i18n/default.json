@@ -47,7 +47,7 @@
     "config.RequireBars.name": "Recipes need metal bars?",
     "config.RequireBars.description": "By default, recipes also need metal bars equivalent to half the tier. Turn this off to get it closer to vanilla (where you only pay the materials you'd spend to make <x> of each machine).",
     "config.BatchLimit.name": "Batch size limit",
-    "config.BatchLimit.description": "Detect: Detects the stack size limit and sets machine capacity accordingly.\nClamp to 999: Forces the vanilla input/output stack size limit, regardless of settings.\nNo output limit: Ignores stack size for output - output above the max stack size is *lost*. An input limit of the detected stack size is still enforced, since you can't insert more than one stack into a machine.",
+    "config.BatchLimit.description": "Detect: Detects the stack size limit and sets machine capacity accordingly.\nClamp to 999: Forces the vanilla input/output stack size limit, regardless of settings.\nNo output limit: Ignores stack size for output - output above the max stack size is *lost*.\nAn input limit of the detected stack size is still enforced, since you can't insert more than\none stack into a machine.",
     "config.BatchLimit.values.detect": "Detect",
     "config.BatchLimit.values.vanilla": "Clamp to 999",
     "config.BatchLimit.values.unlimited": "No output limit (may lose items)",
@@ -60,7 +60,7 @@
     "config.PreserveQuality.name": "Keep input quality",
     "config.PreserveQuality.description": "Toggles whether the quality of the product is kept. With this on, quality in == quality out. Without it, it follows vanilla's rules.",
     "config.CaskLocations.name": "Where casks work",
-    "config.CaskLocations.description": "This setting does *not* affect vanilla casks, and I'm not adding that. There's a mod out there for that if you want it.\n\nAnywhere: Place your casks where you want! Town, Ginger Island, wherever.\nCellar only: Vanilla settings, only allows placing casks in areas marked as a cellar (e.g. your cellar, SVE's windery).",
+    "config.CaskLocations.description": "This setting does *not* affect vanilla casks, and I'm not adding that. There's\na mod out there for that if you want it.\n\nAnywhere: Place your casks where you want! Town, Ginger Island, wherever.\nCellar only: Vanilla settings, only allows placing casks in areas marked as\na cellar (e.g. your cellar, SVE's winery).",
     "config.CaskLocations.values.anywhere": "Anywhere",
     "config.CaskLocations.values.vanillarules": "Cellar only"
 }
