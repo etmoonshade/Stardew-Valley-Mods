@@ -791,7 +791,7 @@ anything this change introduced.
       label, so in another language the rows will not be in that language's alphabetical
       order. That is deliberate for now - it keeps the order the same for everyone.
 
-- [ ] **120.** ^item-names-still-tiered The 56 item names in the shop, the crafting menu and under the cursor still
+- [x] **120.** ^item-names-still-tiered The 56 item names in the shop, the crafting menu and under the cursor still
       read tier-then-machine.
 
       | | expected |
@@ -815,12 +815,11 @@ anything this change introduced.
       `machine.PreservesJar.base` would override the displayed word again if it were ever
       wanted - it does not touch the filenames; nothing sets it.
 
-      ***Reopened 2026-11-29: the recipe-name row now comes from somewhere else.*** The fix
-      for item **121** writes the recipe's sixth field empty, so `CraftingRecipe` takes the
-      produced item's `ParsedItemData.DisplayName` instead of a copy this mod wrote. The row
-      above should therefore be easier to satisfy than before - the two names are now one
-      string rather than two that have to agree - but "easier in theory" is why it needs
-      looking at rather than assuming.
+      *Confirmed again 2026-11-29, after the recipe-name row changed source.* The fix for
+      item **121** writes the recipe's sixth field empty, so `CraftingRecipe` takes the
+      produced item's `ParsedItemData.DisplayName` instead of a copy this mod wrote. The two
+      names are now one string rather than two that have to agree, and the table still
+      holds - which is the point of having re-run it rather than reasoning that it must.
 
       **The example pack lost its name keys the same day**, so watch its two rows here as
       well. `machine.SlimeEggPress.name` read "{{tier}} Slime Egg-Press" and
@@ -831,7 +830,7 @@ anything this change introduced.
       unchanged, so the Egg-Press should still read "Copper Slime Egg-Press" and the Copper
       Bar row "Copper Bar"; they are now assembled rather than spelled out.
 
-- [ ] **121.** ^machine-names-translated The point of the change, and the only test that can really fail. Switch the
+- [x] **121.** ^machine-names-translated The point of the change, and the only test that can really fail. Switch the
       game to another language and look at both surfaces.
 
       | | expected |
@@ -921,9 +920,11 @@ anything this change introduced.
       `Content.LocaleChanged` and an invalidate, and it would not have fixed what was seen
       here.
 
-      ***Reopened 2026-11-29 after the fix. Both halves of the diagnosis above are now
-      code, so this wants running again in French*** - all three rows of the table,
-      including the crafting menu this time. The three changes:
+      ***Confirmed 2026-11-29 in French, after the fix. All three rows of the table pass,
+      the crafting menu included.*** The item name, the recipe name and the config rows now
+      agree with each other and with the language. Reopened and re-run the same day, which
+      is the only reason this reads as confirmed rather than as the failure above it. The
+      three changes that did it:
 
       | where | what changed |
       |---|---|
@@ -1246,7 +1247,7 @@ switch take effect without a restart - the names in `Data/BigCraftables` carry v
 token now and resolve per draw, but the derived `ParsedItemData` is cached until the asset it
 came from is invalidated.
 
-- [ ] **147.** ^language-switch-no-restart Switch the game's language with a save loaded, then look at a bulk machine
+- [x] **147.** ^language-switch-no-restart Switch the game's language with a save loaded, then look at a bulk machine
       without restarting. Its name should change language on the spot. The quickest look is
       a machine in inventory, since the cursor name redraws immediately.
 
@@ -1254,7 +1255,9 @@ came from is invalidated.
       **121** found. The restart part is now the easy half: what this item adds is that the
       switch alone is enough.
 
-- [ ] **148.** ^locale-change-logs-once One DEBUG line per switch, naming both languages: `Language changed from en
+      *Confirmed 2026-11-29: the name changes language on the spot, no restart.*
+
+- [x] **148.** ^locale-change-logs-once One DEBUG line per switch, naming both languages: `Language changed from en
       to fr; reloaded the text assets.` It is there to make the handler's firing visible at
       all - an invalidation has no symptom of its own when it works, and a handler that
       never ran would look exactly like one that ran and found nothing to do.
@@ -1262,6 +1265,8 @@ came from is invalidated.
       Two switches should give two lines, not one and not sixty. The sixty would mean
       `Rebuild` is being called instead, which is the heavier path and the wrong one: no
       capacity depends on the language.
+
+      *Confirmed 2026-11-29.*
 
 - [-] **149.** ^own-strings-follow-language The strings this mod translates ITSELF - the tier words, the machine
       descriptions, the capacity notes - should follow a mid-session switch too. This is
