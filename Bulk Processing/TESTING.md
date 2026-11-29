@@ -717,7 +717,7 @@ a translation they never had.
       | the Dried Fruit row | says "Dried Fruit", **not** "Starfruit Dried Fruit" |
       | a content pack's row | the example pack's Copper Bar row still reads "Copper Bar" |
 
-- [-] **118.** ^product-rows-translated The point of the change: switch the game to another language and look at the
+- [!] **118.** ^product-rows-translated The point of the change: switch the game to another language and look at the
       same page. All twenty-six rows should be translated, the six inherited ones
       included. Before this, those six were hard-coded English in every language and no
       i18n file could have fixed them - the keys did not exist and the names were built
@@ -729,11 +729,12 @@ a translation they never had.
       `Object.GetObjectDisplayName` is the thing that wraps a flavour around it. If a row
       ever reads like a specific flavour, the wrong one of those two is being used.
 
-      *Marked n/a 2026-11-28, with a reason rather than silently: switching the game to
-      another language is a one-way trip on this install - the menu to switch back is in
-      the language you switched to.* Not a gap in the mod and not a thing this install can
-      answer. It becomes testable with a save that is already in another language, or with
-      someone who reads one. Item **121** is the same situation and the same reason.
+      ***FAILED 2026-11-29, in French.*** No longer n/a: the switch back turned out to be
+      recoverable, so this was run. **Which rows came out English has not been written down
+      yet, and this item is not finished until it is** - the useful thing to know is whether
+      it was the six inherited rows specifically, because those are the ones this change was
+      for and the ones with a code path of their own. If it was all twenty-six, the cause is
+      somewhere shared with item **121** instead.
 
 ## T. Machine names come from the game too
 
@@ -791,7 +792,7 @@ anything this change introduced.
       `machine.PreservesJar.base` would override the displayed word again if it were ever
       wanted - it does not touch the filenames; nothing sets it.
 
-- [-] **121.** ^machine-names-translated The point of the change, and the only test that can really fail. Switch the
+- [!] **121.** ^machine-names-translated The point of the change, and the only test that can really fail. Switch the
       game to another language and look at both surfaces.
 
       | | expected |
@@ -807,10 +808,44 @@ anything this change introduced.
       than asking the item registry, which cannot answer that early. If only the item
       names are English and the config rows are fine, that specific path is what broke.
 
-      *Marked n/a 2026-11-28, same reason as item **118**: the switch back is in the
-      language you switched to.* This is the one that would actually catch the bug, so it
-      being unanswerable here is a real gap rather than a formality - it is listed under
-      "Not covered here" as well, so it is not resting on this line alone.
+      ***FAILED 2026-11-29, in French.*** The switch back turned out to be recoverable
+      after all, so this stopped being unanswerable. The two surfaces disagree, which is
+      the exact split the paragraph above says to look for:
+
+      | surface | in French? |
+      |---|---|
+      | the config rows | largely yes - the machine half of the name comes out French |
+      | the item names in game | no - "Gold Heavy Furnace", English throughout |
+
+      **The tier word staying English is correct and is not part of this failure.**
+      `tier.gold` comes from this mod's own i18n and there is no `fr.json`, so it falls
+      back to English; a name reading "Gold <machine in French>" is the intended behaviour
+      until somebody translates the file. What fails is the machine half being English on
+      the item while being French in the menu.
+
+      **The name on the item is baked once and never rebuilt.**
+      `ContentInjector.EditBigCraftables` writes `DisplayName` by calling
+      `Text.MachineName(..., source?.DisplayName)`, and `Text.BaseMachineName` resolves
+      vanilla's `[LocalizedText Strings\BigCraftables:...]` token through
+      `TokenParser.ParseText` at that moment - so the string is frozen in whatever language
+      was current when `Data/BigCraftables` last loaded. The config rows never freeze: GMCM
+      composes them live each time the menu opens, which is why they followed the switch.
+      `Data/CraftingRecipes` carries the same baked name in its sixth field, so the crafting
+      menu is expected to be English too - worth looking at, it has not been checked.
+
+      Nothing here invalidates on a language change. `ModEntry` subscribes to three events,
+      `AssetRequested`, `GameLaunched` and `SaveLoaded`, and SMAPI has a fourth that fits
+      exactly: `helper.Events.Content.LocaleChanged`, confirmed present in this install's
+      `StardewModdingAPI.dll`. `Data/BigCraftables` is not a localised asset - the
+      per-language text sits behind the token - so nothing else has any reason to reload it.
+
+      **The decisive next test is a restart with French already selected.** If the item
+      names come out French on a clean start, this is only the missing invalidation, and the
+      fix is to invalidate the same four assets a config change already invalidates. If they
+      are still English, the parse itself is returning English and the cause is the
+      load-order one this item predicted - the editor reading vanilla's entry out of the
+      dictionary it is in the middle of editing. Both fit what has been seen so far, and the
+      restart is what separates them.
 
 ## U. The product tooltip follows the speed setting
 
@@ -1116,11 +1151,12 @@ either.
 - The 56 machines are not individually exercised. Section C covers one tier of each kind;
   the others differ only by the capacity multiplier.
 - Multiplayer is untested and not covered here.
-- Nothing in another language has been checked. Items **118** and **121** are marked n/a
-  for one practical reason: on this install, switching the game's language puts the switch
-  back into the language you switched to. Item **121** is the one that would catch a real
-  bug in the name lookup, so this is the biggest untested thing here rather than a
-  formality.
+- French has now been checked, and **both language items failed** - see **118** and
+  **121**. The switch back turned out to be recoverable after all, so this stopped being a
+  gap in the testing and became a bug in the mod: item **121** found the item names in game
+  still English while the config rows followed the switch. Only French has been looked at,
+  and only those two surfaces - the crafting menu carries the same baked name and has not
+  been looked at at all.
 - Only one other mod's data is exercised, in section N, and only the one recipe. Nothing
   here covers a large mod list or a mod that adds machines of its own.
 - Several items need a save further along than the test save, or a specific day or season
