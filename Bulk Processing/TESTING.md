@@ -609,7 +609,7 @@ Most of the ten are low risk, behaving like Jelly: a flavoured artisan good whos
 item rides in `preservedParentSheetIndex`. The ones that differ in a way worth watching
 are called out in their own items below.
 
-- [ ] **111.** ^dried-fruit-ages-in-cask Dehydrate five of something, put the Dried Fruit in a bulk cask and let it
+- [x] **111.** ^dried-fruit-ages-in-cask Dehydrate five of something, put the Dried Fruit in a bulk cask and let it
       climb. Four things to watch:
 
       | | expected |
@@ -624,7 +624,7 @@ are called out in their own items below.
       `CopyQuality` false on all three of its rules, so dried fruit always arrives at
       normal quality and the whole ladder is reachable from one batch.
 
-- [ ] **112.** ^dried-mushrooms-raisins-age The other two dehydrator products, in one pass. Dry a stack of mushrooms
+- [x] **112.** ^dried-mushrooms-raisins-age The other two dehydrator products, in one pass. Dry a stack of mushrooms
       and a stack of grapes, then age both.
 
       | | expected |
@@ -639,7 +639,7 @@ are called out in their own items below.
       clone, not in the rule. Watch the ids here: the item is `DriedMushrooms` plural,
       while the dehydrator's rule names the preserve type `DriedMushroom` singular.
 
-- [ ] **113.** ^smoked-fish-ages-in-cask Smoked Fish, which is the only product here whose own machine already
+- [x] **113.** ^smoked-fish-ages-in-cask Smoked Fish, which is the only product here whose own machine already
       passes quality through. Two halves, and the second is the point:
 
       | | expected |
@@ -654,7 +654,7 @@ are called out in their own items below.
       quality than went in. 7 days is Caviar's and Aged Roe's rate, so all three fish
       rows in the menu should read the same number.
 
-- [ ] **114.** ^oil-and-truffle-oil Both oils, 5 days a step - Vinegar's rate, so all three of those rows in
+- [x] **114.** ^oil-and-truffle-oil Both oils, 5 days a step - Vinegar's rate, so all three of those rows in
       the menu should read the same number.
 
       | | expected |
@@ -668,7 +668,7 @@ are called out in their own items below.
       confirms that: if Oil is refused while Truffle Oil is accepted, something does read
       it and the assumption is wrong.
 
-- [ ] **115.** ^four-mayonnaises-age All four Mayonnaises, 3.5 days a step - Cheese's rate, cheese being
+- [x] **115.** ^four-mayonnaises-age All four Mayonnaises, 3.5 days a step - Cheese's rate, cheese being
       vanilla's own case of an animal product that a single-purpose machine turns into a
       preserve.
 
@@ -685,7 +685,7 @@ are called out in their own items below.
       same name. 3.5 is not a new rate to prove out - Coffee, Green Tea, Ginger Ale and
       Honey have all used it since before the rewrite.
 
-- [ ] **116.** ^example-pack-ages-copper The example pack's `CopperBar` product. Install the pack, then put a
+- [x] **116.** ^example-pack-ages-copper The example pack's `CopperBar` product. Install the pack, then put a
       Copper Bar in a bulk cask.
 
       | | expected |
@@ -865,23 +865,23 @@ except the note item **127** asks about and the chipper figure in item **128**.
 Items **19**, **20**, **79** and **80** carry the same numbers and item 19 is the one to do
 first.
 
-- [ ] **123.** ^heavy-furnace-39-tooltip An Iridium Heavy Furnace is capacity **39**. Its tooltip should read
+- [x] **123.** ^heavy-furnace-39-tooltip An Iridium Heavy Furnace is capacity **39**. Its tooltip should read
       **975 ore**, **117 coal** and **195 to 234 bars** - the 5-to-6 spread is vanilla's own
       MinStack/MaxStack rolled once for the batch, so a single run lands somewhere in it
       rather than at either end.
-- [ ] **124.** ^heavy-furnace-975-loads **It loads.** This is the whole point of the change and the one thing
+- [x] **124.** ^heavy-furnace-975-loads **It loads.** This is the whole point of the change and the one thing
       that would make it a mistake. Hand it a stack of 999 copper ore: it should take 975
       and leave **24** in the slot. A stack of exactly 975 should work too, and 974 should
       be refused with vanilla's invalid-count message.
-- [ ] **125.** ^heavy-furnace-automate-feeds Automate can feed it, which is the shape of the 2026-11-26 bug. Automate
+- [x] **125.** ^heavy-furnace-automate-feeds Automate can feed it, which is the shape of the 2026-11-26 bug. Automate
       offers one stack at a time and 975 fits inside 999, so an Iridium Heavy Furnace on a
       chest full of ore should run unattended. Nothing in the mod talks to Automate; this
       works or does not purely because of the load count.
-- [ ] **126.** ^heavy-furnace-lower-tiers The other three tiers scale off the same figures: **100 / 250 / 500 ore
+- [x] **126.** ^heavy-furnace-lower-tiers The other three tiers scale off the same figures: **100 / 250 / 500 ore
       in**, **12 / 30 / 60 coal**, **20-24 / 50-60 / 100-120 bars out**. The Gold tier at 20
       is exactly what the whole machine used to top out at, which makes it an easy
       sanity-check against anything remembered from an earlier build.
-- [ ] **127.** ^heavy-furnace-which-note The tooltip note says it was **scaled down at every tier**, not that
+- [x] **127.** ^heavy-furnace-which-note The tooltip note says it was **scaled down at every tier**, not that
       it was **trimmed to fit**. What picks the note is now the bottom tier: this machine's
       copper tier is 4 where the definition asked for 10, so the whole thing came down and
       the note has to say so, because that is the fact explaining the other three tiers as
@@ -889,7 +889,7 @@ first.
       Charcoal Kiln, whose copper tiers are untouched and whose iridium alone sits at 99 - so
       both notes are reachable and worth seeing side by side. Check all four tiers of the
       furnace: every one should carry the scaled-down note, not the iridium alone.
-- [ ] **128.** ^ladder-change-touches-nothing-else **What else moved**, and this is the item that catches an
+- [x] **128.** ^ladder-change-touches-nothing-else **What else moved**, and this is the item that catches an
       over-general fix. The Bait Maker, Mayonnaise Machine and Charcoal Kiln must still be
       10 / 25 / 50 / **99**, and the other nine still full at 10 / 25 / 50 / 100. The Wood
       Chipper is the one exception and it moved for its own reason: the shave change left it
@@ -897,12 +897,12 @@ first.
       5 / 12 / 25 / **49** - see section Y. So a chipper still reading 40 means the scaling
       change did not land, and anything other than those two figures means something else is
       wrong.
-- [ ] **129.** ^heavy-furnace-existing-save An Iridium Heavy Furnace **already placed in a save** picks up 39 when
+- [x] **129.** ^heavy-furnace-existing-save An Iridium Heavy Furnace **already placed in a save** picks up 39 when
       the save loads, without being rebuilt - the capacity lives in `Data/Machines`, not in
       the placed object. One that is mid-operation when the save is reloaded should finish
       the batch it started and only then ask for the new count. Worth doing deliberately:
       load ore into one, save and quit, reload, and watch it complete.
-- [ ] **130.** ^heavy-furnace-price-ratio The craft and the price follow the capacity, because both are per unit of
+- [x] **130.** ^heavy-furnace-price-ratio The craft and the price follow the capacity, because both are per unit of
       it. The Iridium craft is **1,560 Copper Ore, 3,900 Stone and 117 Iron Bar** - the
       stone needs four inventory slots, which is fine, since crafting counts across the
       whole inventory and only loading was ever held to a single stack. Clint's prices
@@ -926,12 +926,12 @@ them, which is what these two items are for. Items **68**, **69** and **70** wer
 against the old filenames; nothing about those three changed except the jar, which is
 covered here rather than by re-walking 56 machines.
 
-- [ ] **131.** ^jar-art-still-loads All four Preserves Jars still wear their own art, placed and in inventory,
+- [x] **131.** ^jar-art-still-loads All four Preserves Jars still wear their own art, placed and in inventory,
       and the SMAPI log is silent about them. A missed rename shows up as the jar wearing
       vanilla's Preserves Jar sprite with an ERROR per tier naming
       `assets/Stock/<Tier> Preserves Jar.png` - which is the loud failure, so the log is
       the fast check.
-- [ ] **132.** ^jar-still-on-appearance-page The Preserves Jar is **still on the Appearance page**, offering Stock and
+- [x] **132.** ^jar-still-on-appearance-page The Preserves Jar is **still on the Appearance page**, offering Stock and
       Vivid. This is the half that a half-done rename would break quietly: the page lists
       only machines with more than one style, so renaming `Stock` and forgetting `Vivid`
       would leave the jar drawing correctly from Stock and silently dropping off the page
@@ -954,13 +954,13 @@ point of items **135** and **136**. Validate the three together:
 dotnet tools/validate/bin/Debug/net10.0/validate.dll . "examples/[BP] Example Extension" "examples/[BP] Example Art Pack"
 ```
 
-- [ ] **133.** ^art-pack-drops-in Drop it into Mods beside this mod. "Vivid Example" appears in the Appearance
+- [x] **133.** ^art-pack-drops-in Drop it into Mods beside this mod. "Vivid Example" appears in the Appearance
       dropdown for the **Cask, Keg and Preserves Jar**, and the art is the same as Vivid's
       because it is a copy of it. Pick it on all three and check placed machines repaint.
-- [ ] **134.** ^art-pack-only-three The other eleven machines are **unaffected**: no "Vivid Example" in their
+- [x] **134.** ^art-pack-only-three The other eleven machines are **unaffected**: no "Vivid Example" in their
       dropdowns, and the nine with no alternatives at all still have no dropdown. A style
       is offered only for the machines it has sprites for, and this one covers three.
-- [ ] **135.** ^art-pack-collides-when-renamed Rename the pack's style folder from `Vivid Example` to
+- [x] **135.** ^art-pack-collides-when-renamed Rename the pack's style folder from `Vivid Example` to
       `Vivid` and the pack goes **completely dead, in silence**. This mod is scanned before
       any content pack and the first source offering a file wins, so every sprite in the
       pack is ignored while `Vivid` stays in the dropdown, put there by this mod. Nothing
@@ -972,14 +972,14 @@ dotnet tools/validate/bin/Debug/net10.0/validate.dll . "examples/[BP] Example Ex
       README leads with it and `tools/validate` now fails on it. Confirm both halves: that
       the art does not appear, and that the validator catches it when pointed at both
       folders. Rename it back afterwards.
-- [ ] **136.** ^art-pack-second-frames Nothing here exercises a second frame, because the Cask, Keg and Preserves
+- [x] **136.** ^art-pack-second-frames Nothing here exercises a second frame, because the Cask, Keg and Preserves
       Jar do not animate. An art pack covering the Furnace, Heavy Furnace, Charcoal Kiln,
       Fish Smoker or Loom needs the `(working)` or `(ready)` file too, and leaving it out
       is an ERROR in the log with the filename it wanted - section H item **73** covers
       that path from this mod's own assets. Worth doing once from a PACK rather than from
       the mod: copy a Furnace set into the pack's style, delete the `(working)` file, and
       check the error still names the pack's path.
-- [ ] **137.** ^art-pack-removed-cleanly Remove the pack with a machine still set to "Vivid Example". The row must
+- [x] **137.** ^art-pack-removed-cleanly Remove the pack with a machine still set to "Vivid Example". The row must
       stay on the Appearance page marked `(not installed)` and the machine must wear Stock
       rather than vanilla's sprite. Put the pack back and the setting should take effect
       again untouched. Same rule as items **107** and **108**, from a content pack instead
@@ -1006,32 +1006,32 @@ and never buys less machine for more room - plus explicit rows for the figures i
 So a number written here that disagrees with the code fails the build rather than sitting
 quietly.
 
-- [ ] **138.** ^chipper-49 An Iridium Wood Chipper is capacity **49**, not 40. Its tooltip, what it
+- [x] **138.** ^chipper-49 An Iridium Wood Chipper is capacity **49**, not 40. Its tooltip, what it
       accepts and what it returns should all say 49. The other three tiers are **5 / 12 /
       25** and are deliberately not round numbers - they are 49/100 of the normal ladder,
       rounded.
-- [ ] **139.** ^chipper-49-loads **It loads and it does not overflow.** Hand it a stack of 999 hardwood:
+- [x] **139.** ^chipper-49-loads **It loads and it does not overflow.** Hand it a stack of 999 hardwood:
       it should take 49 and leave **950**. Then collect a batch - 49 operations at up to 20
       wood each is at most **980**, inside a 999 stack, so nothing should be lost. That 980
       is the number the ceiling was computed from, so anything lost here means the ceiling
       is wrong rather than the rounding.
-- [ ] **140.** ^chipper-price-follows The price followed the capacity, because it is per unit of it. The
+- [x] **140.** ^chipper-price-follows The price followed the capacity, because it is per unit of it. The
       Wood Chipper is purchase-only from Robin with no recipe, so this is a shop price at
       1,000g per unit: the Iridium one should now be **49,000g** against the old 40,000g.
       Check the other three tiers moved in proportion - 5,000 / 12,000 / 25,000.
-- [ ] **141.** ^slime-press-climbs The example pack's Slime Egg-Press is **2 / 3 / 5 / 9**, and its four
+- [x] **141.** ^slime-press-climbs The example pack's Slime Egg-Press is **2 / 3 / 5 / 9**, and its four
       tiers are four different numbers. Under the old scheme it was 9 / 9 / 9 / 9 - four
       tiers that cost different amounts to build and did identical work - which is most of
       why this change happened. Needs `[BP] Example Extension` installed. Its sprites are
       deliberately absent, so expect the four art errors in the log and vanilla's own Slime
       Egg-Press picture.
-- [ ] **142.** ^scaling-touches-thirteen **Thirteen machines did not move.** The Heavy Furnace must still be
+- [x] **142.** ^scaling-touches-thirteen **Thirteen machines did not move.** The Heavy Furnace must still be
       4 / 10 / 20 / **39**, the Bait Maker, Mayonnaise Machine and Charcoal Kiln still
       10 / 25 / 50 / **99**, and the other nine still 10 / 25 / 50 / **100**. The furnace is
       the interesting one: its 39 used to be two fifths shaved by one and is now the ceiling
       taken directly, so the same number arrives by a different route and the whole of
       section V still stands.
-- [ ] **143.** ^scaling-with-stack-mod With a stack-size mod the ladders climb smoothly rather than in jumps,
+- [x] **143.** ^scaling-with-stack-mod With a stack-size mod the ladders climb smoothly rather than in jumps,
       which is the visible difference from the old scheme. At a **1,080** stack the Wood
       Chipper should be **5 / 14 / 27 / 54** and the Heavy Furnace **4 / 11 / 22 / 43**. At
       **2,500** all fourteen should be at the full 10 / 25 / 50 / 100, and that figure is
@@ -1039,7 +1039,7 @@ quietly.
       because it needs 25 x 100 in one load. The README quotes the 2,500, and it quotes it as
       "all machines included in the mod" on purpose: the example pack's Slime Egg-Press is
       still only 3 / 6 / 13 / 25 there and does not reach full capacity until a 10,000 stack.
-- [ ] **144.** ^floor-not-exercised **Nothing in this pack reaches the floor**, which is worth stating rather
+- [x] **144.** ^floor-not-exercised **Nothing in this pack reaches the floor**, which is worth stating rather
       than discovering. The smallest ladder here is the Heavy Furnace's 4 / 10 / 20 / 39,
       well clear of 2 / 3 / 4 / 5, and the floor does not lift a single tier until a machine
       wants **67 items an operation** - at which point a 999 stack leaves a ceiling of 14 and
@@ -1048,7 +1048,22 @@ quietly.
       past that they tie, which ARCHITECTURE.md lists as a known limit. The validator pins
       the floor against synthetic ladders for exactly this reason - with nothing shipped
       exercising it, removing it would otherwise pass every check in the suite.
-- [ ] **145.** ^chipper-existing-save An Iridium Wood Chipper **already placed in a save** picks up 49 when
+
+      *Confirmed 2026-11-29, and the "nothing reaches it" above holds only at a 999 stack.
+      Stack Size Changer can lower the stack BELOW 999, which reaches the floor from the
+      other direction and makes this testable after all. At a **500** stack the Slime
+      Egg-Press is exactly **2 / 3 / 4 / 5** - the floor showing through, with every scaled
+      value under it. At **400** it is **2 / 3 / 4 / 4**: the ceiling is 400 / 100 = 4,
+      below the floor's top rung of 5, so the terminal clamp wins and the top two tiers
+      tie. That is the first time the clamp-below-the-floor branch has been seen outside
+      the validator's synthetic ladders, and it behaved as designed.*
+
+      *Accepted rather than fixed. The choice at that point is between two machines that
+      cost different amounts and do identical work, and a machine that cannot be used at
+      all - and this mod takes the first, so everything stays usable even where a tier ends
+      up pointless to build. A stack that low is also outside what the mod claims to
+      support.*
+- [x] **145.** ^chipper-existing-save An Iridium Wood Chipper **already placed in a save** picks up 49 when
       the save loads, the same way item **129** checks the Heavy Furnace. One that is
       mid-operation when the save is reloaded should finish the batch it started and only
       then ask for the new count.
@@ -1066,7 +1081,7 @@ generated page at the time.
 Seen once, on 2026-11-26. Intermittent, and it would not reproduce on the previous build
 either.
 
-- [ ] **146.** ^doubled-mod-options-button Two "Mod Options" buttons stacked on the vanilla Options page. The
+- [-] **146.** ^doubled-mod-options-button Two "Mod Options" buttons stacked on the vanilla Options page. The
       button is GMCM's, not this mod's, and the known cause is another mod stashing and
       replacing `GameMenu`, which makes GMCM insert its button a second time. Checked that
       it cannot be us, two ways:
@@ -1085,12 +1100,14 @@ either.
       than it sounds. The same note is on `ConfigMenu.Register`, which is where anyone
       chasing this next would look first.
 
-      **The first useful fact is whether it survives removing this mod**, so that is the
-      test rather than staring at the Options page: if it comes back, look again with Bulk
-      Processing disabled and nothing else changed. Several mods in that install replace
-      menus wholesale. If it never returns, close this as **n/a** rather than passed - "it
+      **Marked n/a on 2026-11-29: it will not reproduce, so there is no test to run.** It
+      has not come back even intermittently, which makes "remove this mod and look"
+      impractical rather than merely slow - with nothing to observe, a clean Options page
+      says nothing about a symptom seen once. So this closes as n/a and not as passed: "it
       did not happen again" is a different answer from "it does not happen", and only one
-      of them is worth recording.
+      of them is worth recording. If it ever does return, the reasoning above is the
+      starting point, and the first move is still to look with Bulk Processing disabled and
+      nothing else changed - several mods in that install replace menus wholesale.
 
 ---
 
