@@ -79,6 +79,71 @@ NOISE = {'a', 'an', 'the', 'and', 'is', 'are', 'it', 'its', 'in', 'on', 'of', 't
 # a key ends up recording the date it was ticked rather than what it tests.
 NOTE_RE = re.compile(r'\*(Confirmed|Answered).*', re.S)
 
+# A markdown table's |---|---| rule, which carries no content of its own. A dash is
+# required so that a row of genuinely empty cells - "| x | | |" - is kept as a row.
+SEPARATOR_RE = re.compile(r'^\|[\s:|-]*-[\s:|-]*\|$')
+
+
+def cells(row):
+    """The cells of one markdown table row."""
+    return [c.strip() for c in row.strip().strip('|').split('|')]
+
+
+def blocks(body):
+    """An item's body, grouped into paragraphs and tables.
+
+    Everything past the first blank line inside an item. The lead run before that blank
+    line stays in the item's one-line text, where it has always been, so this only adds
+    what used to be thrown away.
+
+    THROWN AWAY IS LITERAL. A blank line used to end the item, and every indented line
+    after it matched nothing and was dropped in silence - 269 lines across 19 items,
+    including the whole Detect / Clamp / No-limit matrix in item 80, the ceiling table in
+    item 20, and the four-row table in item 111 that the item's own text promises. The
+    page had never shown any of it.
+
+    Blocks rather than one flattened string, because the thing most often dropped was a
+    table, and a table run through the old `re.sub(r'\\s+', ' ')` would come out as a wall
+    of pipe characters - worse than the nothing it replaced.
+    """
+    out = []
+    buf = []
+
+    def take():
+        if not buf:
+            return
+
+        if buf[0].startswith('|'):
+            rows = [cells(line) for line in buf if not SEPARATOR_RE.match(line)]
+            head = rows[0] if rows else []
+            out.append({
+                'table': {
+                    # A header row of nothing but empty cells is a spacer rather than a
+                    # header, so the page is told not to draw it as one.
+                    'head': head if any(head) else None,
+                    'rows': rows[1:],
+                }
+            })
+        else:
+            out.append({'p': re.sub(r'\s+', ' ', ' '.join(buf)).strip()})
+
+        buf[:] = []
+
+    for line in body:
+        if not line:
+            take()
+            continue
+
+        # A table begins and ends a block on its own, with no blank line needed, because
+        # that is how they are written in TESTING.md.
+        if buf and line.startswith('|') != buf[0].startswith('|'):
+            take()
+
+        buf.append(line)
+
+    take()
+    return out
+
 
 def slugify(text, taken):
     """Invent a stable key from an item's opening words."""
@@ -103,11 +168,19 @@ def parse(path):
     current = None
     item = None
     pending_note = []
+    pending_body = []
+    seen_blank = [False]
     lines = []
 
     def flush():
         if item is not None:
             item['text'] = re.sub(r'\s+', ' ', ' '.join([item['text']] + pending_note)).strip()
+            item['body'] = blocks(pending_body)
+
+    def reset():
+        pending_note[:] = []
+        pending_body[:] = []
+        seen_blank[0] = False
 
     for raw in io.open(path, encoding='utf-8').read().split('\n'):
         line = raw.rstrip()
@@ -117,7 +190,7 @@ def parse(path):
         if heading:
             flush()
             item = None
-            pending_note[:] = []
+            reset()
             current = {'key': heading.group(1), 'title': heading.group(2).strip(), 'items': []}
             groups.append(current)
             continue
@@ -125,7 +198,7 @@ def parse(path):
         found = ITEM_RE.match(line)
         if found:
             flush()
-            pending_note[:] = []
+            reset()
             if current is None:
                 raise SystemExit('item %s appears before any group heading' % found.group(2))
 
@@ -152,12 +225,25 @@ def parse(path):
         # A continuation line belongs to the item above it. Anything else - prose between
         # items, the status key, the gaps section - is left out of the page, which carries
         # its own.
-        if item is not None and line.startswith('      '):
-            pending_note.append(line.strip())
-        elif line.strip() == '' or line.startswith('#') or line.startswith('---'):
+        if item is None:
+            continue
+
+        if line.startswith('      '):
+            # Before the first blank line the text is the item's one-line summary, which
+            # is where it has always gone. After it, the shape matters - see blocks().
+            (pending_body if seen_blank[0] else pending_note).append(line.strip())
+        elif not line.strip():
+            # A BLANK LINE NO LONGER ENDS THE ITEM. It used to, which quietly dropped
+            # every table and every second paragraph in the file. What ends an item is a
+            # heading, a rule, the next item, or unindented prose - all of which are
+            # unambiguous, where a blank line between an item and its own table is not.
+            if seen_blank[0]:
+                pending_body.append('')
+            seen_blank[0] = True
+        else:
             flush()
             item = None
-            pending_note[:] = []
+            reset()
 
     flush()
     return [g for g in groups if g['items']], lines
@@ -268,7 +354,10 @@ def main():
         {
             'key': g['key'],
             'title': g['title'],
-            'items': [{'id': i['id'], 'key': i['key'], 'text': i['text']} for i in g['items']],
+            'items': [
+                {'id': i['id'], 'key': i['key'], 'text': i['text'], 'body': i.get('body') or []}
+                for i in g['items']
+            ],
         }
         for g in groups
     ]
@@ -292,7 +381,14 @@ def main():
 
     io.open(OUT, 'w', encoding='utf-8', newline='\n').write(template)
 
+    # Reported because this was silently zero until 2026-11-28, and a count is the only
+    # way anyone would notice it going back to zero.
+    bodied = [i for g in groups for i in g['items'] if i.get('body')]
+    tables = sum(1 for i in bodied for b in i['body'] if 'table' in b)
+
     print('%d items in %d groups -> %s' % (len(ids), len(groups), OUT))
+    print('  with a body: %d items, %d blocks of which %d are tables'
+          % (len(bodied), sum(len(i['body']) for i in bodied), tables))
     print('  confirmed: %d' % len(by_status['pass']))
     print('  failed:    %s' % (', '.join(by_status['fail']) or 'none'))
     print('  cannot be tested: %s' % (', '.join(by_status['skip']) or 'none'))
